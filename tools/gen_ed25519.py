@@ -147,11 +147,11 @@ for _k, _c in CHAINS.items():
 POW_INDEX = {'inv': 0, 'p58': 1}
 
 
-def pow_call(g, kind, d, a):
+def pow_call(g, kind, d, a, index=None):
     """d = a^EXPONENT[kind] through m0c_fe_pow."""
     d(g, 'r0')
     a(g, 'r1')
-    g(f'movs r2, #{POW_INDEX[kind]}', 'bl m0c_fe_pow')
+    g(f'movs r2, #{POW_INDEX[kind] if index is None else index}', 'bl m0c_fe_pow')
 
 
 def emit_pow(g, kinds):
@@ -160,7 +160,6 @@ def emit_pow(g, kinds):
     The chains share their first 20 steps (PREFIX); r2 picks the tail.
     """
     name = 'm0c_fe_pow'
-    assert [POW_INDEX[k] for k in kinds] == list(range(len(kinds)))
     assert all(CHAINS[k][:len(PREFIX)] == PREFIX for k in kinds)
     f = Frame()
     for s_ in ('Z', 'T0', 'T1', 'T2', 'T3', 'DST'):
@@ -319,7 +318,7 @@ def store_bytes32(g, dst_reg, src_reg):
             g('lsrs r1, r1, #8', f'strb r1, [{dst_reg}, #{4 * i + j}]')
 
 
-def emit_compress(g):
+def emit_compress(g, inversion_entry=None):
     """m0c_ge_compress(r0 = out bytes, r1 = extended point)."""
     name = 'm0c_ge_compress'
     f = Frame()
@@ -328,7 +327,12 @@ def emit_compress(g):
     g.func(name)
     prologue(g, f.size)
     g('str r0, [sp, #0]', 'str r1, [sp, #4]')
-    pow_call(g, 'inv', S(f['ZI']), P(f['PT'], 64))
+    if inversion_entry is None:
+        pow_call(g, 'inv', S(f['ZI']), P(f['PT'], 64))
+    else:
+        S(f['ZI'])(g, 'r0')
+        P(f['PT'], 64)(g, 'r1')
+        g(f'bl {inversion_entry}')
     fop(g, 'mul', S(f['X']), P(f['PT'], 0), S(f['ZI']))
     fop(g, 'mul', S(f['Y']), P(f['PT'], 32), S(f['ZI']))
     for s in ('X', 'Y'):
@@ -342,7 +346,7 @@ def emit_compress(g):
     g.endfunc(name)
 
 
-def emit_decompress(g):
+def emit_decompress(g, pow_index=None):
     """m0c_ge_decompress(r0 = out extended point, r1 = 32 bytes) -> r0 = 0 ok, 1 fail.
 
     RFC 8032 section 5.1.3: one (p-5)/8 power; x = 0 with the sign bit set fails.
@@ -375,7 +379,7 @@ def emit_decompress(g):
     fop(g, 'sqr', S(f['T']), S(f['V3']))
     fop(g, 'mul', S(f['T']), S(f['T']), S(f['V']))          # v^7
     fop(g, 'mul', S(f['T']), S(f['T']), S(f['U']))          # u v^7
-    pow_call(g, 'p58', S(f['T']), S(f['T']))
+    pow_call(g, 'p58', S(f['T']), S(f['T']), pow_index)
     fop(g, 'mul', S(f['X']), S(f['T']), S(f['V3']))
     fop(g, 'mul', S(f['X']), S(f['X']), S(f['U']))          # u v^3 (u v^7)^((p-5)/8)
     fop(g, 'sqr', S(f['T']), S(f['X']))
@@ -1065,11 +1069,12 @@ def emit_data(g, ncombs):
     words_block(g, 'm0c_ed_odd_b', [w for e in ref.table_odd_b() for c in e for w in fe(c)])
     words_block(g, 'm0c_ed_comb', [w for row in ref.table_comb(ncombs) for e in row for c in e for w in fe(c)])
 
-def emit_unit(variant, wipe=None):
+def emit_unit(variant, wipe=None, *, inversion_entry=None, inversion_helpers=None):
     """Return (assembly text, info). Two passes: the wipe size is the callee stack depth."""
     n = VARIANTS[variant]
     if wipe is None:
-        _, info = emit_unit(variant, wipe=8)
+        _, info = emit_unit(variant, wipe=8, inversion_entry=inversion_entry,
+                            inversion_helpers=inversion_helpers)
         d, fn = info['depth'], info['funcs']
         wipe = max(d[c] for e in ('m0c_ed25519_pubkey', 'm0c_ed25519_sign') for c in fn[e]['calls'])
         wipe = (wipe + 7) // 8 * 8
@@ -1082,13 +1087,15 @@ def emit_unit(variant, wipe=None):
     # call and table address is resolved by the assembler, so the unit has no relocations.
     g.raw('\t.text')
     emit_field(g)
-    emit_pow(g, ['inv', 'p58'])
+    emit_pow(g, ['inv', 'p58'] if inversion_entry is None else ['p58'])
+    if inversion_helpers is not None:
+        inversion_helpers(g)
     SHA.emit_all(g)
     emit_mp_mul(g)
     emit_sc_reduce(g)
     emit_sc_muladd(g)
-    emit_compress(g)
-    emit_decompress(g)
+    emit_compress(g, inversion_entry)
+    emit_decompress(g, None if inversion_entry is None else 0)
     emit_recode_comb(g, n)
     emit_lookup(g)
     emit_mul_base(g, n)
