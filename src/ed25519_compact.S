@@ -2451,9 +2451,8 @@ m0c_zero:
 	.thumb_func
 m0c_fe_pow:
 	push {lr}
-	sub sp, #208
+	sub sp, #200
 	str r0, [sp, #196]
-	str r2, [sp, #200]
 	add r0, sp, #0
 	movs r2, #8
 	bl m0c_copy
@@ -2623,63 +2622,1612 @@ m0c_fe_pow:
 	add r1, sp, #96
 	add r2, sp, #64
 	bl m0c_fe_mul
-	ldr r0, [sp, #200]
-	cmp r0, #1
-	bne .Lj23
-	b .Lpowt22
-.Lj23:
-.Lpowt21:
-	add r0, sp, #64
-	add r1, sp, #64
-	bl m0c_fe_sqr
-	movs r0, #4
-	str r0, [sp, #192]
-.Lsqrn24:
-	add r0, sp, #64
-	add r1, sp, #64
-	bl m0c_fe_sqr
-	ldr r0, [sp, #192]
-	subs r0, #1
-	str r0, [sp, #192]
-	beq .Lj25
-	b .Lsqrn24
-.Lj25:
-	add r0, sp, #160
-	add r1, sp, #64
-	add r2, sp, #32
-	bl m0c_fe_mul
-	b .Lpowo20
-.Lpowt22:
 	add r0, sp, #64
 	add r1, sp, #64
 	bl m0c_fe_sqr
 	movs r0, #1
 	str r0, [sp, #192]
-.Lsqrn26:
+.Lsqrn20:
 	add r0, sp, #64
 	add r1, sp, #64
 	bl m0c_fe_sqr
 	ldr r0, [sp, #192]
 	subs r0, #1
 	str r0, [sp, #192]
-	beq .Lj27
-	b .Lsqrn26
-.Lj27:
+	beq .Lj21
+	b .Lsqrn20
+.Lj21:
 	add r0, sp, #160
 	add r1, sp, #64
 	add r2, sp, #0
 	bl m0c_fe_mul
-	b .Lpowo20
-.Lpowo20:
 	ldr r0, [sp, #196]
 	add r1, sp, #160
 	movs r2, #8
 	bl m0c_copy
-	add sp, #208
+	add sp, #200
 	pop {pc}
 	.p2align 2
 	.ltorg
 	.size m0c_fe_pow, .-m0c_fe_pow
+
+	.p2align 2
+	.type m0c_fe_inv, %function
+	.thumb_func
+m0c_fe_inv:
+	push {r4, lr}
+	sub sp, #376
+	bl m0c_fe_inv_shared
+	add sp, #376
+	pop {r4, pc}
+	.p2align 2
+	.ltorg
+	.size m0c_fe_inv, .-m0c_fe_inv
+
+	.p2align 2
+	.type m0c_inv_canon, %function
+	.thumb_func
+m0c_inv_canon:
+	ldm r1!, {r2-r5}
+	stm r0!, {r2-r5}
+	ldm r1!, {r2-r5}
+	stm r0!, {r2-r5}
+	subs r0, #32
+	movs r2, #0
+	movs r3, #19
+	ldr r1, [r0, #28]
+	lsrs r4, r1, #31
+	lsls r1, r1, #1
+	lsrs r1, r1, #1
+	str r1, [r0, #28]
+	muls r4, r3
+	ldr r1, [r0, #0]
+	adds r1, r4
+	str r1, [r0, #0]
+	ldr r1, [r0, #4]
+	adcs r1, r2
+	str r1, [r0, #4]
+	ldr r1, [r0, #8]
+	adcs r1, r2
+	str r1, [r0, #8]
+	ldr r1, [r0, #12]
+	adcs r1, r2
+	str r1, [r0, #12]
+	ldr r1, [r0, #16]
+	adcs r1, r2
+	str r1, [r0, #16]
+	ldr r1, [r0, #20]
+	adcs r1, r2
+	str r1, [r0, #20]
+	ldr r1, [r0, #24]
+	adcs r1, r2
+	str r1, [r0, #24]
+	ldr r1, [r0, #28]
+	adcs r1, r2
+	str r1, [r0, #28]
+	ldr r1, [r0, #0]
+	adds r1, r3
+	ldr r1, [r0, #4]
+	adcs r1, r2
+	ldr r1, [r0, #8]
+	adcs r1, r2
+	ldr r1, [r0, #12]
+	adcs r1, r2
+	ldr r1, [r0, #16]
+	adcs r1, r2
+	ldr r1, [r0, #20]
+	adcs r1, r2
+	ldr r1, [r0, #24]
+	adcs r1, r2
+	ldr r1, [r0, #28]
+	adcs r1, r2
+	lsrs r4, r1, #31
+	muls r4, r3
+	ldr r1, [r0, #0]
+	adds r1, r4
+	str r1, [r0, #0]
+	ldr r1, [r0, #4]
+	adcs r1, r2
+	str r1, [r0, #4]
+	ldr r1, [r0, #8]
+	adcs r1, r2
+	str r1, [r0, #8]
+	ldr r1, [r0, #12]
+	adcs r1, r2
+	str r1, [r0, #12]
+	ldr r1, [r0, #16]
+	adcs r1, r2
+	str r1, [r0, #16]
+	ldr r1, [r0, #20]
+	adcs r1, r2
+	str r1, [r0, #20]
+	ldr r1, [r0, #24]
+	adcs r1, r2
+	str r1, [r0, #24]
+	ldr r1, [r0, #28]
+	adcs r1, r2
+	str r1, [r0, #28]
+	lsls r1, r1, #1
+	lsrs r1, r1, #1
+	str r1, [r0, #28]
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_inv_canon, .-m0c_inv_canon
+
+	.p2align 2
+	.type m0c_inv_sub, %function
+	.thumb_func
+m0c_inv_sub:
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	subs r3, r5
+	sbcs r4, r6
+	mov r8, r3
+	mov r10, r4
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	sbcs r3, r5
+	sbcs r4, r6
+	mov r11, r3
+	mov r12, r4
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	sbcs r3, r5
+	sbcs r4, r6
+	ldm r1!, {r5, r6}
+	ldm r2, {r1, r2}
+	sbcs r5, r1
+	sbcs r6, r2
+	sbcs r7, r7
+	lsls r7, r7, #1
+	mvns r1, r6
+	lsrs r1, r1, #31
+	subs r7, r1, r7
+	movs r1, #1
+	lsls r1, r1, #31
+	orrs r6, r1
+	movs r1, #19
+	muls r7, r1
+	mov r1, r8
+	mov r2, r10
+	subs r1, r7
+	movs r7, #0
+	sbcs r2, r7
+	stm r0!, {r1, r2}
+	mov r1, r11
+	mov r2, r12
+	sbcs r1, r7
+	sbcs r2, r7
+	sbcs r3, r7
+	sbcs r4, r7
+	sbcs r5, r7
+	sbcs r6, r7
+	stm r0!, {r1-r6}
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_inv_sub, .-m0c_inv_sub
+
+	.p2align 2
+	.type m0c_inv_select, %function
+	.thumb_func
+m0c_inv_select:
+	mov r7, r3
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	eors r5, r3
+	eors r6, r4
+	ands r5, r7
+	ands r6, r7
+	eors r3, r5
+	eors r4, r6
+	stm r0!, {r3, r4}
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	eors r5, r3
+	eors r6, r4
+	ands r5, r7
+	ands r6, r7
+	eors r3, r5
+	eors r4, r6
+	stm r0!, {r3, r4}
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	eors r5, r3
+	eors r6, r4
+	ands r5, r7
+	ands r6, r7
+	eors r3, r5
+	eors r4, r6
+	stm r0!, {r3, r4}
+	ldm r1!, {r3, r4}
+	ldm r2!, {r5, r6}
+	eors r5, r3
+	eors r6, r4
+	ands r5, r7
+	ands r6, r7
+	eors r3, r5
+	eors r4, r6
+	stm r0!, {r3, r4}
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_inv_select, .-m0c_inv_select
+
+	.p2align 2
+	.type m0c_fe_inv_shared, %function
+	.thumb_func
+m0c_fe_inv_shared:
+	mov r3, lr
+	str r3, [sp, #372]
+	str r0, [sp, #340]
+	add r0, sp, #272
+	bl m0c_inv_canon
+	mov r0, sp
+	movs r1, #0
+	movs r2, #0
+	movs r3, #0
+	movs r4, #0
+	movs r5, #17
+.Lizero22:
+	stm r0!, {r1-r4}
+	subs r5, #1
+	bne .Lizero22
+	movs r0, #1
+	str r0, [sp, #204]
+	str r0, [sp, #344]
+	movs r0, #15
+	str r0, [sp, #348]
+	ldr r0, [sp, #272]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #68]
+	str r0, [sp, #72]
+	ldr r0, [sp, #276]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #76]
+	str r0, [sp, #80]
+	ldr r0, [sp, #280]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #84]
+	str r0, [sp, #88]
+	ldr r0, [sp, #284]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #92]
+	str r0, [sp, #96]
+	ldr r0, [sp, #288]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #100]
+	str r0, [sp, #104]
+	ldr r0, [sp, #292]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #108]
+	str r0, [sp, #112]
+	ldr r0, [sp, #296]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #116]
+	str r0, [sp, #120]
+	ldr r0, [sp, #300]
+	uxth r1, r0
+	lsrs r0, r0, #16
+	str r1, [sp, #124]
+	str r0, [sp, #128]
+	mov r7, sp
+	movs r0, #0
+	mvns r0, r0
+	uxth r0, r0
+	movs r1, r0
+	movs r2, r0
+	movs r3, r0
+	subs r0, #18
+	stm r7!, {r0-r3}
+	movs r0, r1
+	stm r7!, {r0-r3}
+	stm r7!, {r0-r3}
+	lsrs r3, r3, #1
+	stm r7!, {r0-r3}
+.Libatch23:
+m0c_inv_phase0:
+	ldr r0, [sp, #0]
+	ldr r1, [sp, #68]
+	ldr r2, [sp, #344]
+	ldr r7, [sp, #4]
+	lsls r7, r7, #16
+	orrs r0, r7
+	ldr r7, [sp, #72]
+	lsls r7, r7, #16
+	orrs r1, r7
+	bl m0c_inv_matrix
+	str r2, [sp, #344]
+	add r0, sp, #352
+	stm r0!, {r3-r6}
+	add r0, sp, #272
+	add r1, sp, #0
+	add r2, sp, #68
+	ldr r3, [sp, #352]
+	ldr r4, [sp, #356]
+	bl m0c_inv_row_exact
+	add r0, sp, #68
+	add r1, sp, #0
+	add r2, sp, #68
+	ldr r3, [sp, #360]
+	ldr r4, [sp, #364]
+	bl m0c_inv_row_exact
+	add r0, sp, #0
+	add r1, sp, #136
+	add r2, sp, #204
+	ldr r3, [sp, #352]
+	ldr r4, [sp, #356]
+	ldr r5, [r1]
+	ldr r6, [r2]
+	muls r5, r3
+	muls r6, r4
+	adds r5, r6
+	ldr r6, m0c_inv_correction
+	muls r5, r6
+	lsls r5, r5, #18
+	lsrs r5, r5, #18
+	bl m0c_inv_row_mod
+	add r0, sp, #0
+	bl m0c_inv_fold
+	add r0, sp, #204
+	add r1, sp, #136
+	add r2, sp, #204
+	ldr r3, [sp, #360]
+	ldr r4, [sp, #364]
+	ldr r5, [r1]
+	ldr r6, [r2]
+	muls r5, r3
+	muls r6, r4
+	adds r5, r6
+	ldr r6, m0c_inv_correction
+	muls r5, r6
+	lsls r5, r5, #18
+	lsrs r5, r5, #18
+	bl m0c_inv_row_mod
+	add r0, sp, #204
+	bl m0c_inv_fold
+m0c_inv_count:
+	ldr r0, [sp, #348]
+	subs r0, #1
+	str r0, [sp, #348]
+	bne .Licont24
+	b .Liend25
+.Licont24:
+m0c_inv_phase1:
+	ldr r0, [sp, #272]
+	ldr r1, [sp, #68]
+	ldr r2, [sp, #344]
+	ldr r7, [sp, #276]
+	lsls r7, r7, #16
+	orrs r0, r7
+	ldr r7, [sp, #72]
+	lsls r7, r7, #16
+	orrs r1, r7
+	bl m0c_inv_matrix
+	str r2, [sp, #344]
+	add r0, sp, #352
+	stm r0!, {r3-r6}
+	add r0, sp, #136
+	add r1, sp, #272
+	add r2, sp, #68
+	ldr r3, [sp, #352]
+	ldr r4, [sp, #356]
+	bl m0c_inv_row_exact
+	add r0, sp, #68
+	add r1, sp, #272
+	add r2, sp, #68
+	ldr r3, [sp, #360]
+	ldr r4, [sp, #364]
+	bl m0c_inv_row_exact
+	add r0, sp, #272
+	add r1, sp, #0
+	add r2, sp, #204
+	ldr r3, [sp, #352]
+	ldr r4, [sp, #356]
+	ldr r5, [r1]
+	ldr r6, [r2]
+	muls r5, r3
+	muls r6, r4
+	adds r5, r6
+	ldr r6, m0c_inv_correction
+	muls r5, r6
+	lsls r5, r5, #18
+	lsrs r5, r5, #18
+	bl m0c_inv_row_mod
+	add r0, sp, #272
+	bl m0c_inv_fold
+	add r0, sp, #204
+	add r1, sp, #0
+	add r2, sp, #204
+	ldr r3, [sp, #360]
+	ldr r4, [sp, #364]
+	ldr r5, [r1]
+	ldr r6, [r2]
+	muls r5, r3
+	muls r6, r4
+	adds r5, r6
+	ldr r6, m0c_inv_correction
+	muls r5, r6
+	lsls r5, r5, #18
+	lsrs r5, r5, #18
+	bl m0c_inv_row_mod
+	add r0, sp, #204
+	bl m0c_inv_fold
+m0c_inv_phase2:
+	ldr r0, [sp, #136]
+	ldr r1, [sp, #68]
+	ldr r2, [sp, #344]
+	ldr r7, [sp, #140]
+	lsls r7, r7, #16
+	orrs r0, r7
+	ldr r7, [sp, #72]
+	lsls r7, r7, #16
+	orrs r1, r7
+	bl m0c_inv_matrix
+	str r2, [sp, #344]
+	add r0, sp, #352
+	stm r0!, {r3-r6}
+	add r0, sp, #0
+	add r1, sp, #136
+	add r2, sp, #68
+	ldr r3, [sp, #352]
+	ldr r4, [sp, #356]
+	bl m0c_inv_row_exact
+	add r0, sp, #68
+	add r1, sp, #136
+	add r2, sp, #68
+	ldr r3, [sp, #360]
+	ldr r4, [sp, #364]
+	bl m0c_inv_row_exact
+	add r0, sp, #136
+	add r1, sp, #272
+	add r2, sp, #204
+	ldr r3, [sp, #352]
+	ldr r4, [sp, #356]
+	ldr r5, [r1]
+	ldr r6, [r2]
+	muls r5, r3
+	muls r6, r4
+	adds r5, r6
+	ldr r6, m0c_inv_correction
+	muls r5, r6
+	lsls r5, r5, #18
+	lsrs r5, r5, #18
+	bl m0c_inv_row_mod
+	add r0, sp, #136
+	bl m0c_inv_fold
+	add r0, sp, #204
+	add r1, sp, #272
+	add r2, sp, #204
+	ldr r3, [sp, #360]
+	ldr r4, [sp, #364]
+	ldr r5, [r1]
+	ldr r6, [r2]
+	muls r5, r3
+	muls r6, r4
+	adds r5, r6
+	ldr r6, m0c_inv_correction
+	muls r5, r6
+	lsls r5, r5, #18
+	lsrs r5, r5, #18
+	bl m0c_inv_row_mod
+	add r0, sp, #204
+	bl m0c_inv_fold
+m0c_inv_back:
+	b .Libatch23
+.Liend25:
+m0c_inv_final:
+	add r0, sp, #0
+	bl m0c_inv_fold
+	ldr r0, [sp, #0]
+	ldr r1, [sp, #4]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #0]
+	ldr r0, [sp, #8]
+	ldr r1, [sp, #12]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #4]
+	ldr r0, [sp, #16]
+	ldr r1, [sp, #20]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #8]
+	ldr r0, [sp, #24]
+	ldr r1, [sp, #28]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #12]
+	ldr r0, [sp, #32]
+	ldr r1, [sp, #36]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #16]
+	ldr r0, [sp, #40]
+	ldr r1, [sp, #44]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #20]
+	ldr r0, [sp, #48]
+	ldr r1, [sp, #52]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #24]
+	ldr r0, [sp, #56]
+	ldr r1, [sp, #60]
+	lsls r1, r1, #16
+	orrs r0, r1
+	str r0, [sp, #28]
+	add r0, sp, #68
+	movs r1, #0
+	str r1, [r0, #0]
+	str r1, [r0, #4]
+	str r1, [r0, #8]
+	str r1, [r0, #12]
+	str r1, [r0, #16]
+	str r1, [r0, #20]
+	str r1, [r0, #24]
+	str r1, [r0, #28]
+	add r0, sp, #204
+	add r1, sp, #68
+	mov r2, sp
+	bl m0c_inv_sub
+	ldr r3, [sp, #336]
+	asrs r3, r3, #31
+	ldr r0, [sp, #340]
+	mov r1, sp
+	add r2, sp, #204
+	bl m0c_inv_select
+	ldr r3, [sp, #372]
+	bx r3
+	.p2align 2
+	.ltorg
+	.size m0c_fe_inv_shared, .-m0c_fe_inv_shared
+	.p2align 2
+m0c_inv_correction:
+	.word 2587
+
+	.p2align 2
+	.type m0c_inv_matrix, %function
+	.thumb_func
+m0c_inv_matrix:
+	movs r3, #1
+	movs r4, #1
+	lsls r4, r4, #16
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	rsbs r5, r2, #0
+	asrs r5, r5, #31
+	lsls r7, r1, #31
+	asrs r7, r7, #31
+	mov r6, r0
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r1, r6
+	mov r6, r3
+	eors r6, r5
+	subs r6, r5
+	ands r6, r7
+	adds r4, r6
+	ands r5, r7
+	mov r6, r1
+	ands r6, r5
+	adds r0, r6
+	mov r6, r4
+	ands r6, r5
+	adds r3, r6
+	eors r2, r5
+	subs r2, r5
+	adds r2, #2
+	asrs r1, r1, #1
+	lsls r3, r3, #1
+	sxth r5, r4
+	subs r6, r4, r5
+	asrs r6, r6, #16
+	sxth r7, r3
+	subs r4, r3, r7
+	asrs r4, r4, #16
+	mov r3, r7
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_inv_matrix, .-m0c_inv_matrix
+
+	.p2align 2
+	.type m0c_inv_row_exact, %function
+	.thumb_func
+m0c_inv_row_exact:
+	mov r12, lr
+	mov r7, r0
+	mov r8, r1
+	mov r10, r2
+	mov r2, r3
+	mov r3, r4
+	movs r5, #0
+	mov r6, r8
+	ldr r0, [r6, #0]
+	mov r6, r10
+	ldr r1, [r6, #0]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #4]
+	mov r6, r10
+	ldr r1, [r6, #4]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #0]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #8]
+	mov r6, r10
+	ldr r1, [r6, #8]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #4]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #12]
+	mov r6, r10
+	ldr r1, [r6, #12]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #8]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #16]
+	mov r6, r10
+	ldr r1, [r6, #16]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #12]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #20]
+	mov r6, r10
+	ldr r1, [r6, #20]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #16]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #24]
+	mov r6, r10
+	ldr r1, [r6, #24]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #20]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #28]
+	mov r6, r10
+	ldr r1, [r6, #28]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #24]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #32]
+	mov r6, r10
+	ldr r1, [r6, #32]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #28]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #36]
+	mov r6, r10
+	ldr r1, [r6, #36]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #32]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #40]
+	mov r6, r10
+	ldr r1, [r6, #40]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #36]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #44]
+	mov r6, r10
+	ldr r1, [r6, #44]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #40]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #48]
+	mov r6, r10
+	ldr r1, [r6, #48]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #44]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #52]
+	mov r6, r10
+	ldr r1, [r6, #52]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #48]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #56]
+	mov r6, r10
+	ldr r1, [r6, #56]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #52]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #60]
+	mov r6, r10
+	ldr r1, [r6, #60]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #56]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #64]
+	mov r6, r10
+	ldr r1, [r6, #64]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #60]
+	lsrs r4, r0, #14
+	lsls r5, r5, #2
+	orrs r4, r5
+	str r4, [r7, #64]
+	bx r12
+	.p2align 2
+	.ltorg
+	.size m0c_inv_row_exact, .-m0c_inv_row_exact
+
+	.p2align 2
+	.type m0c_inv_row_mod, %function
+	.thumb_func
+m0c_inv_row_mod:
+	mov r12, lr
+	mov r7, r0
+	mov r8, r1
+	mov r10, r2
+	mov r2, r3
+	mov r3, r4
+	mov lr, r5
+	movs r6, #19
+	muls r6, r5
+	rsbs r6, r6, #0
+	mov r11, r6
+	movs r5, #0
+	mov r6, r8
+	ldr r0, [r6, #0]
+	mov r6, r10
+	ldr r1, [r6, #0]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	mov r6, r11
+	adds r0, r6
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #4]
+	mov r6, r10
+	ldr r1, [r6, #4]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #0]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #8]
+	mov r6, r10
+	ldr r1, [r6, #8]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #4]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #12]
+	mov r6, r10
+	ldr r1, [r6, #12]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #8]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #16]
+	mov r6, r10
+	ldr r1, [r6, #16]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #12]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #20]
+	mov r6, r10
+	ldr r1, [r6, #20]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #16]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #24]
+	mov r6, r10
+	ldr r1, [r6, #24]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #20]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #28]
+	mov r6, r10
+	ldr r1, [r6, #28]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #24]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #32]
+	mov r6, r10
+	ldr r1, [r6, #32]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #28]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #36]
+	mov r6, r10
+	ldr r1, [r6, #36]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #32]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #40]
+	mov r6, r10
+	ldr r1, [r6, #40]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #36]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #44]
+	mov r6, r10
+	ldr r1, [r6, #44]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #40]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #48]
+	mov r6, r10
+	ldr r1, [r6, #48]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #44]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #52]
+	mov r6, r10
+	ldr r1, [r6, #52]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #48]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #56]
+	mov r6, r10
+	ldr r1, [r6, #56]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #52]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #60]
+	mov r6, r10
+	ldr r1, [r6, #60]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	mov r6, lr
+	lsls r6, r6, #15
+	adds r0, r6
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #56]
+	lsrs r4, r0, #14
+	mov r6, r8
+	ldr r0, [r6, #64]
+	mov r6, r10
+	ldr r1, [r6, #64]
+	muls r0, r2
+	muls r1, r3
+	adds r0, r1
+	adds r0, r5
+	asrs r5, r0, #16
+	uxth r0, r0
+	lsls r1, r0, #2
+	orrs r1, r4
+	uxth r1, r1
+	str r1, [r7, #60]
+	lsrs r4, r0, #14
+	lsls r5, r5, #2
+	orrs r4, r5
+	str r4, [r7, #64]
+	bx r12
+	.p2align 2
+	.ltorg
+	.size m0c_inv_row_mod, .-m0c_inv_row_mod
+
+	.p2align 2
+	.type m0c_inv_fold, %function
+	.thumb_func
+m0c_inv_fold:
+	ldr r1, [r0, #64]
+	lsls r1, r1, #1
+	ldr r2, [r0, #60]
+	lsrs r3, r2, #15
+	adds r1, r3
+	lsls r2, r2, #17
+	lsrs r2, r2, #17
+	str r2, [r0, #60]
+	movs r2, #19
+	muls r1, r2
+	ldr r2, [r0, #0]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #0]
+	asrs r1, r1, #16
+	ldr r2, [r0, #4]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #4]
+	asrs r1, r1, #16
+	ldr r2, [r0, #8]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #8]
+	asrs r1, r1, #16
+	ldr r2, [r0, #12]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #12]
+	asrs r1, r1, #16
+	ldr r2, [r0, #16]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #16]
+	asrs r1, r1, #16
+	ldr r2, [r0, #20]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #20]
+	asrs r1, r1, #16
+	ldr r2, [r0, #24]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #24]
+	asrs r1, r1, #16
+	ldr r2, [r0, #28]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #28]
+	asrs r1, r1, #16
+	ldr r2, [r0, #32]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #32]
+	asrs r1, r1, #16
+	ldr r2, [r0, #36]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #36]
+	asrs r1, r1, #16
+	ldr r2, [r0, #40]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #40]
+	asrs r1, r1, #16
+	ldr r2, [r0, #44]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #44]
+	asrs r1, r1, #16
+	ldr r2, [r0, #48]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #48]
+	asrs r1, r1, #16
+	ldr r2, [r0, #52]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #52]
+	asrs r1, r1, #16
+	ldr r2, [r0, #56]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #56]
+	asrs r1, r1, #16
+	ldr r2, [r0, #60]
+	adds r1, r2
+	uxth r2, r1
+	str r2, [r0, #60]
+	asrs r1, r1, #16
+	str r1, [r0, #64]
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_inv_fold, .-m0c_inv_fold
 
 	.p2align 2
 	.type m0c_sha512_block, %function
@@ -2690,13 +4238,13 @@ m0c_sha512_block:
 	str r0, [sp, #192]
 	add r2, sp, #64
 	movs r3, #16
-.Lwload28:
+.Lwload26:
 	ldm r1!, {r4, r5}
 	rev r6, r4
 	rev r4, r5
 	stm r2!, {r4, r6}
 	subs r3, #1
-	bne .Lwload28
+	bne .Lwload26
 	ldr r0, [sp, #192]
 	add r1, sp, #0
 	ldm r0!, {r2-r5}
@@ -2707,21 +4255,21 @@ m0c_sha512_block:
 	stm r1!, {r2-r5}
 	ldm r0!, {r2-r5}
 	stm r1!, {r2-r5}
-	ldr r7, =(m0c_sha512_K + 0 - .Lpc29 - 4)
-.Lpc29:
+	ldr r7, =(m0c_sha512_K + 0 - .Lpc27 - 4)
+.Lpc27:
 	add r7, pc
 	str r7, [sp, #200]
 	movs r0, #0
 	str r0, [sp, #196]
-.Lgroup30:
+.Lgroup28:
 	ldr r0, [sp, #196]
 	cmp r0, #2
-	blo .Lnosched31
+	blo .Lnosched29
 	lsrs r1, r0, #1
-	bcs .Lnosched31
+	bcs .Lnosched29
 	add r6, sp, #64
 	movs r7, #0
-.Lsched32:
+.Lsched30:
 	mov r5, r7
 	adds r5, #8
 	movs r4, #0x78
@@ -2805,8 +4353,8 @@ m0c_sha512_block:
 	str r1, [r6, r5]
 	adds r7, #8
 	cmp r7, #128
-	bne .Lsched32
-.Lnosched31:
+	bne .Lsched30
+.Lnosched29:
 	ldr r0, [sp, #196]
 	lsls r0, r0, #6
 	movs r1, #64
@@ -3113,10 +4661,10 @@ m0c_sha512_block:
 	str r3, [sp, #44]
 	ldr r0, [sp, #8]
 	ldr r1, [sp, #12]
-	b .Lpool33
+	b .Lpool31
 	.p2align 2
 	.ltorg
-.Lpool33:
+.Lpool31:
 	lsrs r2, r0, #14
 	lsls r4, r1, #18
 	eors r2, r4
@@ -3615,9 +5163,9 @@ m0c_sha512_block:
 	adds r0, #1
 	str r0, [sp, #196]
 	cmp r0, #10
-	beq .Lgroup30_end
-	b .Lgroup30
-.Lgroup30_end:
+	beq .Lgroup28_end
+	b .Lgroup28
+.Lgroup28_end:
 	ldr r0, [sp, #192]
 	add r1, sp, #0
 	ldm r1!, {r2, r3}
@@ -3681,8 +5229,8 @@ m0c_sha512_init:
 	push {lr}
 	mov r12, r0
 	adds r0, #4
-	ldr r1, =(m0c_sha512_IV + 0 - .Lpc34 - 4)
-.Lpc34:
+	ldr r1, =(m0c_sha512_IV + 0 - .Lpc32 - 4)
+.Lpc32:
 	add r1, pc
 	ldm r1!, {r2-r5}
 	stm r0!, {r2-r5}
@@ -3706,28 +5254,28 @@ m0c_sha512_init:
 m0c_sha512_update:
 	push {lr}
 	sub sp, #12
-.Lupd35:
+.Lupd33:
 	cmp r2, #0
-	beq .Lupdd38
+	beq .Lupdd36
 	ldr r3, [r0, #0]
 	movs r4, #127
 	ands r4, r3
 	adds r4, #68
 	movs r6, #196
-.Lupdb36:
+.Lupdb34:
 	ldrb r5, [r1]
 	strb r5, [r0, r4]
 	adds r1, #1
 	adds r4, #1
 	adds r3, #1
 	subs r2, #1
-	beq .Lupdf37
+	beq .Lupdf35
 	cmp r4, r6
-	bne .Lupdb36
-.Lupdf37:
+	bne .Lupdb34
+.Lupdf35:
 	str r3, [r0, #0]
 	cmp r4, r6
-	bne .Lupdd38
+	bne .Lupdd36
 	str r0, [sp, #0]
 	str r1, [sp, #4]
 	str r2, [sp, #8]
@@ -3738,8 +5286,8 @@ m0c_sha512_update:
 	ldr r0, [sp, #0]
 	ldr r1, [sp, #4]
 	ldr r2, [sp, #8]
-	b .Lupd35
-.Lupdd38:
+	b .Lupd33
+.Lupdd36:
 	add sp, #12
 	pop {pc}
 	.p2align 2
@@ -3764,15 +5312,15 @@ m0c_sha512_final:
 	movs r5, #0
 	movs r6, #180
 	cmp r4, r6
-	bls .Lfnp41
+	bls .Lfnp39
 	movs r6, #196
-.Lfz39:
+.Lfz37:
 	cmp r4, r6
-	beq .Lfz39_x
+	beq .Lfz37_x
 	strb r5, [r0, r4]
 	adds r4, #1
-	b .Lfz39
-.Lfz39_x:
+	b .Lfz37
+.Lfz37_x:
 	movs r1, #68
 	adds r1, r0
 	adds r0, #4
@@ -3781,14 +5329,14 @@ m0c_sha512_final:
 	movs r4, #68
 	movs r5, #0
 	movs r6, #180
-.Lfnp41:
-.Lfz40:
+.Lfnp39:
+.Lfz38:
 	cmp r4, r6
-	beq .Lfz40_x
+	beq .Lfz38_x
 	strb r5, [r0, r4]
 	adds r4, #1
-	b .Lfz40
-.Lfz40_x:
+	b .Lfz38
+.Lfz38_x:
 	ldr r3, [r0, #0]
 	lsrs r1, r3, #29
 	lsls r3, r3, #3
@@ -3809,14 +5357,14 @@ m0c_sha512_final:
 	ldr r1, [sp, #4]
 	adds r0, #4
 	movs r7, #8
-.Lfout42:
+.Lfout40:
 	ldm r0!, {r2, r3}
 	rev r3, r3
 	rev r2, r2
 	stm r1!, {r3}
 	stm r1!, {r2}
 	subs r7, #1
-	bne .Lfout42
+	bne .Lfout40
 	add sp, #8
 	pop {pc}
 	.p2align 2
@@ -3835,12 +5383,12 @@ m0c_mp_mul:
 	str r3, [sp, #12]
 	lsls r4, r3, #1
 	movs r5, #0
-.Lmpz43:
+.Lmpz41:
 	stm r0!, {r5}
 	subs r4, #1
-	bne .Lmpz43
+	bne .Lmpz41
 	str r4, [sp, #16]
-.Lmpo44:
+.Lmpo42:
 	ldr r1, [sp, #4]
 	ldr r4, [sp, #16]
 	lsls r5, r4, #2
@@ -3855,7 +5403,7 @@ m0c_mp_mul:
 	mov r9, r3
 	movs r0, #0
 	mov r12, r0
-.Lmpi45:
+.Lmpi43:
 	mov r4, r10
 	ldm r4!, {r2}
 	mov r10, r4
@@ -3891,7 +5439,7 @@ m0c_mp_mul:
 	mov r2, r9
 	subs r2, #1
 	mov r9, r2
-	bne .Lmpi45
+	bne .Lmpi43
 	mov r4, r11
 	mov r1, r12
 	str r1, [r4]
@@ -3900,7 +5448,7 @@ m0c_mp_mul:
 	str r4, [sp, #16]
 	ldr r3, [sp, #12]
 	cmp r4, r3
-	bne .Lmpo44
+	bne .Lmpo42
 	add sp, #20
 	pop {pc}
 	.p2align 2
@@ -3917,15 +5465,15 @@ m0c_sc_reduce:
 	str r1, [sp, #4]
 	add r0, sp, #8
 	adds r1, #28
-	ldr r2, =(m0c_ed_mu + 0 - .Lpc46 - 4)
-.Lpc46:
+	ldr r2, =(m0c_ed_mu + 0 - .Lpc44 - 4)
+.Lpc44:
 	add r2, pc
 	movs r3, #9
 	bl m0c_mp_mul
 	add r0, sp, #80
 	add r1, sp, #44
-	ldr r2, =(m0c_ed_l9 + 0 - .Lpc47 - 4)
-.Lpc47:
+	ldr r2, =(m0c_ed_l9 + 0 - .Lpc45 - 4)
+.Lpc45:
 	add r2, pc
 	movs r3, #9
 	bl m0c_mp_mul
@@ -3969,8 +5517,8 @@ m0c_sc_reduce:
 	sbcs r4, r5
 	str r4, [r3, #32]
 	add r1, sp, #152
-	ldr r2, =(m0c_ed_l9 + 0 - .Lpc48 - 4)
-.Lpc48:
+	ldr r2, =(m0c_ed_l9 + 0 - .Lpc46 - 4)
+.Lpc46:
 	add r2, pc
 	add r3, sp, #188
 	ldr r4, [r1, #0]
@@ -4016,8 +5564,8 @@ m0c_sc_reduce:
 	movs r2, #8
 	bl m0c_cmov
 	add r1, sp, #152
-	ldr r2, =(m0c_ed_l9 + 0 - .Lpc49 - 4)
-.Lpc49:
+	ldr r2, =(m0c_ed_l9 + 0 - .Lpc47 - 4)
+.Lpc47:
 	add r2, pc
 	add r3, sp, #188
 	ldr r4, [r1, #0]
@@ -4162,8 +5710,7 @@ m0c_ge_compress:
 	add r0, sp, #8
 	ldr r1, [sp, #4]
 	adds r1, #64
-	movs r2, #0
-	bl m0c_fe_pow
+	bl m0c_fe_inv
 	add r0, sp, #40
 	ldr r1, [sp, #4]
 	add r2, sp, #8
@@ -4260,7 +5807,9 @@ m0c_ge_compress:
 m0c_ge_decompress:
 	push {lr}
 	sub sp, #296
+m0c_dc_body:
 	str r0, [sp, #0]
+m0c_dc_load:
 	mov r2, r1
 	ldrb r4, [r2, #0]
 	ldrb r3, [r2, #1]
@@ -4356,6 +5905,7 @@ m0c_ge_decompress:
 	lsls r4, r4, #1
 	lsrs r4, r4, #1
 	str r4, [sp, #36]
+m0c_dc_y_test:
 	add r0, sp, #8
 	ldr r1, [r0, #0]
 	adds r1, #19
@@ -4375,28 +5925,29 @@ m0c_ge_decompress:
 	ldr r1, [r0, #28]
 	adcs r1, r3
 	lsrs r1, r1, #31
-	beq .Lj52
-	b .Ldfail50
-.Lj52:
+	beq .Lj48
+	b m0c_dc_fail
+.Lj48:
+m0c_dc_first_candidate:
 	add r0, sp, #40
 	add r1, sp, #8
 	bl m0c_fe_sqr
 	add r0, sp, #72
 	add r1, sp, #40
-	ldr r2, =(m0c_ed_one + 0 - .Lpc53 - 4)
-.Lpc53:
+	ldr r2, =(m0c_ed_one + 0 - .Lpc49 - 4)
+.Lpc49:
 	add r2, pc
 	bl m0c_fe_sub
 	add r0, sp, #104
 	add r1, sp, #40
-	ldr r2, =(m0c_ed_d + 0 - .Lpc54 - 4)
-.Lpc54:
+	ldr r2, =(m0c_ed_d + 0 - .Lpc50 - 4)
+.Lpc50:
 	add r2, pc
 	bl m0c_fe_mul
 	add r0, sp, #104
 	add r1, sp, #104
-	ldr r2, =(m0c_ed_one + 0 - .Lpc55 - 4)
-.Lpc55:
+	ldr r2, =(m0c_ed_one + 0 - .Lpc51 - 4)
+.Lpc51:
 	add r2, pc
 	bl m0c_fe_add
 	add r0, sp, #264
@@ -4419,7 +5970,6 @@ m0c_ge_decompress:
 	bl m0c_fe_mul
 	add r0, sp, #200
 	add r1, sp, #200
-	movs r2, #1
 	bl m0c_fe_pow
 	add r0, sp, #168
 	add r1, sp, #200
@@ -4436,37 +5986,44 @@ m0c_ge_decompress:
 	add r1, sp, #200
 	add r2, sp, #104
 	bl m0c_fe_mul
+m0c_dc_first_eq:
 	add r0, sp, #232
 	add r1, sp, #200
 	add r2, sp, #72
 	bl m0c_fe_eq
+m0c_dc_first_status:
 	cmp r0, #0
-	bne .Lj57
-	b .Lok156
-.Lj57:
+	bne .Lj52
+	b m0c_dc_canon_x
+.Lj52:
+m0c_dc_second_candidate:
 	add r0, sp, #136
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc58 - 4)
-.Lpc58:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc53 - 4)
+.Lpc53:
 	add r1, pc
 	add r2, sp, #72
 	bl m0c_fe_sub
+m0c_dc_second_eq:
 	add r0, sp, #232
 	add r1, sp, #200
 	add r2, sp, #136
 	bl m0c_fe_eq
+m0c_dc_second_status:
 	cmp r0, #0
-	beq .Lj59
-	b .Ldfail50
-.Lj59:
+	beq .Lj54
+	b m0c_dc_fail
+.Lj54:
+m0c_dc_sqrt_fix:
 	add r0, sp, #168
 	add r1, sp, #168
-	ldr r2, =(m0c_ed_sqrtm1 + 0 - .Lpc60 - 4)
-.Lpc60:
+	ldr r2, =(m0c_ed_sqrtm1 + 0 - .Lpc55 - 4)
+.Lpc55:
 	add r2, pc
 	bl m0c_fe_mul
-.Lok156:
+m0c_dc_canon_x:
 	add r0, sp, #168
 	bl m0c_fe_canon
+m0c_dc_zero_test:
 	add r0, sp, #168
 	ldm r0!, {r1-r4}
 	orrs r1, r2
@@ -4479,29 +6036,31 @@ m0c_ge_decompress:
 	orrs r1, r5
 	ldr r2, [sp, #4]
 	cmp r1, #0
-	beq .Lj62
-	b .Lokz61
-.Lj62:
+	beq .Lj56
+	b m0c_dc_parity
+.Lj56:
+m0c_dc_sign_test:
 	cmp r2, #0
-	beq .Lj63
-	b .Ldfail50
-.Lj63:
-.Lokz61:
+	beq .Lj57
+	b m0c_dc_fail
+.Lj57:
+m0c_dc_parity:
 	ldr r0, [sp, #168]
 	movs r1, #1
 	ands r0, r1
 	ldr r1, [sp, #4]
 	cmp r0, r1
-	beq .Lsame64
+	beq m0c_dc_output
+m0c_dc_negate_x:
 	add r0, sp, #168
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc65 - 4)
-.Lpc65:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc58 - 4)
+.Lpc58:
 	add r1, pc
 	add r2, sp, #168
 	bl m0c_fe_sub
 	add r0, sp, #168
 	bl m0c_fe_canon
-.Lsame64:
+m0c_dc_output:
 	ldr r0, [sp, #0]
 	add r1, sp, #168
 	movs r2, #8
@@ -4513,8 +6072,8 @@ m0c_ge_decompress:
 	bl m0c_copy
 	ldr r0, [sp, #0]
 	adds r0, #64
-	ldr r1, =(m0c_ed_one + 0 - .Lpc66 - 4)
-.Lpc66:
+	ldr r1, =(m0c_ed_one + 0 - .Lpc59 - 4)
+.Lpc59:
 	add r1, pc
 	movs r2, #8
 	bl m0c_copy
@@ -4523,11 +6082,12 @@ m0c_ge_decompress:
 	add r1, sp, #168
 	add r2, sp, #8
 	bl m0c_fe_mul
+m0c_dc_success:
 	movs r0, #0
-	b .Lddone51
-.Ldfail50:
+	b m0c_dc_done
+m0c_dc_fail:
 	movs r0, #1
-.Lddone51:
+m0c_dc_done:
 	add sp, #296
 	pop {pc}
 	.p2align 2
@@ -4543,7 +6103,7 @@ m0c_sc_recode_comb:
 	str r0, [sp, #32]
 	add r3, sp, #0
 	movs r2, #31
-.Lrcu67:
+.Lrcu60:
 	ldrb r4, [r1]
 	ldrb r5, [r1, #1]
 	lsrs r4, r4, #1
@@ -4553,7 +6113,7 @@ m0c_sc_recode_comb:
 	adds r1, #1
 	adds r3, #1
 	subs r2, #1
-	bne .Lrcu67
+	bne .Lrcu60
 	ldrb r4, [r1]
 	lsrs r4, r4, #1
 	movs r5, #128
@@ -4561,7 +6121,7 @@ m0c_sc_recode_comb:
 	strb r4, [r3]
 	movs r2, #0
 	str r2, [sp, #36]
-.Lrcq68:
+.Lrcq61:
 	ldr r2, [sp, #36]
 	lsrs r3, r2, #1
 	movs r4, #1
@@ -4638,9 +6198,9 @@ m0c_sc_recode_comb:
 	adds r2, #1
 	str r2, [sp, #36]
 	cmp r2, #64
-	beq .Lj69
-	b .Lrcq68
-.Lj69:
+	beq .Lj62
+	b .Lrcq61
+.Lj62:
 	add sp, #40
 	pop {pc}
 	.p2align 2
@@ -4713,7 +6273,7 @@ m0c_ge_lookup:
 	str r4, [sp, #52]
 	movs r0, #0
 	str r0, [sp, #12]
-.Llkb70:
+.Llkb63:
 	ldr r2, [sp, #4]
 	ldr r0, [sp, #12]
 	lsls r0, r0, #4
@@ -4826,9 +6386,9 @@ m0c_ge_lookup:
 	adds r0, #1
 	str r0, [sp, #12]
 	cmp r0, #6
-	beq .Lj71
-	b .Llkb70
-.Lj71:
+	beq .Lj64
+	b .Llkb63
+.Lj64:
 	ldr r0, [sp, #0]
 	ldr r1, [sp, #16]
 	ldr r2, [r0, #0]
@@ -4839,7 +6399,7 @@ m0c_ge_lookup:
 	str r2, [r0, #32]
 	ldr r3, [sp, #8]
 	movs r7, #8
-.Llks72:
+.Llks65:
 	ldr r4, [r0, #0]
 	ldr r5, [r0, #32]
 	movs r6, r4
@@ -4851,11 +6411,11 @@ m0c_ge_lookup:
 	str r5, [r0, #32]
 	adds r0, #4
 	subs r7, #1
-	bne .Llks72
+	bne .Llks65
 	ldr r0, [sp, #0]
 	adds r0, #96
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc73 - 4)
-.Lpc73:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc66 - 4)
+.Lpc66:
 	add r1, pc
 	ldr r2, [sp, #0]
 	adds r2, #64
@@ -4893,14 +6453,14 @@ m0c_ge_mul_base:
 	str r1, [r0, #64]
 	movs r0, #63
 	str r0, [sp, #8]
-.Lhcg74:
-	ldr r0, =(m0c_ed_comb + 0 - .Lpc77 - 4)
-.Lpc77:
+.Lhcg67:
+	ldr r0, =(m0c_ed_comb + 0 - .Lpc70 - 4)
+.Lpc70:
 	add r0, pc
 	str r0, [sp, #16]
 	movs r0, #2
 	str r0, [sp, #12]
-.Lhc75:
+.Lhc68:
 	add r0, sp, #344
 	ldr r1, [sp, #16]
 	ldr r2, [sp, #8]
@@ -4952,14 +6512,14 @@ m0c_ge_mul_base:
 	bl m0c_fe_sub
 	ldr r0, [sp, #12]
 	cmp r0, #1
-	beq .Lj80
-	b .Lhct78
-.Lj80:
+	beq .Lj73
+	b .Lhct71
+.Lj73:
 	ldr r0, [sp, #8]
 	cmp r0, #0
-	bne .Lj81
-	b .Lhct78
-.Lj81:
+	bne .Lj74
+	b .Lhct71
+.Lj74:
 	add r0, sp, #88
 	add r1, sp, #216
 	add r2, sp, #312
@@ -4972,8 +6532,8 @@ m0c_ge_mul_base:
 	add r1, sp, #280
 	add r2, sp, #312
 	bl m0c_fe_mul
-	b .Lhcv79
-.Lhct78:
+	b .Lhcv72
+.Lhct71:
 	add r0, sp, #88
 	add r1, sp, #216
 	add r2, sp, #312
@@ -4990,7 +6550,7 @@ m0c_ge_mul_base:
 	add r1, sp, #216
 	add r2, sp, #248
 	bl m0c_fe_mul
-.Lhcv79:
+.Lhcv72:
 	ldr r0, [sp, #16]
 	movs r1, #3
 	lsls r1, r1, #8
@@ -5002,14 +6562,14 @@ m0c_ge_mul_base:
 	ldr r0, [sp, #12]
 	subs r0, #1
 	str r0, [sp, #12]
-	beq .Lj82
-	b .Lhc75
-.Lj82:
+	beq .Lj75
+	b .Lhc68
+.Lj75:
 	ldr r0, [sp, #8]
 	cmp r0, #0
-	bge .Lj83
-	b .Lhcd76
-.Lj83:
+	bge .Lj76
+	b .Lhcd69
+.Lj76:
 	add r0, sp, #472
 	add r1, sp, #88
 	bl m0c_fe_sqr
@@ -5062,8 +6622,8 @@ m0c_ge_mul_base:
 	add r1, sp, #216
 	add r2, sp, #248
 	bl m0c_fe_mul
-	b .Lhcg74
-.Lhcd76:
+	b .Lhcg67
+.Lhcd69:
 	add r0, sp, #344
 	movs r1, #24
 	bl m0c_zero
@@ -5077,8 +6637,8 @@ m0c_ge_mul_base:
 	ands r3, r2
 	subs r3, #1
 	add r0, sp, #344
-	ldr r1, =(m0c_ed_odd_b + 0 - .Lpc84 - 4)
-.Lpc84:
+	ldr r1, =(m0c_ed_odd_b + 0 - .Lpc77 - 4)
+.Lpc77:
 	add r1, pc
 	movs r2, #24
 	bl m0c_cmov
@@ -5181,47 +6741,47 @@ m0c_sc_wnaf:
 	movs r0, #0
 	str r0, [sp, #12]
 	str r0, [sp, #16]
-.Lwn85:
+.Lwn78:
 	ldr r1, [sp, #12]
 	cmp r1, #255
-	bls .Lj91
-	b .Lwne86
-.Lj91:
+	bls .Lj84
+	b .Lwne79
+.Lj84:
 	ldr r0, [sp, #4]
 	bl m0c_sbit
 	ldr r1, [sp, #16]
 	cmp r0, r1
-	beq .Lj92
-	b .Lwno87
-.Lj92:
+	beq .Lj85
+	b .Lwno80
+.Lj85:
 	ldr r0, [sp, #12]
 	adds r0, #1
 	str r0, [sp, #12]
-	b .Lwn85
-.Lwno87:
+	b .Lwn78
+.Lwno80:
 	ldr r0, [sp, #8]
 	ldr r1, [sp, #12]
 	movs r2, #1
 	lsls r2, r2, #8
 	subs r1, r2, r1
 	cmp r0, r1
-	bgt .Lj93
-	b .Lwnk88
-.Lj93:
+	bgt .Lj86
+	b .Lwnk81
+.Lj86:
 	mov r0, r1
-.Lwnk88:
+.Lwnk81:
 	str r0, [sp, #20]
 	ldr r0, [sp, #16]
 	str r0, [sp, #24]
 	movs r0, #0
 	str r0, [sp, #28]
-.Lwnw89:
+.Lwnw82:
 	ldr r0, [sp, #28]
 	ldr r1, [sp, #20]
 	cmp r0, r1
-	blt .Lj94
-	b .Lwnx90
-.Lj94:
+	blt .Lj87
+	b .Lwnx83
+.Lj87:
 	ldr r1, [sp, #12]
 	adds r1, r0
 	ldr r0, [sp, #4]
@@ -5234,8 +6794,8 @@ m0c_sc_wnaf:
 	ldr r0, [sp, #28]
 	adds r0, #1
 	str r0, [sp, #28]
-	b .Lwnw89
-.Lwnx90:
+	b .Lwnw82
+.Lwnx83:
 	ldr r0, [sp, #24]
 	ldr r2, [sp, #8]
 	subs r2, #1
@@ -5253,8 +6813,8 @@ m0c_sc_wnaf:
 	ldr r1, [sp, #20]
 	adds r2, r1
 	str r2, [sp, #12]
-	b .Lwn85
-.Lwne86:
+	b .Lwn78
+.Lwne79:
 	add sp, #32
 	pop {pc}
 	.p2align 2
@@ -5268,13 +6828,14 @@ m0c_ge_dsm:
 	push {lr}
 	sub sp, #508
 	sub sp, #180
+m0c_dsm_body:
 	str r0, [sp, #0]
 	str r1, [sp, #20]
 	str r2, [sp, #24]
 	str r3, [sp, #28]
 	add r0, sp, #48
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc95 - 4)
-.Lpc95:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc88 - 4)
+.Lpc88:
 	add r1, pc
 	ldr r2, [sp, #28]
 	bl m0c_fe_sub
@@ -5284,8 +6845,8 @@ m0c_ge_dsm:
 	movs r2, #16
 	bl m0c_copy
 	add r0, sp, #144
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc96 - 4)
-.Lpc96:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc89 - 4)
+.Lpc89:
 	add r1, pc
 	ldr r2, [sp, #28]
 	adds r2, #96
@@ -5304,8 +6865,8 @@ m0c_ge_dsm:
 	bl m0c_copy
 	add r0, sp, #528
 	add r1, sp, #144
-	ldr r2, =(m0c_ed_d2 + 0 - .Lpc97 - 4)
-.Lpc97:
+	ldr r2, =(m0c_ed_d2 + 0 - .Lpc90 - 4)
+.Lpc90:
 	add r2, pc
 	bl m0c_fe_mul
 	add r0, sp, #304
@@ -5374,13 +6935,13 @@ m0c_ge_dsm:
 	bl m0c_copy
 	add r0, sp, #656
 	add r1, sp, #144
-	ldr r2, =(m0c_ed_d2 + 0 - .Lpc98 - 4)
-.Lpc98:
+	ldr r2, =(m0c_ed_d2 + 0 - .Lpc91 - 4)
+.Lpc91:
 	add r2, pc
 	bl m0c_fe_mul
 	add r0, sp, #48
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc99 - 4)
-.Lpc99:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc92 - 4)
+.Lpc92:
 	add r1, pc
 	ldr r2, [sp, #28]
 	bl m0c_fe_sub
@@ -5390,8 +6951,8 @@ m0c_ge_dsm:
 	movs r2, #16
 	bl m0c_copy
 	add r0, sp, #144
-	ldr r1, =(m0c_ed_zero + 0 - .Lpc100 - 4)
-.Lpc100:
+	ldr r1, =(m0c_ed_zero + 0 - .Lpc93 - 4)
+.Lpc93:
 	add r1, pc
 	ldr r2, [sp, #28]
 	adds r2, #96
@@ -5470,26 +7031,31 @@ m0c_ge_dsm:
 	bl m0c_copy
 	add r0, sp, #656
 	add r1, sp, #144
-	ldr r2, =(m0c_ed_d2 + 0 - .Lpc101 - 4)
-.Lpc101:
+	ldr r2, =(m0c_ed_d2 + 0 - .Lpc94 - 4)
+.Lpc94:
 	add r2, pc
 	bl m0c_fe_mul
+m0c_dsm_start_scan:
 	movs r0, #255
-.Ldht102:
+m0c_dsm_scan:
 	ldr r1, [sp, #24]
 	ldrb r1, [r1, r0]
 	ldr r2, [sp, #20]
 	ldrb r2, [r2, r0]
 	orrs r1, r2
-	beq .Lj104
-	b .Ldhte103
-.Lj104:
+m0c_dsm_scan_branch:
+	beq .Lj95
+	b m0c_dsm_save_top
+.Lj95:
+m0c_dsm_scan_dec:
 	subs r0, #1
-	bmi .Lj105
-	b .Ldht102
-.Lj105:
-.Ldhte103:
+m0c_dsm_scan_back:
+	bmi .Lj96
+	b m0c_dsm_scan
+.Lj96:
+m0c_dsm_save_top:
 	str r0, [sp, #4]
+m0c_dsm_identity:
 	add r0, sp, #48
 	movs r1, #32
 	bl m0c_zero
@@ -5497,12 +7063,14 @@ m0c_ge_dsm:
 	movs r1, #1
 	str r1, [r0, #32]
 	str r1, [r0, #64]
-.Ldh106:
+m0c_dsm_loop:
 	ldr r0, [sp, #4]
 	cmp r0, #0
-	bge .Lj108
-	b .Ldhe107
-.Lj108:
+m0c_dsm_loop_branch:
+	bge .Lj97
+	b m0c_dsm_output
+.Lj97:
+m0c_dsm_load_digits:
 	ldr r1, [sp, #24]
 	ldrb r1, [r1, r0]
 	lsls r1, r1, #24
@@ -5513,6 +7081,7 @@ m0c_ge_dsm:
 	lsls r1, r1, #24
 	asrs r1, r1, #24
 	str r1, [sp, #12]
+m0c_dsm_double:
 	add r0, sp, #304
 	add r1, sp, #48
 	bl m0c_fe_sqr
@@ -5549,12 +7118,15 @@ m0c_ge_dsm:
 	add r1, sp, #368
 	add r2, sp, #240
 	bl m0c_fe_sub
+m0c_dsm_test_digits:
 	ldr r0, [sp, #8]
 	ldr r1, [sp, #12]
 	orrs r0, r1
-	bne .Lj111
-	b .Ldhp2109
-.Lj111:
+m0c_dsm_digits_branch:
+	bne .Lj98
+	b m0c_dsm_dbl_p2
+.Lj98:
+m0c_dsm_dbl_p3:
 	add r0, sp, #48
 	add r1, sp, #176
 	add r2, sp, #272
@@ -5571,8 +7143,9 @@ m0c_ge_dsm:
 	add r1, sp, #176
 	add r2, sp, #208
 	bl m0c_fe_mul
-	b .Ldhna110
-.Ldhp2109:
+m0c_dsm_dbl_jump:
+	b m0c_dsm_test_a
+m0c_dsm_dbl_p2:
 	add r0, sp, #48
 	add r1, sp, #176
 	add r2, sp, #272
@@ -5585,12 +7158,14 @@ m0c_ge_dsm:
 	add r1, sp, #240
 	add r2, sp, #272
 	bl m0c_fe_mul
-.Ldhna110:
+m0c_dsm_test_a:
 	ldr r0, [sp, #8]
 	cmp r0, #0
-	bne .Lj113
-	b .Ldhs112
-.Lj113:
+m0c_dsm_a_branch:
+	bne .Lj99
+	b m0c_dsm_a_done
+.Lj99:
+m0c_dsm_a_index:
 	ldr r0, [sp, #8]
 	lsrs r1, r0, #31
 	rsbs r1, r1, #0
@@ -5598,7 +7173,9 @@ m0c_ge_dsm:
 	subs r0, r1
 	lsrs r0, r0, #1
 	lsls r0, r0, #7
+m0c_dsm_a_table:
 	add r1, sp, #432
+m0c_dsm_a_entry:
 	adds r0, r1
 	str r0, [sp, #16]
 	ldr r0, [sp, #8]
@@ -5616,6 +7193,7 @@ m0c_ge_dsm:
 	adds r1, #32
 	subs r1, r0
 	str r1, [sp, #44]
+m0c_dsm_a_add:
 	add r0, sp, #304
 	add r1, sp, #80
 	add r2, sp, #48
@@ -5625,10 +7203,10 @@ m0c_ge_dsm:
 	add r2, sp, #48
 	bl m0c_fe_sub
 	add r0, sp, #304
-	b .Lpool114
+	b .Lpool100
 	.p2align 2
 	.ltorg
-.Lpool114:
+.Lpool100:
 	add r1, sp, #304
 	ldr r2, [sp, #32]
 	bl m0c_fe_mul
@@ -5666,11 +7244,14 @@ m0c_ge_dsm:
 	add r1, sp, #400
 	add r2, sp, #368
 	bl m0c_fe_sub
+m0c_dsm_a_test_next:
 	ldr r0, [sp, #12]
 	cmp r0, #0
-	bne .Lj117
-	b .Ldhq115
-.Lj117:
+m0c_dsm_a_next_branch:
+	bne .Lj101
+	b m0c_dsm_a_p2
+.Lj101:
+m0c_dsm_a_p3:
 	add r0, sp, #48
 	add r1, sp, #176
 	add r2, sp, #272
@@ -5687,8 +7268,9 @@ m0c_ge_dsm:
 	add r1, sp, #176
 	add r2, sp, #208
 	bl m0c_fe_mul
-	b .Ldhd116
-.Ldhq115:
+m0c_dsm_a_jump_join:
+	b m0c_dsm_a_join
+m0c_dsm_a_p2:
 	add r0, sp, #48
 	add r1, sp, #176
 	add r2, sp, #272
@@ -5701,13 +7283,15 @@ m0c_ge_dsm:
 	add r1, sp, #240
 	add r2, sp, #272
 	bl m0c_fe_mul
-.Ldhd116:
-.Ldhs112:
+m0c_dsm_a_join:
+m0c_dsm_a_done:
 	ldr r0, [sp, #12]
 	cmp r0, #0
-	bne .Lj119
-	b .Ldhs118
-.Lj119:
+m0c_dsm_b_branch:
+	bne .Lj102
+	b m0c_dsm_b_done
+.Lj102:
+m0c_dsm_b_index:
 	ldr r0, [sp, #12]
 	lsrs r1, r0, #31
 	rsbs r1, r1, #0
@@ -5716,9 +7300,11 @@ m0c_ge_dsm:
 	lsrs r0, r0, #1
 	movs r1, #96
 	muls r0, r1
-	ldr r1, =(m0c_ed_odd_b + 0 - .Lpc120 - 4)
-.Lpc120:
+m0c_dsm_b_table:
+	ldr r1, =(m0c_ed_odd_b + 0 - .Lpc103 - 4)
+.Lpc103:
 	add r1, pc
+m0c_dsm_b_entry:
 	adds r0, r1
 	str r0, [sp, #16]
 	ldr r0, [sp, #12]
@@ -5736,6 +7322,7 @@ m0c_ge_dsm:
 	adds r1, #32
 	subs r1, r0
 	str r1, [sp, #44]
+m0c_dsm_b_add:
 	add r0, sp, #304
 	add r1, sp, #80
 	add r2, sp, #48
@@ -5777,6 +7364,7 @@ m0c_ge_dsm:
 	add r1, sp, #400
 	add r2, sp, #368
 	bl m0c_fe_sub
+m0c_dsm_b_p2:
 	add r0, sp, #48
 	add r1, sp, #176
 	add r2, sp, #272
@@ -5789,16 +7377,19 @@ m0c_ge_dsm:
 	add r1, sp, #240
 	add r2, sp, #272
 	bl m0c_fe_mul
-.Ldhs118:
+m0c_dsm_b_done:
+m0c_dsm_dec_index:
 	ldr r0, [sp, #4]
 	subs r0, #1
 	str r0, [sp, #4]
-	b .Ldh106
-.Ldhe107:
+m0c_dsm_jump_loop:
+	b m0c_dsm_loop
+m0c_dsm_output:
 	ldr r0, [sp, #0]
 	add r1, sp, #48
 	movs r2, #24
 	bl m0c_copy
+m0c_dsm_leave:
 	add sp, #508
 	add sp, #180
 	pop {pc}
@@ -5853,10 +7444,10 @@ m0c_ed25519_pubkey:
 	movs r2, #0
 	add r0, sp, #0
 	movs r3, #128
-.Lwipe121:
+.Lwipe104:
 	stm r0!, {r1, r2}
 	subs r3, #1
-	bne .Lwipe121
+	bne .Lwipe104
 	mov r0, r12
 	add sp, #508  @ wipe
 	add sp, #244  @ wipe
@@ -6097,10 +7688,10 @@ m0c_ed25519_sign:
 	movs r2, #0
 	add r0, sp, #0
 	movs r3, #153
-.Lwipe122:
+.Lwipe105:
 	stm r0!, {r1, r2}
 	subs r3, #1
-	bne .Lwipe122
+	bne .Lwipe105
 	mov r0, r12
 	add sp, #508  @ wipe
 	add sp, #244  @ wipe
@@ -6130,24 +7721,30 @@ m0c_ed25519_verify:
 	push {r4-r7}
 	sub sp, #508
 	sub sp, #380
+m0c_vf_body:
 	str r0, [sp, #0]
 	str r1, [sp, #4]
 	str r2, [sp, #8]
 	str r3, [sp, #12]
+m0c_vf_decode_a:
 	add r0, sp, #112
 	ldr r1, [sp, #12]
 	bl m0c_ge_decompress
+m0c_vf_a_status:
 	cmp r0, #0
-	beq .Lj125
-	b .Lvfail123
-.Lj125:
+	beq .Lj106
+	b m0c_vf_fail
+.Lj106:
+m0c_vf_decode_r:
 	add r0, sp, #240
 	ldr r1, [sp, #0]
 	bl m0c_ge_decompress
+m0c_vf_r_status:
 	cmp r0, #0
-	beq .Lj126
-	b .Lvfail123
-.Lj126:
+	beq .Lj107
+	b m0c_vf_fail
+.Lj107:
+m0c_vf_scalar:
 	ldr r2, [sp, #0]
 	adds r2, #32
 	ldrb r4, [r2, #0]
@@ -6239,10 +7836,11 @@ m0c_ed25519_verify:
 	orrs r4, r3
 	str r4, [sp, #44]
 	add r1, sp, #16
-	ldr r2, =(m0c_ed_l9 + 0 - .Lpc127 - 4)
-.Lpc127:
+	ldr r2, =(m0c_ed_l9 + 0 - .Lpc108 - 4)
+.Lpc108:
 	add r2, pc
 	add r3, sp, #656
+m0c_vf_scalar_sub:
 	ldr r4, [r1, #0]
 	ldr r5, [r2, #0]
 	subs r4, r5
@@ -6275,9 +7873,11 @@ m0c_ed25519_verify:
 	ldr r5, [r2, #28]
 	sbcs r4, r5
 	str r4, [r3, #28]
-	bcc .Lj128
-	b .Lvfail123
-.Lj128:
+m0c_vf_scalar_branch:
+	bcc .Lj109
+	b m0c_vf_fail
+.Lj109:
+m0c_vf_hash:
 	add r0, sp, #688
 	bl m0c_sha512_init
 	ldr r1, [sp, #0]
@@ -6298,49 +7898,59 @@ m0c_ed25519_verify:
 	add r0, sp, #48
 	add r1, sp, #624
 	bl m0c_sc_reduce
+m0c_vf_wnaf_s:
 	add r0, sp, #624
 	add r1, sp, #16
 	movs r2, #5
 	bl m0c_sc_wnaf
+m0c_vf_wnaf_h:
 	add r0, sp, #368
 	add r1, sp, #48
 	movs r2, #3
 	bl m0c_sc_wnaf
+m0c_vf_dsm:
 	add r0, sp, #16
 	add r1, sp, #624
 	add r2, sp, #368
 	add r3, sp, #112
 	bl m0c_ge_dsm
+m0c_vf_x_scale:
 	add r0, sp, #624
 	add r1, sp, #240
 	add r2, sp, #80
 	bl m0c_fe_mul
+m0c_vf_x_eq:
 	add r0, sp, #656
 	add r1, sp, #16
 	add r2, sp, #624
 	bl m0c_fe_eq
+m0c_vf_x_status:
 	cmp r0, #0
-	beq .Lj129
-	b .Lvfail123
-.Lj129:
+	beq .Lj110
+	b m0c_vf_fail
+.Lj110:
+m0c_vf_y_scale:
 	add r0, sp, #624
 	add r1, sp, #272
 	add r2, sp, #80
 	bl m0c_fe_mul
+m0c_vf_y_eq:
 	add r0, sp, #656
 	add r1, sp, #48
 	add r2, sp, #624
 	bl m0c_fe_eq
+m0c_vf_y_status:
 	cmp r0, #0
-	beq .Lj130
-	b .Lvfail123
-.Lj130:
+	beq .Lj111
+	b m0c_vf_fail
+.Lj111:
+m0c_vf_success:
 	movs r0, #0
-	b .Lvdone124
-.Lvfail123:
+	b m0c_vf_done
+m0c_vf_fail:
 	movs r0, #0
 	mvns r0, r0
-.Lvdone124:
+m0c_vf_done:
 	add sp, #508
 	add sp, #380
 	movs r1, #0

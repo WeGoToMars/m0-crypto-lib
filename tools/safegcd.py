@@ -149,3 +149,27 @@ def emit_shared(g, canon, sub, select):
     emit_row(g, False)
     emit_row(g, True)
     emit_fold(g)
+
+
+CANON = "m0c_inv_canon"
+SUB = "m0c_inv_sub"
+SELECT = "m0c_inv_select"
+
+def emit_helpers(g, canon_body, sub_body, select_words):
+    g.func(CANON)
+    for _ in range(2):
+        g('ldm r1!, {r2-r5}', 'stm r0!, {r2-r5}')
+    g('subs r0, #32')
+    canon_body(g)
+    g('bx lr')
+    g.endfunc(CANON)
+    g.func(SUB)
+    sub_body(g)
+    g('bx lr')
+    g.endfunc(SUB)
+    g.func(SELECT)
+    g('mov r7, r3')
+    select_words(g)
+    g('bx lr')
+    g.endfunc(SELECT)
+    emit_shared(g, CANON, SUB, SELECT)

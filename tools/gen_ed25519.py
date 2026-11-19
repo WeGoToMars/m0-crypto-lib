@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE / 'ed25519'))
 sys.path.insert(0, str(HERE))
 
 import gen_x25519 as X  # noqa: E402
+import safegcd  # noqa: E402
 import asm  # noqa: E402
 from asm import S, C, P, fop, prologue, epilogue, Frame  # noqa: E402
 import gen_sha512 as SHA  # noqa: E402
@@ -122,15 +123,9 @@ def set_identity(g, pt):
 
 
 # ---------------------------------------------------------------------------
-# Exponentiation chains (shape of the X25519 Fermat chain)
+# Exponentiation for decompression
 # ---------------------------------------------------------------------------
-PREFIX = X.INV_CHAIN[:20]
-assert PREFIX[-1] == ('mul', 'T1', 'T2', 'T1')
-CHAINS = {
-    'inv': X.INV_CHAIN,
-    'p58': PREFIX + [('sqr', 'T1', 'T1', 2), ('mul', 'DST', 'T1', 'Z')],
-}
-EXPONENT = {'inv': ref.p - 2, 'p58': (ref.p - 5) // 8}
+POW58 = X.INV_CHAIN[:20] + [('sqr', 'T1', 'T1', 2), ('mul', 'DST', 'T1', 'Z')]
 
 
 def chain_exponent(chain):
@@ -140,37 +135,20 @@ def chain_exponent(chain):
     return e['DST']
 
 
-for _k, _c in CHAINS.items():
-    assert chain_exponent(_c) == EXPONENT[_k], _k
+assert chain_exponent(POW58) == (ref.p - 5) // 8
 
 
-POW_INDEX = {'inv': 0, 'p58': 1}
-
-
-def pow_call(g, kind, d, a, index=None):
-    """d = a^EXPONENT[kind] through m0c_fe_pow."""
-    d(g, 'r0')
-    a(g, 'r1')
-    g(f'movs r2, #{POW_INDEX[kind] if index is None else index}', 'bl m0c_fe_pow')
-
-
-def emit_pow(g, kinds):
-    """m0c_fe_pow(r0 = dst, r1 = src, r2 = index into kinds); dst may equal src.
-
-    The chains share their first 20 steps (PREFIX); r2 picks the tail.
-    """
+def emit_pow(g):
+    """m0c_fe_pow(r0 = dst, r1 = src) for the (p - 5) / 8 exponent."""
     name = 'm0c_fe_pow'
-    assert all(CHAINS[k][:len(PREFIX)] == PREFIX for k in kinds)
     f = Frame()
     for s_ in ('Z', 'T0', 'T1', 'T2', 'T3', 'DST'):
         f.alloc(s_, 32)
     f.alloc('CNT', 4)
     f.alloc('OUT', 4)
-    f.alloc('KIND', 4)
-    f.alloc('PAD', 4)
     g.func(name)
     prologue(g, f.size)
-    g(f'str r0, [sp, #{f["OUT"]}]', f'str r2, [sp, #{f["KIND"]}]')
+    g(f'str r0, [sp, #{f["OUT"]}]')
     g.sp_addr('r0', f['Z'])
     g('movs r2, #8', 'bl m0c_copy')
 
@@ -190,22 +168,21 @@ def emit_pow(g, kinds):
                 g(f'ldr r0, [sp, #{f["CNT"]}]', 'subs r0, #1', f'str r0, [sp, #{f["CNT"]}]')
                 jump_if(g, 'bne', lp)
 
-    steps(PREFIX)
-    out = g.local('powo')
-    tails = [g.local('powt') for _ in kinds]
-    for i, lab in enumerate(tails[1:], 1):
-        g(f'ldr r0, [sp, #{f["KIND"]}]', f'cmp r0, #{i}')
-        jump_if(g, 'beq', lab)
-    for k, lab in zip(kinds, tails):
-        g.label(lab)
-        steps(CHAINS[k][len(PREFIX):])
-        g(f'b {out}')
-    g.label(out)
+    steps(POW58)
     g(f'ldr r0, [sp, #{f["OUT"]}]')
     g.sp_addr('r1', f['DST'])
     g('movs r2, #8', 'bl m0c_copy')
     epilogue(g, f.size)
     g.endfunc(name)
+
+
+def emit_inversion(g):
+    name = 'm0c_fe_inv'
+    g.func(name)
+    g('push {r4, lr}', f'sub sp, #{safegcd.FRAME}', f'bl {safegcd.SHARED}',
+      f'add sp, #{safegcd.FRAME}', 'pop {r4, pc}')
+    g.endfunc(name)
+    safegcd.emit_helpers(g, X.canon_body, X.fe_sub_body, X.select_words)
 
 
 # ---------------------------------------------------------------------------
@@ -318,7 +295,7 @@ def store_bytes32(g, dst_reg, src_reg):
             g('lsrs r1, r1, #8', f'strb r1, [{dst_reg}, #{4 * i + j}]')
 
 
-def emit_compress(g, inversion_entry=None):
+def emit_compress(g):
     """m0c_ge_compress(r0 = out bytes, r1 = extended point)."""
     name = 'm0c_ge_compress'
     f = Frame()
@@ -327,12 +304,9 @@ def emit_compress(g, inversion_entry=None):
     g.func(name)
     prologue(g, f.size)
     g('str r0, [sp, #0]', 'str r1, [sp, #4]')
-    if inversion_entry is None:
-        pow_call(g, 'inv', S(f['ZI']), P(f['PT'], 64))
-    else:
-        S(f['ZI'])(g, 'r0')
-        P(f['PT'], 64)(g, 'r1')
-        g(f'bl {inversion_entry}')
+    S(f['ZI'])(g, 'r0')
+    P(f['PT'], 64)(g, 'r1')
+    g('bl m0c_fe_inv')
     fop(g, 'mul', S(f['X']), P(f['PT'], 0), S(f['ZI']))
     fop(g, 'mul', S(f['Y']), P(f['PT'], 32), S(f['ZI']))
     for s in ('X', 'Y'):
@@ -346,7 +320,7 @@ def emit_compress(g, inversion_entry=None):
     g.endfunc(name)
 
 
-def emit_decompress(g, pow_index=None):
+def emit_decompress(g):
     """m0c_ge_decompress(r0 = out extended point, r1 = 32 bytes) -> r0 = 0 ok, 1 fail.
 
     RFC 8032 section 5.1.3: one (p-5)/8 power; x = 0 with the sign bit set fails.
@@ -357,12 +331,16 @@ def emit_decompress(g, pow_index=None):
                  ('X', 32), ('T', 32), ('TMP', 32), ('V3', 32)):
         f.alloc(s, n)
     g.func(name)
-    fail, done = g.local('dfail'), g.local('ddone')
+    fail, done = 'm0c_dc_fail', 'm0c_dc_done'
     prologue(g, f.size)
-    g('str r0, [sp, #0]', 'mov r2, r1')
+    g.label('m0c_dc_body')
+    g('str r0, [sp, #0]')
+    g.label('m0c_dc_load')
+    g('mov r2, r1')
     load_bytes32(g, f['Y'], 'r2')
     g(f'ldr r4, [sp, #{f["Y"] + 28}]', 'lsrs r5, r4, #31', f'str r5, [sp, #{f["SIGN"]}]',
       'lsls r4, r4, #1', 'lsrs r4, r4, #1', f'str r4, [sp, #{f["Y"] + 28}]')
+    g.label('m0c_dc_y_test')
     # y >= p  <=>  y + 19 >= 2^255
     g.sp_addr('r0', f['Y'])
     g('ldr r1, [r0, #0]', 'adds r1, #19', 'movs r3, #0')
@@ -370,6 +348,7 @@ def emit_decompress(g, pow_index=None):
         g(f'ldr r1, [r0, #{4 * i}]', 'adcs r1, r3')
     g('lsrs r1, r1, #31')
     jump_if(g, 'bne', fail)
+    g.label('m0c_dc_first_candidate')
     fop(g, 'sqr', S(f['YY']), S(f['Y']))
     fop(g, 'sub', S(f['U']), S(f['YY']), C('m0c_ed_one'))
     fop(g, 'mul', S(f['V']), S(f['YY']), C('m0c_ed_d'))
@@ -379,37 +358,48 @@ def emit_decompress(g, pow_index=None):
     fop(g, 'sqr', S(f['T']), S(f['V3']))
     fop(g, 'mul', S(f['T']), S(f['T']), S(f['V']))          # v^7
     fop(g, 'mul', S(f['T']), S(f['T']), S(f['U']))          # u v^7
-    pow_call(g, 'p58', S(f['T']), S(f['T']), pow_index)
+    g.sp_addr('r0', f['T'])
+    g.sp_addr('r1', f['T'])
+    g('bl m0c_fe_pow')
     fop(g, 'mul', S(f['X']), S(f['T']), S(f['V3']))
     fop(g, 'mul', S(f['X']), S(f['X']), S(f['U']))          # u v^3 (u v^7)^((p-5)/8)
     fop(g, 'sqr', S(f['T']), S(f['X']))
     fop(g, 'mul', S(f['T']), S(f['T']), S(f['V']))          # v x^2
+    g.label('m0c_dc_first_eq')
     fop(g, 'eq', S(f['TMP']), S(f['T']), S(f['U']))
-    ok1 = g.local('ok1')
+    ok1 = 'm0c_dc_canon_x'
+    g.label('m0c_dc_first_status')
     g('cmp r0, #0')
     jump_if(g, 'beq', ok1)
+    g.label('m0c_dc_second_candidate')
     fop(g, 'sub', S(f['X2']), C('m0c_ed_zero'), S(f['U']))
+    g.label('m0c_dc_second_eq')
     fop(g, 'eq', S(f['TMP']), S(f['T']), S(f['X2']))
+    g.label('m0c_dc_second_status')
     g('cmp r0, #0')
     jump_if(g, 'bne', fail)
+    g.label('m0c_dc_sqrt_fix')
     fop(g, 'mul', S(f['X']), S(f['X']), C('m0c_ed_sqrtm1'))
     g.label(ok1)
     g.sp_addr('r0', f['X'])
     g('bl m0c_fe_canon')
+    g.label('m0c_dc_zero_test')
     # x == 0 and sign: fail
     g.sp_addr('r0', f['X'])
     g('ldm r0!, {r1-r4}', 'orrs r1, r2', 'orrs r1, r3', 'orrs r1, r4', 'ldm r0!, {r2-r5}',
       'orrs r1, r2', 'orrs r1, r3', 'orrs r1, r4', 'orrs r1, r5', f'ldr r2, [sp, #{f["SIGN"]}]',
       'cmp r1, #0')
-    okz = g.local('okz')
+    okz = 'm0c_dc_parity'
     jump_if(g, 'bne', okz)
+    g.label('m0c_dc_sign_test')
     g('cmp r2, #0')
     jump_if(g, 'bne', fail)
     g.label(okz)
     # if (x & 1) != sign: x = p - x
-    same = g.local('same')
+    same = 'm0c_dc_output'
     g(f'ldr r0, [sp, #{f["X"]}]', 'movs r1, #1', 'ands r0, r1', f'ldr r1, [sp, #{f["SIGN"]}]',
       'cmp r0, r1', f'beq {same}')
+    g.label('m0c_dc_negate_x')
     fop(g, 'sub', S(f['X']), C('m0c_ed_zero'), S(f['X']))
     g.sp_addr('r0', f['X'])
     g('bl m0c_fe_canon')
@@ -418,6 +408,7 @@ def emit_decompress(g, pow_index=None):
     call_copy(g, P(f['OUT'], 32), S(f['Y']), 8)
     call_copy(g, P(f['OUT'], 64), C('m0c_ed_one'), 8)
     fop(g, 'mul', P(f['OUT'], 96), S(f['X']), S(f['Y']))
+    g.label('m0c_dc_success')
     g('movs r0, #0', f'b {done}')
     g.label(fail)
     g('movs r0, #1')
@@ -483,7 +474,7 @@ def ge_add(g, f, r, e, t, cached, neg=False):
     fop(g, tc, t[3], S(f['D']), S(f['C']))
 
 
-def signed_add(g, f, r, t, digit_slot, cached):
+def signed_add(g, f, r, t, digit_slot, cached, site):
     """t (p1p1) = r +/- entry at frame pointer EP, the sign of the digit at digit_slot.
 
     One copy of the addition: a negative digit swaps the pointers to y+x and y-x and the
@@ -496,6 +487,7 @@ def signed_add(g, f, r, t, digit_slot, cached):
     g('adds r2, r1, r0', f'str r2, [sp, #{f["TZ"]}]', 'adds r1, #32', 'subs r1, r0',
       f'str r1, [sp, #{f["TT"]}]')
     e = [P(f['EA']), P(f['EB']), P(f['EP'], 64), P(f['EP'], 96)]
+    g.label(f'{site}_add')
     ge_add(g, f, r, e, [t[0], t[1], P(f['TZ']), P(f['TT'])], cached=cached)
 
 
@@ -753,6 +745,7 @@ def emit_dsm(g):
         f.alloc(s_, sz)
     g.func(name)
     prologue(g, f.size)
+    g.label('m0c_dsm_body')
     g('str r0, [sp, #0]', f'str r1, [sp, #{f["SP"]}]', f'str r2, [sp, #{f["HP"]}]',
       f'str r3, [sp, #{f["AP"]}]')
     R, T = pt(f['R']), pt(f['T'])
@@ -784,50 +777,72 @@ def emit_dsm(g):
         ge_p1p1_to_p3(g, T, R)
         to_cached(R, k)
     # I = highest position with a nonzero digit (-1 if none)
-    top, tope = g.local('dht'), g.local('dhte')
+    top, tope = 'm0c_dsm_scan', 'm0c_dsm_save_top'
+    g.label('m0c_dsm_start_scan')
     g('movs r0, #255')
     g.label(top)
     g(f'ldr r1, [sp, #{f["HP"]}]', 'ldrb r1, [r1, r0]', f'ldr r2, [sp, #{f["SP"]}]', 'ldrb r2, [r2, r0]',
       'orrs r1, r2')
+    g.label('m0c_dsm_scan_branch')
     jump_if(g, 'bne', tope)
+    g.label('m0c_dsm_scan_dec')
     g('subs r0, #1')
+    g.label('m0c_dsm_scan_back')
     jump_if(g, 'bpl', top)
     g.label(tope)
     g(f'str r0, [sp, #{f["I"]}]')
+    g.label('m0c_dsm_identity')
     set_identity(g, f['R'])
-    loop, end = g.local('dh'), g.local('dhe')
+    loop, end = 'm0c_dsm_loop', 'm0c_dsm_output'
     g.label(loop)
     g(f'ldr r0, [sp, #{f["I"]}]', 'cmp r0, #0')
+    g.label('m0c_dsm_loop_branch')
     jump_if(g, 'blt', end)
+    g.label('m0c_dsm_load_digits')
     for slot, ptr in (('DA', 'HP'), ('DB', 'SP')):
         g(f'ldr r1, [sp, #{f[ptr]}]', 'ldrb r1, [r1, r0]', 'lsls r1, r1, #24', 'asrs r1, r1, #24',
           f'str r1, [sp, #{f[slot]}]')
+    g.label('m0c_dsm_double')
     ge_dbl(g, f, R, T)
-    p2, noa = g.local('dhp2'), g.local('dhna')
+    p2, noa = 'm0c_dsm_dbl_p2', 'm0c_dsm_test_a'
+    g.label('m0c_dsm_test_digits')
     g(f'ldr r0, [sp, #{f["DA"]}]', f'ldr r1, [sp, #{f["DB"]}]', 'orrs r0, r1')
+    g.label('m0c_dsm_digits_branch')
     jump_if(g, 'beq', p2)
+    g.label('m0c_dsm_dbl_p3')
     ge_p1p1_to_p3(g, T, R)
+    g.label('m0c_dsm_dbl_jump')
     g(f'b {noa}')
     g.label(p2)
     ge_p1p1_to_p3(g, T, R, with_t=False)
     g.label(noa)
 
     def add_digit(slot, base, cached, stride_code, next_t):
-        skip = g.local('dhs')
+        site = f'm0c_dsm_{slot[-1].lower()}'
+        skip = f'{site}_done'
         g(f'ldr r0, [sp, #{f[slot]}]', 'cmp r0, #0')
+        g.label(f'{site}_branch')
         jump_if(g, 'beq', skip)
+        g.label(f'{site}_index')
         g(f'ldr r0, [sp, #{f[slot]}]', 'lsrs r1, r0, #31', 'rsbs r1, r1, #0', 'eors r0, r1', 'subs r0, r1',
           'lsrs r0, r0, #1', *stride_code)
+        g.label(f'{site}_table')
         base('r1')
+        g.label(f'{site}_entry')
         g('adds r0, r1', f'str r0, [sp, #{f["EP"]}]')
-        signed_add(g, f, R, T, slot, cached)
+        signed_add(g, f, R, T, slot, cached, site)
         if next_t is None:
+            g.label(f'{site}_p2')
             ge_p1p1_to_p3(g, T, R, with_t=False)
         else:
-            p2x, done = g.local('dhq'), g.local('dhd')
+            p2x, done = f'{site}_p2', f'{site}_join'
+            g.label(f'{site}_test_next')
             g(f'ldr r0, [sp, #{f[next_t]}]', 'cmp r0, #0')
+            g.label(f'{site}_next_branch')
             jump_if(g, 'beq', p2x)
+            g.label(f'{site}_p3')
             ge_p1p1_to_p3(g, T, R)
+            g.label(f'{site}_jump_join')
             g(f'b {done}')
             g.label(p2x)
             ge_p1p1_to_p3(g, T, R, with_t=False)
@@ -837,9 +852,13 @@ def emit_dsm(g):
     add_digit('DA', lambda reg: g.sp_addr(reg, f['AI']), True, ['lsls r0, r0, #7'], 'DB')
     add_digit('DB', lambda reg: g.code_addr(reg, 'm0c_ed_odd_b'), False, ['movs r1, #96', 'muls r0, r1'],
               None)
-    g(f'ldr r0, [sp, #{f["I"]}]', 'subs r0, #1', f'str r0, [sp, #{f["I"]}]', f'b {loop}')
+    g.label('m0c_dsm_dec_index')
+    g(f'ldr r0, [sp, #{f["I"]}]', 'subs r0, #1', f'str r0, [sp, #{f["I"]}]')
+    g.label('m0c_dsm_jump_loop')
+    g(f'b {loop}')
     g.label(end)
     call_copy(g, P(f['OUT']), S(f['R']), 24)
+    g.label('m0c_dsm_leave')
     epilogue(g, f.size)
     g.endfunc(name)
 
@@ -1000,43 +1019,60 @@ def emit_verify(g):
     f.size = (f.size + 7) // 8 * 8
     name = 'm0c_ed25519_verify'
     g.func(name, glob=True)
-    fail, done = g.local('vfail'), g.local('vdone')
+    fail, done = 'm0c_vf_fail', 'm0c_vf_done'
     abi_enter(g, f.size)
+    g.label('m0c_vf_body')
     g('str r0, [sp, #0]', 'str r1, [sp, #4]', 'str r2, [sp, #8]', 'str r3, [sp, #12]')
+    g.label('m0c_vf_decode_a')
     g.sp_addr('r0', f['PA'])
-    g('ldr r1, [sp, #12]', 'bl m0c_ge_decompress', 'cmp r0, #0')
+    g('ldr r1, [sp, #12]', 'bl m0c_ge_decompress')
+    g.label('m0c_vf_a_status')
+    g('cmp r0, #0')
     jump_if(g, 'bne', fail)
+    g.label('m0c_vf_decode_r')
     g.sp_addr('r0', f['PR'])
-    g('ldr r1, [sp, #0]', 'bl m0c_ge_decompress', 'cmp r0, #0')
+    g('ldr r1, [sp, #0]', 'bl m0c_ge_decompress')
+    g.label('m0c_vf_r_status')
+    g('cmp r0, #0')
     jump_if(g, 'bne', fail)
+    g.label('m0c_vf_scalar')
     # s < L
     g('ldr r2, [sp, #0]', 'adds r2, #32')
     load_bytes32(g, f['SS'], 'r2')
     g.sp_addr('r1', f['SS'])
     g.code_addr('r2', 'm0c_ed_l9')
     g.sp_addr('r3', f['TMP'])
+    g.label('m0c_vf_scalar_sub')
     sub_words(g, 8, 'r1', 'r2', 'r3')
+    g.label('m0c_vf_scalar_branch')
     jump_if(g, 'bcs', fail)
+    g.label('m0c_vf_hash')
     hash_parts(g, f, f['HD'], [(slot_word(f['SIG']), const_len(32)), (slot_word(f['PK']), const_len(32)),
                                (slot_word(f['MSG']), slot_word(f['LEN']))])
     g.sp_addr('r0', f['HH'])
     g.sp_addr('r1', f['HD'])
     g('bl m0c_sc_reduce')
     for dig, sc, w in (('DS', 'SS', WINDOW_B), ('DH', 'HH', WINDOW_A)):
+        g.label(f'm0c_vf_wnaf_{dig[-1].lower()}')
         g.sp_addr('r0', f[dig])
         g.sp_addr('r1', f[sc])
         g(f'movs r2, #{w}', 'bl m0c_sc_wnaf')
+    g.label('m0c_vf_dsm')
     g.sp_addr('r0', f['SB'])
     g.sp_addr('r1', f['DS'])
     g.sp_addr('r2', f['DH'])
     g.sp_addr('r3', f['PA'])
     g('bl m0c_ge_dsm')
     sb, pr = pt(f['SB']), pt(f['PR'])
-    for c in (0, 1):
+    for c, axis in enumerate(('x', 'y')):
+        g.label(f'm0c_vf_{axis}_scale')
         fop(g, 'mul', S(f['T2']), pr[c], sb[2])
+        g.label(f'm0c_vf_{axis}_eq')
         fop(g, 'eq', S(f['TMP']), sb[c], S(f['T2']))
+        g.label(f'm0c_vf_{axis}_status')
         g('cmp r0, #0')
         jump_if(g, 'bne', fail)
+    g.label('m0c_vf_success')
     g('movs r0, #0', f'b {done}')
     g.label(fail)
     g('movs r0, #0', 'mvns r0, r0')
@@ -1069,12 +1105,11 @@ def emit_data(g, ncombs):
     words_block(g, 'm0c_ed_odd_b', [w for e in ref.table_odd_b() for c in e for w in fe(c)])
     words_block(g, 'm0c_ed_comb', [w for row in ref.table_comb(ncombs) for e in row for c in e for w in fe(c)])
 
-def emit_unit(variant, wipe=None, *, inversion_entry=None, inversion_helpers=None):
+def emit_unit(variant, wipe=None):
     """Return (assembly text, info). Two passes: the wipe size is the callee stack depth."""
     n = VARIANTS[variant]
     if wipe is None:
-        _, info = emit_unit(variant, wipe=8, inversion_entry=inversion_entry,
-                            inversion_helpers=inversion_helpers)
+        _, info = emit_unit(variant, wipe=8)
         d, fn = info['depth'], info['funcs']
         wipe = max(d[c] for e in ('m0c_ed25519_pubkey', 'm0c_ed25519_sign') for c in fn[e]['calls'])
         wipe = (wipe + 7) // 8 * 8
@@ -1087,15 +1122,14 @@ def emit_unit(variant, wipe=None, *, inversion_entry=None, inversion_helpers=Non
     # call and table address is resolved by the assembler, so the unit has no relocations.
     g.raw('\t.text')
     emit_field(g)
-    emit_pow(g, ['inv', 'p58'] if inversion_entry is None else ['p58'])
-    if inversion_helpers is not None:
-        inversion_helpers(g)
+    emit_pow(g)
+    emit_inversion(g)
     SHA.emit_all(g)
     emit_mp_mul(g)
     emit_sc_reduce(g)
     emit_sc_muladd(g)
-    emit_compress(g, inversion_entry)
-    emit_decompress(g, None if inversion_entry is None else 0)
+    emit_compress(g)
+    emit_decompress(g)
     emit_recode_comb(g, n)
     emit_lookup(g)
     emit_mul_base(g, n)

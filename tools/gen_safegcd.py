@@ -54,19 +54,10 @@ def emit_helpers(g):
     safegcd.emit_shared(g, CANON, SUB, SELECT)
 
 
-def emit_ed_helpers(g):
-    g.func(INV)
-    g('push {r3, lr}', f'sub sp, #{safegcd.FRAME}', f'bl {safegcd.SHARED}',
-      f'add sp, #{safegcd.FRAME}', 'pop {r3, pc}')
-    g.endfunc(INV)
-    emit_helpers(g)
-
-
 def generate(variant):
     if variant == 'x25519':
         return x.emit_all(ladder_inverse, emit_helpers).replace('tools/gen_x25519.py', 'tools/gen_safegcd.py')
-    asm, _ = ed.emit_unit(variant, inversion_entry=INV, inversion_helpers=emit_ed_helpers)
-    return asm.replace('tools/gen_ed25519.py', 'tools/gen_safegcd.py')
+    return ed.emit_unit(variant)[0]
 
 
 def main():
