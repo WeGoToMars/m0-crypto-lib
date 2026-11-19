@@ -76,7 +76,7 @@ static struct {
 static volatile int active, in_body, entered;
 static volatile uint32_t period;
 static uint32_t seed = 0x6d30632d, pre, post, stalls, last[9];
-#define TEXT_MAX 8192
+#define TEXT_MAX 32768   /* the largest asset build (ed25519 fast) is 26,628 bytes */
 static uint8_t seen[TEXT_MAX / 16];
 
 static int is_return(uint32_t pc) {
@@ -172,6 +172,8 @@ void irq_init(void) {
 }
 
 #define OUT_MAX 512
+int irq_void;
+int irq_calls;
 static uint8_t ref[OUT_MAX];
 static uint32_t ref_vol[5];
 static int ref_r;
@@ -182,7 +184,7 @@ static int run(const char *what, void *fn, const uint32_t args[8], void (*setup)
     arm(first, every, late);
     int r = check_call8(fn, args, res);
     stop();
-    check(r == ref_r, what, first, (uint32_t)r);
+    check(irq_void || r == ref_r, what, first, (uint32_t)r);
     check(res[0] == 0, what, first, res[0]);
     check(memeq(out, ref, len), what, first, every);
     check(memeq(cc8_volatile, ref_vol, sizeof ref_vol), what, first, every);
@@ -251,7 +253,9 @@ void irq_summary(void) {
     /* seen[] maps TEXT_MAX bytes of code: a longer .text would go uncounted past its end. */
     check((uint32_t)(irq_text_hi - irq_text_lo) <= TEXT_MAX, "code fits the PC map",
           (uint32_t)(irq_text_hi - irq_text_lo), TEXT_MAX);
-    check(t.prologue > 0 && t.body > 0 && t.epilogue > 0, "exceptions in prologue, body, epilogue",
+    check(t.prologue > 0 && t.body > 0 && t.epilogue > 0 && (!irq_calls || t.calls > 0),
+          irq_calls ? "exceptions in prologue, body, internal calls, epilogue"
+                    : "exceptions in prologue, body, epilogue",
           t.prologue, t.epilogue);
 }
 

@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 482" width="1080" height="482">
+  <defs></defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  </style>
+  <rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="36" font-size="18" font-weight="700" fill="#0f172a">Cortex-M0+ Ed25519 Memory Footprint</text>
+  <text x="32" y="54" font-size="12" fill="#64748b">Code size (Flash) and peak RAM usage (SRAM) in bytes · ARM Cortex-M0+ (thumbv6m-none-eabi)</text>
+
+  <!-- Legend -->
+  <g>
+    <rect x="32.0" y="67" width="12" height="12" rx="2" fill="#059669"/><text x="50.0" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto compact (ours)</text>
+    <rect x="246.5" y="67" width="12" height="12" rx="2" fill="#34d399"/><text x="264.5" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto fast (ours)</text>
+    <rect x="439.9" y="67" width="12" height="12" rx="2" fill="#7c3aed"/><text x="457.9" y="77" font-size="12" font-weight="400" fill="#334155">wolfSSL 5.9.4§</text>
+    <rect x="576.9" y="67" width="12" height="12" rx="2" fill="#2563eb"/><text x="594.9" y="77" font-size="12" font-weight="400" fill="#334155">Monocypher 4.0.2</text>
+  </g>
+
+  <!-- Panels -->
+  <g>
+    <text x="80.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Code Size (Flash / ROM)</text>
+<rect x="336.5" y="99.0" width="173.5" height="20" rx="10" fill="#ecfdf5"/><text x="423.2" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">15,876 / 26,628 B fixed</text>
+<line x1="80.0" y1="374.0" x2="510.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
+<line x1="80.0" y1="345.5" x2="510.0" y2="345.5" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="349.0" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">10,000</text>
+<line x1="80.0" y1="317.0" x2="510.0" y2="317.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="320.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">20,000</text>
+<line x1="80.0" y1="288.5" x2="510.0" y2="288.5" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="292.0" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">30,000</text>
+<line x1="80.0" y1="260.0" x2="510.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">40,000</text>
+<line x1="80.0" y1="231.5" x2="510.0" y2="231.5" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="235.0" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">50,000</text>
+<line x1="80.0" y1="203.0" x2="510.0" y2="203.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="206.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">60,000</text>
+<line x1="80.0" y1="174.5" x2="510.0" y2="174.5" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="178.0" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">70,000</text>
+<line x1="80.0" y1="146.0" x2="510.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="72.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">80,000</text>
+<text transform="rotate(-90)" x="-260.0" y="37.0" text-anchor="middle" font-size="11" fill="#64748b">Bytes in Flash (lower is better)</text>
+<rect x="95.7" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="99.7" y="328.8" width="20.0" height="45.2" fill="#059669" rx="2"/>
+<text x="109.7" y="324.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">15,876</text>
+<rect x="123.7" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="127.7" y="298.1" width="20.0" height="75.9" fill="#34d399" rx="2"/>
+<text x="137.7" y="294.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">26,628</text>
+<rect x="155.7" y="170.0" width="20.0" height="204.0" fill="#7c3aed" rx="2"/>
+<text x="165.7" y="166.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">71,571</text>
+<text x="165.7" y="156.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.5x</text>
+<rect x="183.7" y="327.6" width="20.0" height="46.4" fill="#2563eb" rx="2"/>
+<text x="193.7" y="323.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">16,296</text>
+<text x="193.7" y="313.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.0x</text>
+<text x="151.7" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">-Os (Size)</text>
+<rect x="239.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="243.0" y="328.8" width="20.0" height="45.2" fill="#059669" rx="2"/>
+<text x="253.0" y="324.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">15,876</text>
+<rect x="267.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="271.0" y="298.1" width="20.0" height="75.9" fill="#34d399" rx="2"/>
+<text x="281.0" y="294.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">26,628</text>
+<rect x="299.0" y="160.0" width="20.0" height="214.0" fill="#7c3aed" rx="2"/>
+<text x="309.0" y="156.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">75,095</text>
+<text x="309.0" y="146.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.7x</text>
+<rect x="327.0" y="295.6" width="20.0" height="78.4" fill="#2563eb" rx="2"/>
+<text x="337.0" y="291.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">27,494</text>
+<text x="337.0" y="281.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.7x</text>
+<text x="295.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">-O2</text>
+<rect x="382.3" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="386.3" y="328.8" width="20.0" height="45.2" fill="#059669" rx="2"/>
+<text x="396.3" y="324.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">15,876</text>
+<rect x="410.3" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="414.3" y="298.1" width="20.0" height="75.9" fill="#34d399" rx="2"/>
+<text x="424.3" y="294.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">26,628</text>
+<rect x="442.3" y="153.9" width="20.0" height="220.1" fill="#7c3aed" rx="2"/>
+<text x="452.3" y="149.9" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">77,241</text>
+<text x="452.3" y="139.9" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.9x</text>
+<rect x="470.3" y="290.3" width="20.0" height="83.7" fill="#2563eb" rx="2"/>
+<text x="480.3" y="286.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">29,362</text>
+<text x="480.3" y="276.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.8x</text>
+<text x="438.3" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">-O3 (Speed)</text>
+<line x1="80.0" y1="374.0" x2="510.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+  <g>
+    <text x="610.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Peak RAM Usage (SRAM)</text>
+<rect x="873.0" y="99.0" width="167.0" height="20" rx="10" fill="#ecfdf5"/><text x="956.5" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">1,764 B verified bound</text>
+<line x1="610.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
+<line x1="610.0" y1="336.0" x2="1040.0" y2="336.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="339.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">1,000</text>
+<line x1="610.0" y1="298.0" x2="1040.0" y2="298.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="301.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">2,000</text>
+<line x1="610.0" y1="260.0" x2="1040.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">3,000</text>
+<line x1="610.0" y1="222.0" x2="1040.0" y2="222.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="225.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">4,000</text>
+<line x1="610.0" y1="184.0" x2="1040.0" y2="184.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="187.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
+<line x1="610.0" y1="146.0" x2="1040.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="602.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">6,000</text>
+<text transform="rotate(-90)" x="-260.0" y="567.0" text-anchor="middle" font-size="11" fill="#64748b">Bytes of RAM (lower is better)</text>
+<rect x="625.7" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="629.7" y="333.7" width="20.0" height="40.3" fill="#059669" rx="2"/>
+<text x="639.7" y="329.7" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,060</text>
+<rect x="653.7" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="657.7" y="333.7" width="20.0" height="40.3" fill="#34d399" rx="2"/>
+<text x="667.7" y="329.7" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,060</text>
+<rect x="685.7" y="317.8" width="20.0" height="56.2" fill="#7c3aed" rx="2"/>
+<rect x="685.7" y="313.5" width="20.0" height="4.3" fill="#7c3aed" fill-opacity="0.35" rx="2"/>
+<text x="695.7" y="309.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,592</text>
+<text x="695.7" y="299.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.5x</text>
+<rect x="713.7" y="330.2" width="20.0" height="43.8" fill="#2563eb" rx="2"/>
+<rect x="713.7" y="326.6" width="20.0" height="3.6" fill="#2563eb" fill-opacity="0.35" rx="2"/>
+<text x="723.7" y="322.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,248</text>
+<text x="723.7" y="312.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.2x</text>
+<text x="681.7" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Public key</text>
+<rect x="769.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="773.0" y="326.1" width="20.0" height="47.9" fill="#059669" rx="2"/>
+<text x="783.0" y="322.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,260</text>
+<rect x="797.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="801.0" y="326.1" width="20.0" height="47.9" fill="#34d399" rx="2"/>
+<text x="811.0" y="322.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,260</text>
+<rect x="829.0" y="302.6" width="20.0" height="71.4" fill="#7c3aed" rx="2"/>
+<rect x="829.0" y="298.3" width="20.0" height="4.3" fill="#7c3aed" fill-opacity="0.35" rx="2"/>
+<text x="839.0" y="294.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,992</text>
+<text x="839.0" y="284.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.6x</text>
+<rect x="857.0" y="324.4" width="20.0" height="49.6" fill="#2563eb" rx="2"/>
+<text x="867.0" y="320.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,304</text>
+<text x="867.0" y="310.4" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.0x</text>
+<text x="825.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Sign</text>
+<rect x="912.3" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="916.3" y="307.0" width="20.0" height="67.0" fill="#059669" rx="2"/>
+<text x="926.3" y="303.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,764</text>
+<rect x="940.3" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="944.3" y="307.0" width="20.0" height="67.0" fill="#34d399" rx="2"/>
+<text x="954.3" y="303.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,764</text>
+<rect x="972.3" y="218.0" width="20.0" height="156.0" fill="#7c3aed" rx="2"/>
+<rect x="972.3" y="213.8" width="20.0" height="4.3" fill="#7c3aed" fill-opacity="0.35" rx="2"/>
+<text x="982.3" y="209.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,216</text>
+<text x="982.3" y="199.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.4x</text>
+<rect x="1000.3" y="301.3" width="20.0" height="72.7" fill="#2563eb" rx="2"/>
+<text x="1010.3" y="297.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,912</text>
+<text x="1010.3" y="287.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.1x</text>
+<text x="968.3" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Verify</text>
+<line x1="610.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="620.0" y="152.0" width="10" height="10" rx="2" fill="#64748b" fill-opacity="1"/><text x="636.0" y="161.0" font-size="10" fill="#475569">Library stack peak</text>
+<rect x="620.0" y="168.0" width="10" height="10" rx="2" fill="#64748b" fill-opacity="0.35"/><text x="636.0" y="177.0" font-size="10" fill="#475569">Caller-held API state</text>
+  </g>
+
+  <!-- Clean footer -->
+  <line x1="24" y1="418" x2="1056" y2="418" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="32" y="436" font-size="11" fill="#94a3b8">Flash: own code and constants · RAM: stack peak, caller-held state, static data, heap written (worst run) · m0-crypto stack bound proved in Lean 4</text>
+  <text x="32" y="452" font-size="11" fill="#94a3b8">§ wolfSSL&#x27;s fixed-base multiplication reads a 36,864-byte precomputed table (m0-crypto: 1,536 B compact, 12,288 B fast; Monocypher: 1,920 B).</text><text x="32" y="468" font-size="11" fill="#94a3b8">   Its only build without the table, ED25519_SMALL, also switches to byte-wise field arithmetic and is not shown.</text>
+</svg>

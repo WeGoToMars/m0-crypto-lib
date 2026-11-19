@@ -10,12 +10,14 @@ Current version contains:
 | [ChaCha20-Poly1305](https://en.wikipedia.org/wiki/ChaCha20-Poly1305) | `m0c_chacha20poly1305_encrypt` / `_decrypt` | [`chacha20poly1305.h`](include/m0crypto/chacha20poly1305.h) | [RFC 8439 §2.8](https://www.rfc-editor.org/rfc/rfc8439#section-2.8) |
 | [BLAKE2s-256](https://en.wikipedia.org/wiki/BLAKE_(hash_function)#BLAKE2) | `m0c_blake2s_init` / `_update` / `_final` | [`blake2s.h`](include/m0crypto/blake2s.h) | [RFC 7693](https://www.rfc-editor.org/rfc/rfc7693) |
 | [X25519](https://en.wikipedia.org/wiki/Curve25519) | `m0c_x25519` | [`x25519.h`](include/m0crypto/x25519.h) | [RFC 7748 §5](https://www.rfc-editor.org/rfc/rfc7748#section-5) |
+| [Ed25519](https://en.wikipedia.org/wiki/EdDSA#Ed25519) | `m0c_ed25519_pubkey` / `_sign` / `_verify` | [`ed25519.h`](include/m0crypto/ed25519.h) | [RFC 8032 §5.1](https://www.rfc-editor.org/rfc/rfc8032#section-5.1) |
 
 The headers document the buffer, aliasing and alignment rules. In short:
 
 - **ChaCha20-Poly1305:** works in place. Decryption checks the tag before writing and leaves `out` unchanged on failure.
 - **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which the caller wipes afterwards.
 - **X25519:** `m0c_x25519(out, scalar, point)` per RFC 7748, with any alignment or overlap. It does not reject low-order points.
+- **Ed25519:** pure Ed25519 (no context, no prehash), with any alignment or overlap. The secret key is `seed || pk` (64 bytes), as in libsodium, and its public half must be the seed's public key. Verification decodes R and the public key as in RFC 8032 §5.1.3, requires S < L and checks the cofactorless equation with the hash reduced modulo L (RFC 8032 §6); every signature it accepts also passes RFC 8032's cofactored check. It runs in variable time. Two builds share one header: compact (15,876 B) and fast (26,628 B, faster key generation and signing).
 
 ## Performance
 
@@ -62,6 +64,19 @@ The charts compare against portable C libraries and other optimized assembly imp
 
 </details>
 
+### Ed25519
+
+In the cycle model (Ed25519 has no board measurement): **2.6-3.8x** (compact) and **3.0-4.6x** (fast) fewer cycles than wolfSSL and Monocypher for key generation and signing, and **3.6-4.3x** fewer for verification. wolfSSL uses a 36,864-byte precomputed table; the compact build's table is 1,536 bytes and the fast build's 12,288 bytes.
+
+<details>
+<summary>📊 Ed25519 performance and memory usage comparison</summary>
+
+![Cortex-M0+ Ed25519 Performance](bench/charts/ed25519/cycles_summary.svg)
+
+![Cortex-M0+ Ed25519 Memory Footprint](bench/charts/ed25519/size_summary.svg)
+
+</details>
+
 [^pornin]: [x25519-cm0](https://github.com/pornin/x25519-cm0) inverts with Pornin's optimized binary GCD ([eprint 2020/972](https://eprint.iacr.org/2020/972)), 54,793 cycles according to its source. m0-crypto inverts with Fermat's little theorem, a chain of field squarings and multiplications. In the cycle model it costs 277,656 cycles, 8% of a call, and outside the inversion m0-crypto is about 5% faster than x25519-cm0. A GCD-style inversion such as safegcd would save about 5% of a call, but proving it needs the algorithm's iteration bound and a refinement of its batched matrix code, which by my estimation would roughly double the X25519 proofs. The Fermat chain reuses the already proved field multiply and square, so we accepted the slower inversion for a much smaller proof.
 
 ## Use
@@ -73,6 +88,7 @@ Each primitive ships as its own release archive. Take the ones you need, and `SH
 | ChaCha20, ChaCha20-Poly1305 | `m0crypto-chacha20poly1305-*.tar.gz` | 3,030 B | 176 B (ChaCha20), 320 B (AEAD) |
 | BLAKE2s-256 | `m0crypto-blake2s-*.tar.gz` | 4,748 B | 160 B |
 | X25519 | `m0crypto-x25519-*.tar.gz` | 7,022 B | 516 B |
+| Ed25519 (compact and fast builds) | `m0crypto-ed25519-*.tar.gz` | 15,876 B / 26,628 B | 1,060 B (pubkey), 1,260 B (sign), 1,764 B (verify) |
 
 0. Check the downloads:
 
@@ -87,7 +103,7 @@ Each primitive ships as its own release archive. Take the ones you need, and `SH
    tar xzf m0crypto-chacha20poly1305-*.tar.gz --strip-components=1 -C third_party/m0crypto-chacha20poly1305
    ```
 
-   The folder holds `include/m0crypto/*.h`, `lib/libm0crypto_chacha20poly1305.a`, `src/`, `LICENSE` and `MANIFEST.txt`, which records the build hashes and the proofs commit whose theorems state the claims.
+   The folder holds `include/m0crypto/*.h`, `lib/libm0crypto_chacha20poly1305.a`, `src/`, `LICENSE` and `MANIFEST.txt`, which records the build hashes and the proofs commit whose theorems state the claims. The Ed25519 archive holds two libraries, `libm0crypto_ed25519_compact.a` and `libm0crypto_ed25519_fast.a`: link one.
 
 2. Link it. With CMake:
 
@@ -143,14 +159,14 @@ Builds a test image for each asset from its release source and runs it on QEMU's
 
 Lean 4 proofs in [`proofs/`](proofs/) cover the exact machine code of each release build. For every exported function they prove that it:
 
-- **Is correct:** returns the result specified by RFC 8439, RFC 7693 or RFC 7748, for any length, alignment and allowed buffer overlap.
+- **Is correct:** returns the result specified by RFC 8439, RFC 7693, RFC 7748 or RFC 8032 (for Ed25519 verification, the check described above), for any length, alignment and allowed buffer overlap.
 - **Is memory-safe:** reads only its buffers, its code and its stack, writes only its buffers and its stack, stays within the stack size above, and restores SP and r4-r11.
-- **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths.
-- **Leaves no secrets:** after a call that runs without interruption, no key, message or other secret stays on the stack it used or in r0-r3 and r12. [`proofs/README.md`](proofs/README.md) lists which bytes and registers are zero.
+- **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths. Ed25519 verification runs in variable time: its trace depends only on those inputs and the bytes of the signature, message and public key.
+- **Leaves no secrets:** after a call that runs without interruption, no key, message or other secret stays on the stack it used or in r0-r3 and r12. For Ed25519 this covers key generation and signing; verification takes only public inputs and clears nothing. [`proofs/README.md`](proofs/README.md) lists which bytes and registers are zero.
 
 Each header states the C caller contract and guarantees (conventions in [`docs/HEADERS.md`](docs/HEADERS.md)); [`proofs/README.md`](proofs/README.md) gives the machine-level preconditions, interrupt model and exact postconditions.
 
-The proofs assume that the buffers are ordinary RAM that nothing else (such as DMA) writes during the call, and that execution time depends only on the instructions and addresses, which the board tests in [`bench/board/`](bench/board/README.md) check for BLAKE2s and X25519. Theorem names and exact statements are in [`proofs/README.md`](proofs/README.md).
+The proofs assume that the buffers are ordinary RAM that nothing else (such as DMA) writes during the call, that distinct addresses are distinct bytes (on the MSPM0L2228, reach SRAM through one of its three aliases), and that execution time depends only on the instructions and addresses, which the board tests in [`bench/board/`](bench/board/README.md) check for BLAKE2s and X25519. Theorem names and exact statements are in [`proofs/README.md`](proofs/README.md).
 
 ```sh
 git clone --recurse-submodules https://github.com/WeGoToMars/m0-crypto-lib
@@ -158,7 +174,7 @@ proofs/tools/check.sh              # every asset; requires Lean v4.35.0 (elan), 
 proofs/tools/check.sh blake2s      # one asset
 ```
 
-`check.sh` rebuilds each object, checks its bytes against the proofs, builds the proofs, audits their axioms and compares the Lean model with QEMU after every instruction a call can execute.
+`check.sh` rebuilds each object, checks its bytes against the proofs, builds the proofs, audits their axioms, checks the model's decoder against `llvm-objdump` and runs the QEMU tests. It compares the Lean model with QEMU after each instruction of whole ChaCha20-Poly1305 and BLAKE2s calls, of sampled windows of an X25519 call, and of test programs for the instruction forms Ed25519 adds.
 
 > [!IMPORTANT]
 > Physical side channels (power analysis, fault injection) are out of scope. Callers keep nonces unique per key, reject low-order X25519 points where their protocol requires it, and wipe the BLAKE2s context.

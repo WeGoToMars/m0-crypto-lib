@@ -2,7 +2,7 @@
 """Fetch pinned sources and build one primitive's ARMv6-M comparison image.
 
 Run from the library root: python3 bench/build.py PRIMITIVE
-(PRIMITIVE: chacha20poly1305, blake2s or x25519)
+(PRIMITIVE: chacha20poly1305, blake2s, x25519 or ed25519)
 """
 
 import argparse
@@ -61,7 +61,7 @@ def mbedtls_flags(primitive: str) -> list[str]:
     return flags
 
 # Shared freestanding runtime: linked into every image, counted in cycles, not in code size.
-RUNTIME = [BENCH / "runtime.c", BENCH / "lmul.S"]
+RUNTIME = [BENCH / "runtime.c", BENCH / "lmul.S", BENCH / "lshift.S"]
 
 # Per primitive: wrapper names run_IMPL_OP, the harness files and, per comparator, its
 # sources (code size is summed per comparator from the link map; Mbed TLS's list is
@@ -160,6 +160,38 @@ PRIMITIVES = {
             "WC_NO_RNG",
         },
     },
+    "ed25519": {
+        # m0c and m0cf: the compact and fast builds of the release asset.
+        "implementations": ("m0c", "m0cf", "wolf", "mono"),
+        "operations": ("public", "sign", "verify"),
+        "harness": [BENCH / "harness/ed25519.c"],
+        "m0c_units": {"m0c": "compact", "m0cf": "fast"},
+        "sources": {
+            "wolf": [
+                WOLF_SRC / "ed25519.c",
+                WOLF_SRC / "ge_operations.c",
+                WOLF_SRC / "fe_operations.c",
+                WOLF_SRC / "sha512.c",
+            ],
+            "mono": [
+                THIRD_PARTY / "monocypher/src/monocypher.c",
+                THIRD_PARTY / "monocypher/src/optional/monocypher-ed25519.c",
+            ],
+        },
+        "defines": ["-DHAVE_ED25519", "-DWOLFSSL_SHA512", "-DWC_NO_HASHDRBG"],  # no RNG in the image
+        "backend_header": "wolfssl/wolfcrypt/ed25519.h",
+        "backend_macros": {
+            "ED25519_SMALL",
+            "CURVED25519_SMALL",
+            "CURVED25519_128BIT",
+            "CURVED25519_ASM",
+            "WOLFSSL_ED25519_PERSISTENT_SHA",
+            "WOLFSSL_ARMASM",
+            "WOLFSSL_NO_ASM",
+            "USE_SLOW_SHA512",
+            "WC_NO_RNG",
+        },
+    },
 }
 
 
@@ -252,6 +284,7 @@ def compiler_flags(optimization: str, config: dict) -> list[str]:
         BENCH,
         WOLFSSL,
         THIRD_PARTY / "monocypher/src",
+        THIRD_PARTY / "monocypher/src/optional",
         THIRD_PARTY / "openssl/include",
         THIRD_PARTY / "openssl/providers/implementations/include",
     ]
@@ -260,19 +293,43 @@ def compiler_flags(optimization: str, config: dict) -> list[str]:
     return flags
 
 
+def m0c_objects(primitive: str, config: dict, output: Path) -> dict[Path, str]:
+    """The release objects of the asset and the comparator name of each. An asset with
+    several builds (ed25519) links them all: every build after the first has its exports
+    renamed from m0c_ to its comparator name, which leaves .text unchanged."""
+    units = config.get("m0c_units")
+    if units is None:
+        return {ROOT / f"build/lib/{primitive}/m0crypto_{primitive}.o": "m0c"}
+    objects = {}
+    for implementation, build in units.items():
+        lib = ROOT / f"build/lib/{primitive}/{build}"
+        source = lib / f"m0crypto_{primitive}_{build}.o"
+        if implementation != "m0c":
+            renamed = output / f"m0crypto_{primitive}_{build}_{implementation}.o"
+            exports = capture("llvm-nm", "-g", "--defined-only", "-j", source).split()
+            run("llvm-objcopy", *(f"--redefine-sym={name}={implementation}{name[3:]}"
+                                  for name in exports), source, renamed)
+            text = output / f"{renamed.stem}.text.bin"
+            run("llvm-objcopy", "-O", "binary", "--only-section=.text", renamed, text)
+            if text.read_bytes() != (lib / "text.bin").read_bytes():
+                raise SystemExit(f"renaming the exports of {source} changed its .text")
+            source = renamed
+        objects[source] = implementation
+    return objects
+
+
 def compile_sources(
     flags: list[str], primitive: str, config: dict, output: Path
 ) -> tuple[list[Path], dict[Path, str]]:
     """Compile every source; return the objects and the comparator owning each one."""
-    m0c_object = ROOT / f"build/lib/{primitive}/m0crypto_{primitive}.o"
-    owners = {m0c_object: "m0c"}
+    owners = m0c_objects(primitive, config, output)
     sources = [(source, None) for source in config["harness"] + RUNTIME]
     for implementation, paths in config["sources"].items():
         paths = paths() if callable(paths) else paths
         sources.extend((path, implementation) for path in paths)
     for stale in output.glob("[0-9]*-*.o"):  # build_compare.sh links every numbered object
         stale.unlink()
-    objects = [m0c_object]
+    objects = list(owners)
     for index, (source, owner) in enumerate(sources):
         destination = output / f"{index}-{source.stem}.o"
         extra_flags = []
@@ -364,6 +421,15 @@ def local_input_hashes() -> dict[str, str]:
     return {str(path.relative_to(ROOT)): sha256(path) for path in sorted(paths)}
 
 
+def m0c_text_hashes(primitive: str):
+    """sha256 of the release .text, or of each build's .text for a multi-build asset."""
+    single = ROOT / f"build/lib/{primitive}/text.bin"
+    if single.exists():
+        return sha256(single)
+    return {path.parent.name: sha256(path)
+            for path in sorted((ROOT / f"build/lib/{primitive}").glob("*/text.bin"))}
+
+
 def write_manifest(
     primitive: str,
     output: Path,
@@ -388,7 +454,7 @@ def write_manifest(
         "mbedtls": {"version": MBEDTLS_VERSION, "url": MBEDTLS_URL, "sha256": MBEDTLS_SHA256},
         "sources": sources,
         "inputs": local_input_hashes(),
-        "m0c_text_sha256": sha256(ROOT / f"build/lib/{primitive}/text.bin"),
+        "m0c_text_sha256": m0c_text_hashes(primitive),
         "code_bytes": code_sizes,
         "static_ram_bytes": ram_sizes,
         "elf_sha256": sha256(output / "bench.elf"),

@@ -1,11 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+- Adds Ed25519 (RFC 8032): `m0c_ed25519_pubkey`, `m0c_ed25519_sign`, `m0c_ed25519_verify` (`include/m0crypto/ed25519.h`), in a compact build (15,876 bytes of `.text`) and a fast build (26,628 bytes) that share the header and one release archive. Stack 1,060, 1,260 and 1,764 bytes.
+- Proved for both builds: correctness, read and stack bounds, interrupted calls, and constant time for pubkey and sign, which leave no secrets on the stack. Verify takes only public inputs and runs in variable time.
+- Same machine code for ChaCha20-Poly1305, BLAKE2s and X25519.
+- New tests and benchmarks: both Ed25519 builds on QEMU with RFC 8032 vectors and interrupts, and the cycle model against wolfSSL and Monocypher.
+
 ## 0.3.3
 
 - Same machine code as 0.3.2.
 - The proof model rejects a conditional branch to the next instruction, because a trace cannot show whether it was taken. No release object contains one.
 - The interrupted-call theorems of ChaCha20 and AEAD decryption also keep `out` on a call they reject.
-- The headers state the C caller contract and the proved guarantees in plain C terms, and `proofs/README.md` gives the exact machine-level conditions.
+- The headers state the C caller contract and the proved guarantees in plain C terms, and the proofs repository gives the exact machine-level conditions.
 - Stricter release checks: QEMU must execute exactly the instructions a call can execute, every internal `bl` returns to a listed instruction, and release objects hold only Thumb functions in `.text`.
 - CI pins its GitHub actions to commit SHAs and the Lean toolchain manager (elan) to a release archive and its SHA-256.
 - Each archive's `MANIFEST.txt` names the proofs commit that states its claims.

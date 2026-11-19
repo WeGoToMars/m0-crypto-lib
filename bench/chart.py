@@ -11,12 +11,27 @@ BASELINE = "m0c"
 # m0-crypto: those hue pairs are too close for color-vision deficiencies when adjacent.
 NAMES = {
     "m0c": ("m0-crypto (ours)", "#059669"),
+    "m0cf": ("m0-crypto fast (ours)", "#34d399"),
     "wolf": ("wolfSSL 5.9.4", "#7c3aed"),
     "ossl": ("OpenSSL 3.5.0 kernels‡", "#d97706"),
     "mono": ("Monocypher 4.0.2", "#2563eb"),
     "mbed": ("Mbed TLS 4.3.0", "#475569"),
     "ref": ("BLAKE2 reference", "#0891b2"),
     "pornin": ("x25519-cm0 (Pornin)†", "#db2777"),
+}
+# m0-crypto's builds: highlighted, bold in the legend, without a ratio label. The first is
+# BASELINE; an asset with two builds (ed25519) has m0cf, its fast build, as the second.
+OURS = ("m0c", "m0cf")
+# Per-primitive legend names that differ from NAMES.
+LABELS = {"ed25519": {"m0c": "m0-crypto compact (ours)", "wolf": "wolfSSL 5.9.4§"}}
+# Per-primitive footnotes on a table one comparator has and the others lack.
+TABLE_NOTES = {
+    "ed25519": (
+        "§ wolfSSL's fixed-base multiplication reads a 36,864-byte precomputed table "
+        "(m0-crypto: 1,536 B compact, 12,288 B fast; Monocypher: 1,920 B).",
+        "   Its only build without the table, ED25519_SMALL, also switches to byte-wise field "
+        "arithmetic and is not shown.",
+    ),
 }
 # Research implementations in hand-written assembly, as opposed to production libraries:
 # hatched bars, and footnote lines with the citation.
@@ -55,9 +70,9 @@ ALIGNMENT_TEXT = {"a": "aligned buffers", "u": "unaligned buffers", "ip": "in-pl
 OPT_LEVELS = ("-Os (Size)", "-O2", "-O3 (Speed)")
 
 # Proved in Lean 4: the largest stack bound over the asset's public functions, in bytes.
-M0C_STACK_BOUNDS = {"chacha20poly1305": 320, "blake2s": 160, "x25519": 516}
+M0C_STACK_BOUNDS = {"chacha20poly1305": 320, "blake2s": 160, "x25519": 516, "ed25519": 1764}
 
-# Hand-entered; count.py does not measure code size. The BLAKE2s and X25519 figures, and
+# Hand-entered; count.py does not measure code size. The BLAKE2s, X25519 and Ed25519 figures, and
 # the ChaCha20-Poly1305 Mbed TLS figures, are the code_bytes of
 # build/bench/PRIMITIVE/manifest.json for BENCH_OPT=-Os, -O2 and -O3: linked .text and
 # .rodata of each comparator's own objects (harness and shared runtime excluded). The
@@ -84,6 +99,12 @@ CODE_SIZES = {
         "ossl": (6340, 7534, 8288),
         "mbed": (14484, 20502, 22282),
     },
+    "ed25519": {
+        "m0c": (15876, 15876, 15876),
+        "m0cf": (26628, 26628, 26628),
+        "wolf": (71571, 75095, 77241),
+        "mono": (16296, 27494, 29362),
+    },
 }
 # Heap buffers the harness links for a comparator (IMPL_heap), in bytes: the RAM chart's bar
 # counts the bytes a call wrote and a footnote gives the reserved size. count.py checks each
@@ -93,6 +114,7 @@ STACK_GROUPS = {
     "chacha20poly1305": {"AEAD Encrypt": {"encrypt"}, "AEAD Decrypt": {"decrypt", "reject"}, "ChaCha20": {"chacha"}},
     "blake2s": {"One update": {"hash"}, "16-byte updates": {"stream"}},
     "x25519": {"Shared secret": {"shared"}, "Public key": {"public"}},
+    "ed25519": {"Public key": {"public"}, "Sign": {"sign"}, "Verify": {"verify", "reject"}},
 }
 
 
@@ -179,7 +201,7 @@ def panel(x, y, w, h, title, badge, y_title, data, pad_left) -> str:
             bar_y = bottom - bar_h
             cx = bar_x + bar_w / 2
             color = NAMES[impl][1]
-            if impl == BASELINE:  # highlighted column behind our bar
+            if impl in OURS:  # highlighted column behind our bars
                 parts.append(
                     f'<rect x="{bar_x - gap / 2:.1f}" y="{plot_y:.1f}" width="{bar_w + gap:.1f}" '
                     f'height="{plot_h:.1f}" fill="{color}" fill-opacity="0.08"/>'
@@ -199,10 +221,10 @@ def panel(x, y, w, h, title, badge, y_title, data, pad_left) -> str:
                 segment_bottom -= segment_h
             parts += [
                 f'<text x="{cx:.1f}" y="{bar_y - 4:.1f}" text-anchor="middle" font-size="8.5" '
-                f'font-family="monospace" font-weight="{800 if impl == BASELINE else 600}" '
-                f'fill="{"#0f172a" if impl == BASELINE else "#334155"}">{number(value)}</text>',
+                f'font-family="monospace" font-weight="{800 if impl in OURS else 600}" '
+                f'fill="{"#0f172a" if impl in OURS else "#334155"}">{number(value)}</text>',
             ]
-            if impl != BASELINE:
+            if impl not in OURS:
                 parts.append(
                     f'<text x="{cx:.1f}" y="{bar_y - 14:.1f}" text-anchor="middle" font-size="8" '
                     f'font-family="monospace" font-weight="700" fill="#64748b">{value / base:.1f}x</text>'
@@ -226,14 +248,16 @@ def panel(x, y, w, h, title, badge, y_title, data, pad_left) -> str:
     return "\n".join(parts)
 
 
-def dashboard(title, subtitle, footer, impls, left, right=None, extra_notes=(), notes=()) -> str:
+def dashboard(title, subtitle, footer, impls, left, right=None, extra_notes=(), labels=None,
+              notes=()) -> str:
     """Two panels side by side (or one full-width panel) under a shared header and legend.
-    Footnotes for research implementations and kernels go below the footer."""
+    Footnotes for research implementations and kernels go below the footer, then
+    extra_notes, then notes. labels overrides legend names."""
     impls = ordered(impls)
     x, legend = 32.0, []
     for impl in impls:
-        name = NAMES[impl][0]
-        ours = impl == BASELINE
+        name = (labels or {}).get(impl, NAMES[impl][0])
+        ours = impl in OURS
         legend.append(
             f'<rect x="{x:.1f}" y="67" width="12" height="12" rx="2" fill="{fill(impl)}"/>'
             f'<text x="{x + 18:.1f}" y="77" font-size="12" font-weight="{700 if ours else 400}" '
@@ -249,7 +273,7 @@ def dashboard(title, subtitle, footer, impls, left, right=None, extra_notes=(), 
     )
     footnotes = {**RESEARCH, **KERNELS}
     notes = [line for impl in impls if impl in footnotes for line in footnotes[impl]] + [
-        note for note in extra_notes if "ossl" in impls] + list(notes)
+        note for note in extra_notes if note != OSSL_COMPOSITION or "ossl" in impls] + list(notes)
     height = HEIGHT + 16 * len(notes)
     notes_svg = "".join(
         f'<text x="32" y="{HEIGHT - 14 + 16 * (i + 1)}" font-size="11" fill="#94a3b8">{escape(note)}</text>'
@@ -304,16 +328,26 @@ def cycles_per_byte(rows: list[dict], impls, operation: str, alignment: str) -> 
 
 
 def speedup_badge(data: dict) -> str:
-    """Range of speedups over the libraries; research implementations are excluded."""
-    ratios = [
-        values[group] / base
-        for impl, values in data.items()
-        if impl != BASELINE and impl not in RESEARCH
-        for group, base in data[BASELINE].items()
-    ]
-    if min(ratios) < 1:
-        return f"{min(ratios):.2f}x – {max(ratios):.1f}x m0-crypto time"
-    return f"{min(ratios):.1f}x – {max(ratios):.1f}x faster"
+    """Range of speedups over the libraries; research implementations are excluded. With two
+    m0-crypto builds, one range per build."""
+    def ratios(ours):
+        return [
+            values[group] / base
+            for impl, values in data.items()
+            if impl not in OURS and impl not in RESEARCH
+            for group, base in data[ours].items()
+        ]
+
+    builds = [impl for impl in OURS if impl in data]
+    if len(builds) > 1:
+        short = {"m0c": "compact", "m0cf": "fast"}
+        return " · ".join(
+            f"{short[b]} {min(ratios(b)):.1f}–{max(ratios(b)):.1f}x" for b in builds
+        ) + " faster"
+    r = ratios(BASELINE)
+    if min(r) < 1:
+        return f"{min(r):.2f}x – {max(r):.1f}x m0-crypto time"
+    return f"{min(r):.1f}x – {max(r):.1f}x faster"
 
 
 def chart_alignment(rows: list[dict]) -> str:
@@ -381,6 +415,37 @@ def x25519_cycles_chart(rows: list[dict]) -> str:
     )
 
 
+def ed25519_cycles_chart(rows: list[dict]) -> str:
+    """Model counts (no board run): zero-wait costs plus one cycle per store, the model
+    the board counts equal for the release objects in SRAM."""
+    impls = measured(rows)
+    alignment = chart_alignment(rows)
+    sign_data, verify_data = ({impl: {} for impl in impls} for _ in range(2))
+    for row in rows:
+        if row["alignment"] != alignment:
+            continue
+        value = int(row["sram_store_model_cycles"]) / 1000
+        if row["op"] == "public":
+            sign_data[row["impl"]]["Public key"] = value
+        elif row["op"] == "sign":
+            sign_data[row["impl"]][f"Sign {int(row['bytes']):,} B"] = value
+        elif row["op"] == "verify":
+            verify_data[row["impl"]][f"Verify {int(row['bytes']):,} B"] = value
+    y_title = "Thousand Cycles (lower is better)"
+    return dashboard(
+        "Cortex-M0+ Ed25519 Performance",
+        "Thousands of cycles per call (lower is better) · Cortex-M0+ instruction-cost model "
+        "plus one cycle per store, not a board measurement",
+        "ARM DDI 0484B instruction costs (single-cycle multiplier), "
+        f"{ALIGNMENT_TEXT[alignment]}, RFC 8032 section 7.1 test 1 key",
+        impls,
+        ("Public Key and Sign", speedup_badge(sign_data), y_title, sign_data, 60.0),
+        ("Verify (valid signature)", speedup_badge(verify_data), y_title, verify_data, 60.0),
+        extra_notes=TABLE_NOTES["ed25519"],
+        labels=LABELS["ed25519"],
+    )
+
+
 def peak_ram(primitive: str, rows: list[dict]) -> dict:
     """(library stack peak, caller-held state, static data and heap written): the largest of
     each over the runs, per implementation and group. An implementation without runs (Mbed
@@ -417,15 +482,20 @@ def heap_notes(rows: list[dict]) -> list[str]:
     return notes
 
 
-TITLES = {"chacha20poly1305": "ChaCha20-Poly1305", "blake2s": "BLAKE2s-256", "x25519": "X25519"}
+TITLES = {
+    "chacha20poly1305": "ChaCha20-Poly1305", "blake2s": "BLAKE2s-256", "x25519": "X25519",
+    "ed25519": "Ed25519",
+}
 
 
 def size_chart(primitive: str, rows: list[dict]) -> str:
     sizes = {
         impl: dict(zip(OPT_LEVELS, values)) for impl, values in CODE_SIZES[primitive].items()
     }
-    code_badge = f"{sizes[BASELINE]['-Os (Size)']:,} B fixed"
+    code_badge = " / ".join(
+        f"{sizes[impl]['-Os (Size)']:,}" for impl in OURS if impl in sizes) + " B fixed"
     stack_badge = f"{M0C_STACK_BOUNDS[primitive]:,} B verified bound"
+    notes = {"chacha20poly1305": (OSSL_COMPOSITION,)}.get(primitive, TABLE_NOTES.get(primitive, ()))
     return dashboard(
         f"Cortex-M0+ {TITLES[primitive]} Memory Footprint",
         "Code size (Flash) and peak RAM usage (SRAM) in bytes · ARM Cortex-M0+ (thumbv6m-none-eabi)",
@@ -435,7 +505,8 @@ def size_chart(primitive: str, rows: list[dict]) -> str:
         ("Code Size (Flash / ROM)", code_badge, "Bytes in Flash (lower is better)", sizes, 56.0),
         ("Peak RAM Usage (SRAM)", stack_badge, "Bytes of RAM (lower is better)",
          peak_ram(primitive, rows), 56.0),
-        extra_notes=(OSSL_COMPOSITION,) if primitive == "chacha20poly1305" else (),
+        extra_notes=notes,
+        labels=LABELS.get(primitive),
         notes=heap_notes(rows),
     )
 
@@ -445,6 +516,19 @@ CYCLES_CHARTS = {
     "blake2s": blake2s_cycles_chart,
     "x25519": x25519_cycles_chart,
 }
+
+
+# Cycle charts drawn from count.py's model rows: assets without a board run.
+MODEL_CYCLES_CHARTS = {"ed25519": ed25519_cycles_chart}
+
+
+def count_charts(primitive: str, rows: list[dict]) -> dict[str, str]:
+    """The SVGs count.py writes, by file name: the size chart, and the cycles chart for an asset
+    whose cycles come from the model (MODEL_CYCLES_CHARTS)."""
+    charts = {"size_summary.svg": size_chart(primitive, rows)}
+    if primitive in MODEL_CYCLES_CHARTS:
+        charts["cycles_summary.svg"] = MODEL_CYCLES_CHARTS[primitive](rows)
+    return charts
 
 
 def write_cycles_chart(primitive: str, rows: list[dict], directory: Path) -> Path:

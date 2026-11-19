@@ -15,6 +15,16 @@
     "sha256": "a5781770269d2516e52ba4863f790c10a16da4089a1e81823aee19ff1e9026b0"
   },
   {
+    "path": "monocypher/src/optional/monocypher-ed25519.c",
+    "url": "https://raw.githubusercontent.com/LoupVaillant/Monocypher/0d85f98c9d9b0227e42cf795cb527dff372b40a4/src/optional/monocypher-ed25519.c",
+    "sha256": "97d581639dfa72be08a6d57deb7d79b736be001cb416819cab196d22559d242b"
+  },
+  {
+    "path": "monocypher/src/optional/monocypher-ed25519.h",
+    "url": "https://raw.githubusercontent.com/LoupVaillant/Monocypher/0d85f98c9d9b0227e42cf795cb527dff372b40a4/src/optional/monocypher-ed25519.h",
+    "sha256": "3a3035181f991a158d0e1c7567258f0bae8ba0f1f23c5512b4a1db1b3c9730ce"
+  },
+  {
     "path": "openssl/crypto/chacha/chacha_enc.c",
     "url": "https://raw.githubusercontent.com/openssl/openssl/636dfadc70ce26f2473870570bfd9ec352806b1d/crypto/chacha/chacha_enc.c",
     "sha256": "08874ccd7036ca13062b51741c4ba1417826a7c4c6e5778af5e20a86d1b281ca"

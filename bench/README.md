@@ -6,19 +6,22 @@
 ![Cortex-M0+ BLAKE2s-256 Memory Footprint](charts/blake2s/size_summary.svg)
 ![Cortex-M0+ X25519 Performance](charts/x25519/cycles_summary.svg)
 ![Cortex-M0+ X25519 Memory Footprint](charts/x25519/size_summary.svg)
+![Cortex-M0+ Ed25519 Performance](charts/ed25519/cycles_summary.svg)
+![Cortex-M0+ Ed25519 Memory Footprint](charts/ed25519/size_summary.svg)
 
 The benchmark suite builds one comparison image per release asset and evaluates each image's calls in an emulator:
 
 - **ChaCha20-Poly1305:** one-shot ChaCha20 and ChaCha20-Poly1305 operations, comparing m0-crypto, wolfSSL, Monocypher, Mbed TLS and OpenSSL kernels.
 - **BLAKE2s-256:** unkeyed hashing, comparing m0-crypto, wolfSSL, the BLAKE2 reference implementation and OpenSSL kernels. Mbed TLS has no BLAKE2s.
 - **X25519:** scalar multiplication, comparing m0-crypto, Thomas Pornin's x25519-cm0, wolfSSL, Monocypher, Mbed TLS and OpenSSL kernels.
+- **Ed25519:** public key, signing and verification, comparing m0-crypto's compact and fast builds, wolfSSL and Monocypher. Its cycle chart shows model counts; it has no board run.
 
 Every comparator except OpenSSL is called through its documented public API. OpenSSL is called through its internal portable C functions, its kernels: its public API, EVP, needs a hosted C library and does not build for this target. The charts name it "OpenSSL 3.5.0 kernels" and footnote it.
 
 From the library root:
 
 ```sh
-python3 bench/build.py chacha20poly1305     # or blake2s, x25519
+python3 bench/build.py chacha20poly1305     # or blake2s, x25519, ed25519
 uv run --no-project bench/count.py chacha20poly1305
 ```
 
@@ -28,13 +31,14 @@ This needs:
 - network access on the first build
 - LLVM/LLD 23.1.4 on `PATH`.
 
-`BENCH_OPT=-O2` or `-O3` sets the C optimization level; the default is `-Os` for every C comparator. `tools/build_lib.sh` builds the m0-crypto object of the asset.
+`BENCH_OPT=-O2` or `-O3` sets the C optimization level; the default is `-Os` for every C comparator. `tools/build_lib.sh` builds the m0-crypto object of the asset (for Ed25519, both builds).
 
 Each build records wolfSSL's effective backend macros in `wolfssl-backend.txt` and `manifest.json`. No blanket assembly-disable macro is set.
 
 - **ChaCha20-Poly1305:** on this target wolfSSL selects `POLY130532` and `WORD64_AVAILABLE`, without `WOLFSSL_W64_WRAPPER` or `WOLFSSL_ARMASM`. SP Math and Fast Math select public-key arithmetic and do not alter these ChaCha20/Poly1305 kernels.
 - **BLAKE2s:** the image defines `HAVE_BLAKE2S`.
 - **X25519:** the image defines `HAVE_CURVE25519`, plus `WC_NO_HASHDRBG` because the image has no random number generator. wolfSSL then uses its default 32-bit field code, `fe_operations.c`.
+- **Ed25519:** the image defines `HAVE_ED25519`, `WOLFSSL_SHA512` and `WC_NO_HASHDRBG`. The effective backend shows none of `ED25519_SMALL`, `CURVED25519_SMALL`, `CURVED25519_128BIT` or `WOLFSSL_ARMASM`: wolfSSL uses its default 32-bit code, `fe_operations.c` and `ge_operations.c`, with the precomputed base-point table.
 
 Mbed TLS 4.3.0 is built from its release archive, whose `tf-psa-crypto/` holds the cryptography and the generated PSA driver wrappers. Each image has a minimal configuration (`mbedtls/crypto_config_PRIMITIVE.h`): the `PSA_WANT_*` features of its operations, upstream's default `MBEDTLS_HAVE_ASM`, and these options for a bare-metal target (`mbedtls/crypto_config_common.h`):
 
@@ -52,11 +56,11 @@ The build fetches source files pinned by revision and SHA-256 in `sources.lock.j
 - `count.py`: workload generation, correctness verification, and CSV/JSON output.
 - `chart.py`: SVG summary charts, with one implementation order, name and color in every chart; m0-crypto is highlighted, and research implementations in assembly (x25519-cm0) are hatched and cited in a footnote. Cycles come from the board and stack from `count.py`; code sizes are hand-entered constants, taken for BLAKE2s and X25519 from the `code_bytes` of the build manifests.
 - `armv6m.py`: Unicorn/Capstone execution harness, memory layout and instruction-cost model.
-- `reference.py`: independent Python calculations used to verify every call. They cover [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439), [RFC 7693](https://www.rfc-editor.org/rfc/rfc7693) and [RFC 7748](https://www.rfc-editor.org/rfc/rfc7748).
+- `reference.py`: independent Python calculations used to verify every call. They cover [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439), [RFC 7693](https://www.rfc-editor.org/rfc/rfc7693), [RFC 7748](https://www.rfc-editor.org/rfc/rfc7748) and [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032).
 - `harness/`: one wrapper per implementation and operation (`run_IMPL_OP`). The wrappers share one argument block (`harness/job.h`).
 - `compat/`: freestanding libc stubs and the OpenSSL declarations its unmodified sources expect.
 - `mbedtls/`: the Mbed TLS configuration of each image.
-- `runtime.c`, `lmul.S`: memory routines, OpenSSL's portable `CRYPTO_memcmp`, and the compiler helpers portable C needs on ARMv6-M: the ARM EABI 64-bit multiply, and the 32-bit unsigned division and count-leading-zeros that only Mbed TLS calls. Their execution costs are included.
+- `runtime.c`, `lmul.S`, `lshift.S`: memory routines, OpenSSL's portable `CRYPTO_memcmp`, and the compiler helpers portable C needs on ARMv6-M: the ARM EABI 64-bit multiply, the 64-bit shifts that only Monocypher's SHA-512 calls, and the 32-bit unsigned division and count-leading-zeros that only Mbed TLS calls. Their execution costs are included.
 - `link.ld`: comparison image linker script.
 
 Each call is validated against the Python reference, and the reference is checked against its RFC's test vectors first. No result file is written until every call passes. Key setup, context initialization and wrapper overhead are included in every count.
@@ -147,9 +151,70 @@ Implementations:
   - Its `ossl_x25519_public_from_private` is not used. That function multiplies on the Edwards curve with a 30,720-byte precomputed table, and no build option removes the table; with the function, OpenSSL's public key took 3.8M modeled cycles and 40 KB of flash.
   - The Ed25519 functions in the same file are dropped by `--gc-sections`; their EVP declarations come from `compat/`.
 
+## Ed25519 workloads
+
+The key is the [RFC 8032 §7.1](https://www.rfc-editor.org/rfc/rfc8032#section-7.1) test 1 seed. The default message lengths are 64 and 1,024 bytes (byte i is i mod 251), in aligned buffers. Each implementation runs four operations:
+
+- `public`: the public key of the seed.
+- `sign`: the signature of each message, given the seed and the public key.
+- `verify`: verification of that signature.
+- `reject`: verification of the 64-byte message's signature with bit 0 of S flipped, which must fail.
+
+The reference is checked against RFC 8032 §7.1 tests 1 to 3 and a modified signature. The wrappers map the shared argument block as: `key` the seed (public), seed ‖ public key (sign) or public key (verify); `in` the message; `out` the public key or signature; and, for verify, the signature in the `nonce` field.
+
+```sh
+# Aligned and unaligned buffers
+uv run --no-project bench/count.py ed25519 --alignments a u
+```
+
+Implementations:
+
+- **m0c:** the released compact build (`m0c_ed25519_pubkey`, `_sign`, `_verify`).
+- **m0cf:** the released fast build. `build.py` renames its three exports to `m0cf_*` with `llvm-objcopy` so both builds link into one image, and checks that the renamed object's `.text` equals the release `text.bin`.
+- **wolf:** wolfSSL v5.9.4-stable public API, on a key object the caller holds:
+  - public key: `wc_ed25519_import_private_only` and `wc_ed25519_make_public`
+  - sign: `wc_ed25519_import_private_key_ex` with `trusted = 1`, which uses the given public key as the other implementations do, and `wc_ed25519_sign_msg`
+  - verify: `wc_ed25519_import_public` and `wc_ed25519_verify_msg`.
+- **mono:** Monocypher 4.0.2 optional RFC 8032 Ed25519 (`src/optional/monocypher-ed25519.c`, SHA-512): `crypto_ed25519_key_pair`, `crypto_ed25519_sign` and `crypto_ed25519_check`. `crypto_ed25519_key_pair` wipes the seed it is given and writes a 64-byte secret key, so the wrapper holds a copy of the seed and that key (96 bytes of caller state).
+
+The fixed-base multiplication (public key and sign) of each implementation reads a precomputed table:
+
+| Implementation | Table bytes |
+|---|---:|
+| m0-crypto compact | 1,536 |
+| m0-crypto fast | 12,288 |
+| wolfSSL | 36,864 |
+| Monocypher | 1,920 |
+
+wolfSSL's only configuration without its table, `ED25519_SMALL`, also switches to byte-wise field arithmetic; it is not measured here, and the charts footnote wolfSSL's table. For the [S]B term of verification, m0-crypto reads a 768-byte table of odd multiples of the base point, wolfSSL its 1,152-byte `Bi` table, and Monocypher its 960-byte `b_window` table.
+
+The cycle chart shows `sram_store_model_cycles`, not board counts; no board run exists for Ed25519. For the other three assets this model equals the board counts with the release objects in SRAM, and the board counts with code in flash are 1-8% above it for every implementation except Mbed TLS.
+
+Results (`-Os`, aligned buffers, `sram_store_model_cycles`):
+
+| Implementation | Public key | Sign 64 B | Sign 1,024 B | Verify 64 B | Verify 1,024 B |
+|---|---:|---:|---:|---:|---:|
+| m0-crypto compact | 1,414,184 | 1,497,848 | 1,779,513 | 4,261,086 | 4,427,696 |
+| m0-crypto fast | 1,157,956 | 1,241,620 | 1,523,285 | 4,261,086 | 4,427,696 |
+| wolfSSL | 4,255,156 | 4,343,392 | 4,631,498 | 15,718,345 | 15,952,338 |
+| Monocypher | 5,319,591 | 5,461,144 | 5,873,094 | 18,438,241 | 18,618,891 |
+
+With unaligned buffers (`--alignments u`), m0-crypto's counts are unchanged, Monocypher's rise by at most 248 cycles, and wolfSSL's by up to 16,120 (sign of 1,024 bytes).
+
+Both m0-crypto builds take the same count for verification. Code size (linked `.text` and `.rodata`, tables included) is 15,876 bytes for the compact build and 26,628 for the fast one; at `-Os` wolfSSL's is 71,571 and Monocypher's 16,296. Peak stack is 1,060 / 1,260 / 1,764 bytes for m0-crypto public key / sign / verify in both builds, 1,480 / 1,880 / 4,104 for wolfSSL (plus a 112-byte key object), and 1,152 / 1,304 / 1,912 for Monocypher (plus 96 bytes of caller state for the public key). No implementation has static RAM.
+
+These figures compare four implementations on one modeled core at two message lengths; they do not establish that any implementation is the fastest or smallest possible.
+
+Not compared:
+
+- Mbed TLS 4.3.0 implements no EdDSA.
+- x25519-cm0 implements X25519 only.
+- OpenSSL 3.5.0's `ossl_ed25519_*` functions obtain SHA-512 through EVP, and the bench has no freestanding SHA-512 kernel from OpenSSL to replace it (`crypto/sha/sha512.c` is not pinned). Its base-point multiplication also uses the 30,720-byte table noted for X25519.
+- libsodium is not pinned in the bench.
+
 ## Counts and artifacts
 
-`build/bench/PRIMITIVE/` contains `bench.elf`, `bench.map`, `manifest.json`, `cycles.csv` and `cycles.json`. `count.py` writes `bench/charts/PRIMITIVE/size_summary.svg`. The cycle charts `cycles_summary.svg` show board counts and come from `board/compare_summary.py --charts`.
+`build/bench/PRIMITIVE/` contains `bench.elf`, `bench.map`, `manifest.json`, `cycles.csv` and `cycles.json`. `count.py` writes `bench/charts/PRIMITIVE/size_summary.svg`, and for Ed25519 also its model cycle chart `cycles_summary.svg`. The other cycle charts show board counts and come from `board/compare_summary.py --charts`.
 
 The manifests record:
 
@@ -163,13 +228,14 @@ The CSV reports executed instructions and these measures:
 
 - `zero_wait_cycles`: Cortex-M0+ instruction costs from [ARM DDI 0484B, table 3-1](https://documentation-service.arm.com/static/60411742ee937942ba3016f2). The model selects the single-cycle multiplier and ordinary AHB memory accesses.
 - `sram_store_model_cycles`: the same total plus one cycle per store transfer, including PUSH and STM elements. With the BLAKE2s and X25519 release objects placed in SRAM (`board/build.sh ASSET sram`), the MSPM0L2228 board counts of [`board/`](board/README.md) equal this figure exactly.
-- `peak_stack_bytes`: the deepest stack below the entry SP of any function the wrapper calls; the wrapper's own frame is excluded. The run fails if m0-crypto exceeds its Lean-proved bound: 320 bytes for ChaCha20-Poly1305, 160 for BLAKE2s, 516 for X25519.
+- `peak_stack_bytes`: the deepest stack below the entry SP of any function the wrapper calls; the wrapper's own frame is excluded. The run fails if m0-crypto exceeds its Lean-proved bound: 320 bytes for ChaCha20-Poly1305, 160 for BLAKE2s, 516 for X25519. For Ed25519 the bound is per function: 1,060 bytes for the public key, 1,260 for signing, 1,764 for verification.
 - `caller_state_bytes`: state the public API requires the caller to hold on its stack, declared as `caller_state_*` in the harness. The RAM chart stacks it on `peak_stack_bytes`. It covers:
   - `sizeof(ChaCha)` for wolfSSL ChaCha20
   - `sizeof(crypto_aead_ctx)` for Monocypher AEAD
   - the 16-byte computed tag in the OpenSSL decrypt composition
   - each BLAKE2s context (plus OpenSSL's parameter block)
-  - wolfSSL's two X25519 key objects
+  - wolfSSL's two X25519 key objects, and its Ed25519 key object
+  - Monocypher's Ed25519 secret key and seed copy
   - Mbed TLS's key attributes, plus the cipher or AEAD operation object.
 - `peak_heap_bytes`: the highest byte of a comparator's heap buffer (`IMPL_heap`) written during the call, as an offset from its start. Only Mbed TLS has one. The RAM chart stacks it on top and gives the reserved buffer size (`HEAP_BYTES` in `chart.py`, checked against the linked symbol) in a footnote.
 - `static_ram_bytes`: the comparator's linked `.data` and `.bss` from the build manifest, excluding the harness's heap buffer. Only Mbed TLS has any: its PSA state, key slot and allocator state. The RAM chart stacks it and `peak_heap_bytes` on top.
@@ -189,7 +255,7 @@ On the board and in the model, Mbed TLS's X25519 count depends on the input: its
 The harness is MIT licensed, except two routines in `runtime.c` that follow OpenSSL and LLVM compiler-rt code under Apache-2.0 ([`THIRD_PARTY.md`](../THIRD_PARTY.md)). Fetched sources keep their upstream licenses:
 
 - wolfSSL: GPL-3.0/commercial
-- Monocypher: BSD-2-Clause/CC0
+- Monocypher (with its optional Ed25519): BSD-2-Clause/CC0
 - OpenSSL: Apache-2.0
 - Mbed TLS: Apache-2.0 / GPL-2.0-or-later
 - BLAKE2 reference: CC0/OpenSSL/Apache-2.0

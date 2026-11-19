@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 482" width="1080" height="482">
+  <defs></defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  </style>
+  <rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="36" font-size="18" font-weight="700" fill="#0f172a">Cortex-M0+ Ed25519 Performance</text>
+  <text x="32" y="54" font-size="12" fill="#64748b">Thousands of cycles per call (lower is better) · Cortex-M0+ instruction-cost model plus one cycle per store, not a board measurement</text>
+
+  <!-- Legend -->
+  <g>
+    <rect x="32.0" y="67" width="12" height="12" rx="2" fill="#059669"/><text x="50.0" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto compact (ours)</text>
+    <rect x="246.5" y="67" width="12" height="12" rx="2" fill="#34d399"/><text x="264.5" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto fast (ours)</text>
+    <rect x="439.9" y="67" width="12" height="12" rx="2" fill="#7c3aed"/><text x="457.9" y="77" font-size="12" font-weight="400" fill="#334155">wolfSSL 5.9.4§</text>
+    <rect x="576.9" y="67" width="12" height="12" rx="2" fill="#2563eb"/><text x="594.9" y="77" font-size="12" font-weight="400" fill="#334155">Monocypher 4.0.2</text>
+  </g>
+
+  <!-- Panels -->
+  <g>
+    <text x="84.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Public Key and Sign</text>
+<rect x="232.5" y="99.0" width="277.5" height="20" rx="10" fill="#ecfdf5"/><text x="371.2" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">compact 2.6–3.8x · fast 3.0–4.6x faster</text>
+<line x1="84.0" y1="374.0" x2="510.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
+<line x1="84.0" y1="336.0" x2="510.0" y2="336.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="339.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">1,000</text>
+<line x1="84.0" y1="298.0" x2="510.0" y2="298.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="301.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">2,000</text>
+<line x1="84.0" y1="260.0" x2="510.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">3,000</text>
+<line x1="84.0" y1="222.0" x2="510.0" y2="222.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="225.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">4,000</text>
+<line x1="84.0" y1="184.0" x2="510.0" y2="184.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="187.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
+<line x1="84.0" y1="146.0" x2="510.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="76.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">6,000</text>
+<text transform="rotate(-90)" x="-260.0" y="37.0" text-anchor="middle" font-size="11" fill="#64748b">Thousand Cycles (lower is better)</text>
+<rect x="99.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="103.0" y="320.3" width="20.0" height="53.7" fill="#059669" rx="2"/>
+<text x="113.0" y="316.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,414</text>
+<rect x="127.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="131.0" y="330.0" width="20.0" height="44.0" fill="#34d399" rx="2"/>
+<text x="141.0" y="326.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,158</text>
+<rect x="159.0" y="212.3" width="20.0" height="161.7" fill="#7c3aed" rx="2"/>
+<text x="169.0" y="208.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,255</text>
+<text x="169.0" y="198.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.0x</text>
+<rect x="187.0" y="171.9" width="20.0" height="202.1" fill="#2563eb" rx="2"/>
+<text x="197.0" y="167.9" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">5,320</text>
+<text x="197.0" y="157.9" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.8x</text>
+<text x="155.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Public key</text>
+<rect x="241.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="245.0" y="317.1" width="20.0" height="56.9" fill="#059669" rx="2"/>
+<text x="255.0" y="313.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,498</text>
+<rect x="269.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="273.0" y="326.8" width="20.0" height="47.2" fill="#34d399" rx="2"/>
+<text x="283.0" y="322.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,242</text>
+<rect x="301.0" y="209.0" width="20.0" height="165.0" fill="#7c3aed" rx="2"/>
+<text x="311.0" y="205.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,343</text>
+<text x="311.0" y="195.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.9x</text>
+<rect x="329.0" y="166.5" width="20.0" height="207.5" fill="#2563eb" rx="2"/>
+<text x="339.0" y="162.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">5,461</text>
+<text x="339.0" y="152.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.6x</text>
+<text x="297.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Sign 64 B</text>
+<rect x="383.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="387.0" y="306.4" width="20.0" height="67.6" fill="#059669" rx="2"/>
+<text x="397.0" y="302.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,780</text>
+<rect x="411.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="415.0" y="316.1" width="20.0" height="57.9" fill="#34d399" rx="2"/>
+<text x="425.0" y="312.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,523</text>
+<rect x="443.0" y="198.0" width="20.0" height="176.0" fill="#7c3aed" rx="2"/>
+<text x="453.0" y="194.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,631</text>
+<text x="453.0" y="184.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.6x</text>
+<rect x="471.0" y="150.8" width="20.0" height="223.2" fill="#2563eb" rx="2"/>
+<text x="481.0" y="146.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">5,873</text>
+<text x="481.0" y="136.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.3x</text>
+<text x="439.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Sign 1,024 B</text>
+<line x1="84.0" y1="374.0" x2="510.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+  <g>
+    <text x="614.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Verify (valid signature)</text>
+<rect x="762.5" y="99.0" width="277.5" height="20" rx="10" fill="#ecfdf5"/><text x="901.2" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">compact 3.6–4.3x · fast 3.6–4.3x faster</text>
+<line x1="614.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="606.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
+<line x1="614.0" y1="317.0" x2="1040.0" y2="317.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="606.0" y="320.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
+<line x1="614.0" y1="260.0" x2="1040.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="606.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">10,000</text>
+<line x1="614.0" y1="203.0" x2="1040.0" y2="203.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="606.0" y="206.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">15,000</text>
+<line x1="614.0" y1="146.0" x2="1040.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
+<text x="606.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">20,000</text>
+<text transform="rotate(-90)" x="-260.0" y="567.0" text-anchor="middle" font-size="11" fill="#64748b">Thousand Cycles (lower is better)</text>
+<rect x="664.5" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="668.5" y="325.4" width="20.0" height="48.6" fill="#059669" rx="2"/>
+<text x="678.5" y="321.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,261</text>
+<rect x="692.5" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="696.5" y="325.4" width="20.0" height="48.6" fill="#34d399" rx="2"/>
+<text x="706.5" y="321.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,261</text>
+<rect x="724.5" y="194.8" width="20.0" height="179.2" fill="#7c3aed" rx="2"/>
+<text x="734.5" y="190.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">15,718</text>
+<text x="734.5" y="180.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.7x</text>
+<rect x="752.5" y="163.8" width="20.0" height="210.2" fill="#2563eb" rx="2"/>
+<text x="762.5" y="159.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">18,438</text>
+<text x="762.5" y="149.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.3x</text>
+<text x="720.5" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Verify 64 B</text>
+<rect x="877.5" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
+<rect x="881.5" y="323.5" width="20.0" height="50.5" fill="#059669" rx="2"/>
+<text x="891.5" y="319.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,428</text>
+<rect x="905.5" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
+<rect x="909.5" y="323.5" width="20.0" height="50.5" fill="#34d399" rx="2"/>
+<text x="919.5" y="319.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,428</text>
+<rect x="937.5" y="192.1" width="20.0" height="181.9" fill="#7c3aed" rx="2"/>
+<text x="947.5" y="188.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">15,952</text>
+<text x="947.5" y="178.1" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.6x</text>
+<rect x="965.5" y="161.7" width="20.0" height="212.3" fill="#2563eb" rx="2"/>
+<text x="975.5" y="157.7" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">18,619</text>
+<text x="975.5" y="147.7" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.2x</text>
+<text x="933.5" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Verify 1,024 B</text>
+<line x1="614.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+
+  <!-- Clean footer -->
+  <line x1="24" y1="418" x2="1056" y2="418" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="32" y="436" font-size="11" fill="#94a3b8">ARM DDI 0484B instruction costs (single-cycle multiplier), aligned buffers, RFC 8032 section 7.1 test 1 key</text>
+  <text x="32" y="452" font-size="11" fill="#94a3b8">§ wolfSSL&#x27;s fixed-base multiplication reads a 36,864-byte precomputed table (m0-crypto: 1,536 B compact, 12,288 B fast; Monocypher: 1,920 B).</text><text x="32" y="468" font-size="11" fill="#94a3b8">   Its only build without the table, ED25519_SMALL, also switches to byte-wise field arithmetic and is not shown.</text>
+</svg>

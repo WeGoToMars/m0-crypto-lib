@@ -3,14 +3,15 @@
 # machine with semihosting. QEMU checks ARMv6-M behaviour, not timing.
 #   test_chacha20: m0c_chacha20_xor   test_aead: ChaCha20-Poly1305 and Poly1305
 #   test_blake2s: BLAKE2s-256 (init, update, final)   test_x25519: X25519 (RFC 7748)
-#   test_irq_ASSET: the asset's exported functions with SysTick exceptions during the calls
+#   test_ed25519_BUILD: Ed25519 (RFC 8032), one image per build (compact, fast)
+#   test_irq_UNIT: the unit's exported functions with SysTick exceptions during the calls
 #   (tests/irq.c); these images run with -icount so that SysTick counts instructions.
 #
 # Usage: tools/test_qemu.sh [ASSET...]     (default: all assets)
-#   ASSET is one of: chacha20poly1305 blake2s x25519
+#   ASSET is one of: chacha20poly1305 blake2s x25519 ed25519
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-ALL_ASSETS="chacha20poly1305 blake2s x25519"
+ALL_ASSETS="chacha20poly1305 blake2s x25519 ed25519"
 ASSETS=${*:-$ALL_ASSETS}
 for a in $ASSETS; do
     case " $ALL_ASSETS " in
@@ -37,6 +38,11 @@ if has chacha20poly1305; then
 fi
 if has blake2s; then cc "$ROOT/src/m0crypto_blake2s.S"; cc "$T/test_blake2s.c"; fi
 if has x25519; then cc "$ROOT/src/m0crypto_x25519.S"; cc "$T/test_x25519.c"; fi
+if has ed25519; then
+    cc "$ROOT/src/m0crypto_ed25519_compact.S"
+    cc "$ROOT/src/m0crypto_ed25519_fast.S"
+    cc "$T/test_ed25519.c"
+fi
 link() {   # link IMAGE OBJ...
     img=$1; shift
     ld.lld -T "$T/microbit.ld" --build-id=none -o "$OUT/$img.elf" "$@"
@@ -73,6 +79,15 @@ clang $CFLAGS -DCC8_BYTES=1024 -c "$T/check_call8.S" -o "$O/check_call8_1k.S.o"
 link test_x25519 "$O/startup.S.o" "$O/m0crypto_x25519.S.o" \
     "$O/check_call8_1k.S.o" "$O/test_x25519.c.o"
 fi
+if has ed25519; then
+# m0c_ed25519_verify uses 1,764 bytes of stack: check_call8 paints and snapshots 2,048 bytes.
+clang $CFLAGS -DCC8_BYTES=2048 -c "$T/check_call8.S" -o "$O/check_call8_2k.S.o"
+for b in compact fast; do
+    IMAGES="$IMAGES test_ed25519_$b"
+    link test_ed25519_$b "$O/startup.S.o" "$O/m0crypto_ed25519_$b.S.o" \
+        "$O/check_call8_2k.S.o" "$O/test_ed25519.c.o"
+done
+fi
 
 # Interrupt test images. irq_text_lo and irq_text_hi bound the asset's .text (anchored at its
 # exported symbol ANCHOR, whose value has the Thumb bit set), and irq_end_F = F + size of F for
@@ -91,17 +106,22 @@ clang $CFLAGS -DSYSTICK_VECTOR -c "$T/startup.S" -o "$O/startup_irq.S.o"
 cc "$T/irq.S"
 cc "$T/irq.c"
 for a in $ASSETS; do
+    units=$a
     case $a in
         chacha20poly1305) anchor=m0c_chacha20_xor; c8=check_call8.S.o ;;
         blake2s) anchor=m0c_blake2s_init; c8=check_call8.S.o ;;
         x25519) anchor=m0c_x25519; c8=check_call8_1k.S.o ;;
+        ed25519) anchor=m0c_ed25519_pubkey; c8=check_call8_2k.S.o
+                 units="ed25519_compact ed25519_fast" ;;
     esac
     cc "$T/test_irq_$a.c"
-    IMAGES="$IMAGES test_irq_$a"
-    syms=$(irqsyms "$O/m0crypto_$a.S.o" $anchor)   # a failure here stops the script (set -e)
-    # shellcheck disable=SC2086
-    link test_irq_$a $syms "$O/startup_irq.S.o" \
-        "$O/m0crypto_$a.S.o" "$O/$c8" "$O/irq.S.o" "$O/irq.c.o" "$O/test_irq_$a.c.o"
+    for u in $units; do
+        IMAGES="$IMAGES test_irq_$u"
+        syms=$(irqsyms "$O/m0crypto_$u.S.o" $anchor)   # a failure here stops the script (set -e)
+        # shellcheck disable=SC2086
+        link test_irq_$u $syms "$O/startup_irq.S.o" \
+            "$O/m0crypto_$u.S.o" "$O/$c8" "$O/irq.S.o" "$O/irq.c.o" "$O/test_irq_$a.c.o"
+    done
 done
 
 STATUS_ALL=0

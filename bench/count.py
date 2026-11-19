@@ -6,7 +6,7 @@
 """Check one primitive's benchmark calls and report Cortex-M0+ cycle estimates.
 
 Run from the library root: uv run --no-project bench/count.py PRIMITIVE
-(PRIMITIVE: chacha20poly1305, blake2s or x25519; build it first with bench/build.py)
+(PRIMITIVE: chacha20poly1305, blake2s, x25519 or ed25519; build it first with bench/build.py)
 """
 
 import argparse
@@ -21,16 +21,21 @@ import capstone
 import unicorn
 
 from armv6m import CallResult, Counts, OUTPUT_SENTINEL, Runner
-from chart import CODE_SIZES, HEAP_BYTES, M0C_STACK_BOUNDS, NAMES, size_chart
+from chart import CODE_SIZES, HEAP_BYTES, M0C_STACK_BOUNDS, NAMES, count_charts
 from reference import (
     ALICE_PRIVATE,
     BOB_PUBLIC,
+    ED25519_SEED,
     blake2s,
     chacha,
     check_blake2s_vector,
+    check_ed25519_vectors,
     check_rfc_vector,
     check_x25519_vectors,
     clamp_scalar,
+    ed25519_public,
+    ed25519_sign,
+    ed25519_verify,
     tag_for,
     x25519,
 )
@@ -42,6 +47,11 @@ BLAKE2S_IMPLEMENTATIONS = ("m0c", "wolf", "ref", "ossl")
 BLAKE2S_OPERATIONS = ("hash", "stream")
 X25519_IMPLEMENTATIONS = ("m0c", "wolf", "pornin", "mono", "ossl", "mbed")
 X25519_INSTRUCTION_LIMIT = 200_000_000
+# m0c and m0cf: the compact and fast builds of the release asset.
+ED25519_IMPLEMENTATIONS = ("m0c", "m0cf", "wolf", "mono")
+ED25519_INSTRUCTION_LIMIT = 100_000_000
+# Proved stack bound of each m0-crypto Ed25519 entry (stackBytes in Ed25519Contract.lean).
+ED25519_STACK_BOUNDS = {"public": 1060, "sign": 1260, "verify": 1764, "reject": 1764}
 
 
 @dataclass(frozen=True)
@@ -69,9 +79,12 @@ class Workload:
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("primitive", choices=("chacha20poly1305", "blake2s", "x25519"))
     parser.add_argument(
-        "--lengths", type=int, nargs="+", default=[0, 64, 256, 1024, 4096]
+        "primitive", choices=("chacha20poly1305", "blake2s", "x25519", "ed25519")
+    )
+    parser.add_argument(
+        "--lengths", type=int, nargs="+",
+        help="message lengths (default 0 64 256 1024 4096; Ed25519: 64 1024)",
     )
     parser.add_argument(
         "--alignments", choices=["a", "u", "ip"], nargs="+", default=["a"]
@@ -82,6 +95,10 @@ def parse_arguments() -> argparse.Namespace:
         help="X25519: extra shared-secret calls on seeded pseudo-random inputs",
     )
     arguments = parser.parse_args()
+    if arguments.lengths is None:
+        arguments.lengths = (
+            [64, 1024] if arguments.primitive == "ed25519" else [0, 64, 256, 1024, 4096]
+        )
     if arguments.primitive != "chacha20poly1305" and "ip" in arguments.alignments:
         parser.error("in-place buffers apply to ChaCha20-Poly1305 only")
     if any(length < 0 or length > 4096 for length in arguments.lengths):
@@ -296,7 +313,68 @@ def x25519_rows(runner: Runner, arguments: argparse.Namespace) -> list[dict]:
     return rows
 
 
-ROWS = {"chacha20poly1305": chacha_rows, "blake2s": blake2s_rows, "x25519": x25519_rows}
+def ed25519_rows(runner: Runner, arguments: argparse.Namespace) -> list[dict]:
+    """Public key of the RFC 8032 section 7.1 test 1 seed, and sign and verify of a message
+    of each length under that key. reject: verify of the first length's signature with S
+    bit 0 flipped, which must return nonzero."""
+    check_ed25519_vectors()
+    public = ed25519_public(ED25519_SEED)
+    calls = [("public", 0, dict(key=ED25519_SEED, message=b"", nonce=b""), public, 32)]
+    for index, length in enumerate(arguments.lengths):
+        message = bytes(i % 251 for i in range(length))
+        signature = ed25519_sign(ED25519_SEED, message)
+        assert ed25519_verify(signature, message, public)
+        calls.append(("sign", length, dict(key=ED25519_SEED + public, message=message,
+                                           nonce=b""), signature, 64))
+        calls.append(("verify", length, dict(key=public, message=message, nonce=signature),
+                      b"", 0))
+        if index == 0:
+            bad = signature[:32] + bytes([signature[32] ^ 1]) + signature[33:]
+            assert not ed25519_verify(bad, message, public)
+            calls.append(("reject", length, dict(key=public, message=message, nonce=bad),
+                          None, 0))
+    rows = []
+    for operation, length, inputs, expected, output_length in calls:
+        for alignment in arguments.alignments:
+            for implementation in ED25519_IMPLEMENTATIONS:
+                context = f"{implementation} {operation}, {length} bytes, alignment {alignment}"
+                try:
+                    result = runner.call(
+                        implementation=implementation,
+                        operation="verify" if operation == "reject" else operation,
+                        aad=b"", tag=bytes(16), alignment=alignment,
+                        output_length=output_length,
+                        instruction_limit=ED25519_INSTRUCTION_LIMIT, **inputs,
+                    )
+                    if expected is None:
+                        if result.status == 0:
+                            raise RuntimeError("accepted a modified signature")
+                    elif result.status != 0:
+                        raise RuntimeError(f"returned error status {result.status}")
+                    elif result.output != expected:
+                        raise RuntimeError("output differs from the reference")
+                except RuntimeError as error:
+                    raise RuntimeError(f"{context}: {error}") from error
+                bound = ED25519_STACK_BOUNDS[operation]
+                if implementation.startswith("m0c") and result.counts.peak_stack > bound:
+                    raise RuntimeError(f"{context}: {result.counts.peak_stack} B of stack; "
+                                       f"the proved bound is {bound} B")
+                rows.append({
+                    "impl": implementation,
+                    "op": operation,
+                    "bytes": length,
+                    "alignment": alignment,
+                    **count_columns(result.counts),
+                })
+    return rows
+
+
+ROWS = {
+    "chacha20poly1305": chacha_rows,
+    "blake2s": blake2s_rows,
+    "x25519": x25519_rows,
+    "ed25519": ed25519_rows,
+}
 
 
 def write_results(
@@ -308,7 +386,7 @@ def write_results(
     writer.writerows(rows)
     primitive = arguments.primitive
     # Render everything first: a renderer that fails leaves the previous results whole.
-    svg = size_chart(primitive, rows)
+    svgs = count_charts(primitive, rows)
 
     source_hashes = {
         name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
@@ -328,12 +406,13 @@ def write_results(
         "counter_sources_sha256": source_hashes,
         "model": "ARM DDI 0484B instruction cost model (zero-wait-state memory baseline)",
     }
-    chart = ROOT / "bench/charts" / primitive / "size_summary.svg"
-    chart.parent.mkdir(parents=True, exist_ok=True)
+    directory = ROOT / "bench/charts" / primitive
+    directory.mkdir(parents=True, exist_ok=True)
     (output / "cycles.csv").write_text(buffer.getvalue())
     (output / "cycles.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    chart.write_text(svg)
-    return [chart]
+    for name, svg in svgs.items():
+        (directory / name).write_text(svg)
+    return [directory / name for name in svgs]
 
 
 def main() -> None:
@@ -352,9 +431,9 @@ def main() -> None:
         row["static_ram_bytes"] = manifest["static_ram_bytes"].get(row["impl"], 0)
 
     bound = M0C_STACK_BOUNDS[arguments.primitive]
-    m0c_stack = max(row["peak_stack_bytes"] for row in rows if row["impl"] == "m0c")
+    m0c_stack = max(row["peak_stack_bytes"] for row in rows if row["impl"].startswith("m0c"))
     if m0c_stack > bound:
-        raise RuntimeError(f"m0c used {m0c_stack} B of stack; proved bound is {bound} B")
+        raise RuntimeError(f"m0c used {m0c_stack} B of stack; its bound is {bound} B")
 
     # Publish results only after every correctness check succeeds.
     chart_paths = write_results(rows, arguments, manifest, output)

@@ -25,6 +25,6 @@ Headers are written for C programmers: every statement uses C-level terms and is
 2. **Per-declaration docblocks:** Placed directly above every public `typedef struct` and function prototype so every symbol has standalone editor hover documentation.
    - Function docblocks start with a 1–2 sentence behavioral summary, followed by a blank `*` line and aligned key-value fields (including only those that apply, in this order):
      - `Returns:` status codes (`M0C_OK`, `M0C_ERR_*`) and output state on failure (omitted for `void`).
-     - `Buffers:` alignment, idiomatic C overlap rules (`out == in` or non-overlapping writable outputs; arbitrary overlap for `x25519`), and zero-length behavior (not accessed, may be `NULL`, must not point into the middle of another buffer).
+     - `Buffers:` alignment, idiomatic C overlap rules (`out == in` or non-overlapping writable outputs; arbitrary overlap for `x25519` and `ed25519`), and zero-length behavior (not accessed, may be `NULL`, must not point into the middle of another buffer).
      - `Stack:` exact maximum stack bytes used by the function itself (`N bytes.`).
      - `Caution:` caller cryptographic or lifecycle obligations (nonce uniqueness, `< 2^64` stream length, wiping `m0c_blake2s_ctx`, consuming `*c` on `final`, no low-order point check).

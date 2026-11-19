@@ -39,6 +39,15 @@ void irq_target(const char *name, const void *fn, const void *end, uint32_t fram
 void irq_cover(const char *what, void *fn, const uint32_t args[8], void (*setup)(void),
                const void *out, size_t len, int all, const uint32_t *periods, size_t n);
 
+/* Nonzero while the function under test returns void: irq_cover then does not compare r0. Such a
+ * function may return with r0 holding an address in its own stack frame, and the uninterrupted
+ * call runs from a different caller frame (a different entry SP) than the interrupted ones. */
+extern int irq_void;
+
+/* Nonzero while the function under test calls internal routines: irq_summary then also requires
+ * exceptions inside them. */
+extern int irq_calls;
+
 /* Prints, for the function set with irq_target, the exceptions taken in its calls since then:
  * in its prologue (SP above its full frame, before the body), its body, its internal calls and
  * its epilogue (SP above its full frame after the body, or at its return instruction), the
