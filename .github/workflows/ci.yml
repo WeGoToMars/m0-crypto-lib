@@ -24,16 +24,10 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/toolchain
-      - name: Build the release assets
-        run: tools/build_lib.sh
-      - name: Each .text equals its proofs artifact
-        run: |
-          for a in chacha20poly1305 blake2s x25519; do
-            python3 -I proofs/tools/extract_release.py "build/lib/$a/m0crypto_$a.o" \
-              "proofs/assets/$a/artifact/M0Crypto/Artifacts/Release.lean" --check
-          done
-      - name: QEMU tests
-        run: tools/test_qemu.sh
+      # The release gate's steps that need no Lean: each object rebuilt and compared with its
+      # proofs artifact, the generated assembly with its generator, ISA rejection, QEMU tests.
+      - name: Byte checks and QEMU tests
+        run: proofs/tools/check_bytes.sh
       - name: Release archives
         run: python3 -I tools/release.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
@@ -41,35 +35,37 @@ jobs:
           name: release-archives
           path: build/release/
 
+  # Each asset's Lake workspace compiles the shared sources against its own artifact and reuses
+  # nothing from the others, so every asset is built and judged in its own job.
   proofs:
+    name: proofs (${{ matrix.name }})
     runs-on: ubuntu-26.04
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ChaCha20-Poly1305, asset: chacha20poly1305}
+          - {name: BLAKE2s, asset: blake2s}
+          - {name: X25519, asset: x25519}
+          - {name: Ed25519, asset: ed25519}
+    env:
+      ASSET: ${{ matrix.asset }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/toolchain
-      # elan v4.2.4, the archive elan-init.sh would fetch, pinned so the bootstrap cannot change.
-      - name: Lean (the version in lean-toolchain)
-        run: |
-          curl -sSfL -o "$RUNNER_TEMP/elan.tar.gz" \
-            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" \
-            | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP" elan-init
-          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      # Lake starts one Lean process per core regardless of memory: build under a budget first,
-      # so that check.sh's own lake build finds the workspaces up to date.
-      - name: Build the proofs
-        env:
-          M0C_BUILD_MEM_GB: "12"
-        run: |
-          for a in chacha20poly1305 blake2s x25519; do
-            (cd "proofs/assets/$a" && python3 ../../tools/membuild.py)
-          done
+      # Installs elan and the Lean version in lean-toolchain, restores the asset's .lake from the
+      # GitHub cache and runs lake build, so check.sh's own lake build finds the workspace up to date.
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee   # v1.7.1
+        with:
+          lake-package-directory: proofs/assets/${{ matrix.asset }}
+          auto-config: "false"
+          build: "true"
+          use-mathlib-cache: "false"
       - name: Release gate
-        run: proofs/tools/check.sh
+        run: proofs/tools/check.sh "$ASSET"
       # comparator.sh sandboxes lake comparator and lake check with bwrap, which needs the
       # unprivileged user namespaces that Ubuntu blocks by default. The sandbox hides /home, where
       # the checkout is, and the asset workspaces read ../../lean, so the comparator runs on the
@@ -80,7 +76,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           sudo mkdir /srv/proofs
           sudo mount --bind "$PWD/proofs" /srv/proofs
-          /srv/proofs/tools/comparator.sh
+          /srv/proofs/tools/comparator.sh "$ASSET"
 
   # Each mutant must be caught: by the tests or the model checks (AEAD), by the model checks or
   # the constant-time certificate (X25519), by the proofs (BLAKE2s).
@@ -93,15 +89,18 @@ jobs:
       matrix:
         include:
           - name: ChaCha20-Poly1305
+            asset: chacha20poly1305
             run: |
               python3 -I proofs/tools/mutate_aead.py
               python3 -I proofs/tools/mutate_aead.py --cert --only "tag compare exits"
           - name: X25519
+            asset: x25519
             run: |
               tools/build_lib.sh x25519
               python3 -I proofs/tools/mutate_x25519.py --exec
               python3 -I proofs/tools/mutate_x25519.py --exec --cert --only "load at a secret address"
           - name: BLAKE2s
+            asset: blake2s
             run: python3 -I proofs/tools/mutate_blake2s.py
     env:
       M0C_BUILD_MEM_GB: "12"
@@ -110,14 +109,12 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/toolchain
-      - name: Lean (the version in lean-toolchain)
-        run: |
-          curl -sSfL -o "$RUNNER_TEMP/elan.tar.gz" \
-            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $RUNNER_TEMP/elan.tar.gz" \
-            | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP" elan-init
-          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # Installs elan and the Lean version only: the mutation scripts build each mutant themselves.
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee   # v1.7.1
+        with:
+          lake-package-directory: proofs/assets/${{ matrix.asset }}
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
       - name: Mutants
         run: ${{ matrix.run }}
