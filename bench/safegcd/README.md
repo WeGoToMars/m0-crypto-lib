@@ -60,6 +60,44 @@ Timing on hardware additionally depends on instruction and memory latency.
   final batch. The check covers the assembled loop control in all three
   candidates.
 
+## Whole-call cycle model
+
+These measurements use the Cortex-M0+ SRAM-store cycle model in
+`bench/armv6m.py`. The pre-safegcd development baseline is library commit `b91308df1eb6`. The runner
+enters each linked Thumb routine directly and checks its return and output. All X25519 runs use the same RFC 7748
+Alice-private/Bob-public exchange, aligned, disjoint buffers, the same initial
+SP, and the same instruction-cost model. Pornin's assembly is pinned in
+`bench/sources.lock.json` and linked with the benchmark runtime. Ed25519 uses
+the seed from `bench/reference.py` and a 64-byte counting message for signing
+and verification. The figures are modeled cycles. Stack is the maximum SP
+descent during the call.
+
+| Build and call | 0.4.0 cycles | safegcd/refactor cycles | Stack (bytes), both |
+| --- | ---: | ---: | ---: |
+| X25519 shared secret | 3,453,753 | 3,268,318 | 516 |
+| Ed25519 compact pubkey | 1,414,162 | 1,228,286 | 1,060 |
+| Ed25519 compact sign | 1,497,823 | 1,311,947 | 1,260 |
+| Ed25519 fast pubkey | 1,157,934 | 972,058 | 1,060 |
+| Ed25519 fast sign | 1,241,595 | 1,055,719 | 1,260 |
+| Ed25519 verify, both builds | 4,261,062 | 4,061,238 | 1,764 |
+
+Pornin's whole call uses 3,404,798 modeled cycles and 640 bytes of stack.
+The safegcd X25519 call uses 5.37% fewer cycles than 0.4.0 and 4.01% fewer
+than Pornin's pinned build. Ed25519 encode-and-compare with early R rejection
+uses 4.69% fewer cycles for the measured valid signature.
+
+| Asset | 0.4.0 .text (bytes) | safegcd/refactor .text (bytes) |
+| --- | ---: | ---: |
+| X25519 | 7,022 | 9,722 |
+| Ed25519 compact | 15,876 | 18,920 |
+| Ed25519 fast | 26,628 | 29,672 |
+
+The invalid-R case uses the noncanonical encoding `y = p` with a valid public
+key. The refactor rejects it in 294,371 cycles, versus 294,349 in 0.4.0.
+A canonical off-curve encoding (`y = 2`, sign bit clear) reaches the final
+comparison. In the compact build that case takes 4,037,409 cycles, versus
+584,626 in 0.4.0. Both versions reject both invalid signatures.
+
 ## Original pilot receipt
 
 Clean pilot builds on arm64 macOS, with the pinned Mathlib dependencies
@@ -85,5 +123,19 @@ Ed25519 and fast Ed25519 prototypes. The section SHA-256 is
 No instruction changes were needed.
 
 The current audit also checks the complete shared inversion and its public
-trace against the three candidate instruction streams. Release call-site
-proofs are tracked separately.
+trace against the three candidate instruction streams. The release checks
+rebuild the library objects and verify the call-site proofs against the
+artifact modules extracted from those bytes.
+
+```sh
+proofs/tools/check.sh x25519 ed25519
+proofs/tools/comparator.sh x25519 ed25519
+```
+
+On arm64 macOS, the rerun of `bench/safegcd/check.sh` passed in 110.96 s
+with a maximum resident set size of 3.31 GiB.
+
+The Ed25519 gate passed 10,066 native model cases, the QEMU vector and
+interrupt tests for both builds, and the statement and axiom checks. The
+final run on arm64 macOS took 226.03 s, including a 38 s incremental Lean
+build. The gate's maximum resident set size was 2.88 GiB.

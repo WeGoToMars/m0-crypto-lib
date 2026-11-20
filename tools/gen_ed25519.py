@@ -1006,15 +1006,57 @@ def emit_sign(g, wipe):
     return f.size
 
 
+def emit_bytes_diff32(g):
+    name = 'm0c_bytes_diff32'
+    loop = 'm0c_bytes_diff32_loop'
+    g.func(name)
+    g('movs r2, #32', 'movs r3, #0')
+    g.label(loop)
+    g('subs r2, #1', 'ldrb r4, [r0, r2]', 'ldrb r5, [r1, r2]', 'eors r4, r5', 'orrs r3, r4',
+      'cmp r2, #0', f'bne {loop}', 'mov r0, r3', 'bx lr')
+    g.endfunc(name)
+
+
+def emit_r_encoding_check(g):
+    """Return nonzero for noncanonical y or a sign bit set on y = ±1."""
+    name = 'm0c_r_encoding_check'
+    high = 'm0c_r_check_high'
+    high_middle = 'm0c_r_check_high_middle'
+    middle = 'm0c_r_check_middle'
+    scan = 'm0c_r_check_scan'
+    accept = 'm0c_r_check_pass'
+    g.func(name)
+    # The high endpoint selects y near p, or the signed encoding of y = 1.
+    g('ldrb r2, [r0, #31]', 'ldrb r3, [r0, #0]',
+      'cmp r2, #255', f'beq {high}', 'cmp r2, #127', f'beq {high}',
+      'cmp r2, #128', f'bne {accept}', 'cmp r3, #1', f'bne {accept}',
+      'movs r4, #0', f'b {middle}')
+    # With all middle bytes set, the low endpoint distinguishes y ≥ p and y = p−1.
+    g.label(high)
+    g('cmp r3, #237', f'bhs {high_middle}', 'cmp r2, #255', f'bne {accept}',
+      'cmp r3, #236', f'bne {accept}')
+    g.label(high_middle)
+    g('movs r4, #255')
+    g.label(middle)
+    g('movs r1, #30')
+    g.label(scan)
+    g('ldrb r5, [r0, r1]', 'cmp r5, r4', f'bne {accept}',
+      'subs r1, #1', f'bne {scan}', 'movs r0, #1', 'bx lr')
+    g.label(accept)
+    g('movs r0, #0', 'bx lr')
+    g.endfunc(name)
+
+
 def emit_verify(g):
     f = Frame()
     # Shared slots by lifetime: s and h (SS, HH) die at recoding and SB receives s B - h A;
-    # the hash (HD, CTX) dies at recoding and U receives the s digits, then T2 and TMP.
-    for s, n in (('SIG', 4), ('MSG', 4), ('LEN', 4), ('PK', 4), ('SB', 96), ('PA', 128), ('PR', 128),
+    # the hash (HD, CTX) dies at recoding and U receives the s digits. ENC uses the first 32 bytes
+    # of the former R point slot, preserving the offsets and the entry stack bound.
+    for s, n in (('SIG', 4), ('MSG', 4), ('LEN', 4), ('PK', 4), ('SB', 96), ('PA', 128), ('ENC', 128),
                  ('DH', 256), ('U', 64 + CTX)):
         f.alloc(s, n)
     assert 64 + CTX >= 256
-    f.slots.update(SS=f['SB'], HH=f['SB'] + 32, HD=f['U'], CTX=f['U'] + 64, DS=f['U'], T2=f['U'],
+    f.slots.update(SS=f['SB'], HH=f['SB'] + 32, HD=f['U'], CTX=f['U'] + 64, DS=f['U'],
                    TMP=f['U'] + 32)
     f.size = (f.size + 7) // 8 * 8
     name = 'm0c_ed25519_verify'
@@ -1029,9 +1071,8 @@ def emit_verify(g):
     g.label('m0c_vf_a_status')
     g('cmp r0, #0')
     jump_if(g, 'bne', fail)
-    g.label('m0c_vf_decode_r')
-    g.sp_addr('r0', f['PR'])
-    g('ldr r1, [sp, #0]', 'bl m0c_ge_decompress')
+    g.label('m0c_vf_check_r')
+    g('ldr r0, [sp, #0]', 'bl m0c_r_encoding_check')
     g.label('m0c_vf_r_status')
     g('cmp r0, #0')
     jump_if(g, 'bne', fail)
@@ -1040,6 +1081,7 @@ def emit_verify(g):
     g('ldr r2, [sp, #0]', 'adds r2, #32')
     load_bytes32(g, f['SS'], 'r2')
     g.sp_addr('r1', f['SS'])
+    g.label('m0c_vf_l9_load')
     g.code_addr('r2', 'm0c_ed_l9')
     g.sp_addr('r3', f['TMP'])
     g.label('m0c_vf_scalar_sub')
@@ -1063,21 +1105,24 @@ def emit_verify(g):
     g.sp_addr('r2', f['DH'])
     g.sp_addr('r3', f['PA'])
     g('bl m0c_ge_dsm')
-    sb, pr = pt(f['SB']), pt(f['PR'])
-    for c, axis in enumerate(('x', 'y')):
-        g.label(f'm0c_vf_{axis}_scale')
-        fop(g, 'mul', S(f['T2']), pr[c], sb[2])
-        g.label(f'm0c_vf_{axis}_eq')
-        fop(g, 'eq', S(f['TMP']), sb[c], S(f['T2']))
-        g.label(f'm0c_vf_{axis}_status')
-        g('cmp r0, #0')
-        jump_if(g, 'bne', fail)
+    g.label('m0c_vf_compress')
+    g.sp_addr('r0', f['ENC'])
+    g.sp_addr('r1', f['SB'])
+    g('bl m0c_ge_compress')
+    g.label('m0c_vf_compare')
+    g.sp_addr('r0', f['ENC'])
+    g('ldr r1, [sp, #0]', 'bl m0c_bytes_diff32')
+    g.label('m0c_vf_compare_status')
+    g('cmp r0, #0')
+    jump_if(g, 'bne', fail)
     g.label('m0c_vf_success')
     g('movs r0, #0', f'b {done}')
     g.label(fail)
     g('movs r0, #0', 'mvns r0, r0')
     g.label(done)
     abi_leave(g, f.size)
+    g.raw('\t.p2align 2')
+    g.label('m0c_vf_l9_literal')
     g.endfunc(name)
 
 
@@ -1138,6 +1183,8 @@ def emit_unit(variant, wipe=None):
     emit_pubkey(g, wipe)
     emit_sign(g, wipe)
     emit_verify(g)
+    emit_bytes_diff32(g)
+    emit_r_encoding_check(g)
     g.raw('\t.p2align 2')
     emit_data(g, n)
     depth, funcs = asm.stack_depths(g.lines)

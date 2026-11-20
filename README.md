@@ -17,7 +17,7 @@ The headers document the buffer, aliasing and alignment rules. In short:
 - **ChaCha20-Poly1305:** works in place. Decryption checks the tag before writing and leaves `out` unchanged on failure.
 - **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which the caller wipes afterwards.
 - **X25519:** `m0c_x25519(out, scalar, point)` per RFC 7748, with any alignment or overlap. It does not reject low-order points.
-- **Ed25519:** pure Ed25519 (no context, no prehash), with any alignment or overlap. The secret key is `seed || pk` (64 bytes), as in libsodium, and its public half must be the seed's public key. Verification decodes R and the public key as in RFC 8032 §5.1.3, requires S < L and checks the cofactorless equation with the hash reduced modulo L (RFC 8032 §6); every signature it accepts also passes RFC 8032's cofactored check. It runs in variable time. Two builds share one header: compact (15,876 B) and fast (26,628 B, faster key generation and signing).
+- **Ed25519:** pure Ed25519 (no context, no prehash), with any alignment or overlap. The secret key is `seed || pk` (64 bytes), as in libsodium, and its public half must be the seed's public key. Verification decodes the public key as in RFC 8032 §5.1.3, requires S < L, and compares the canonical encoding of the computed point with the signature’s R bytes. This gives the same verdict as the cofactorless equation with the hash reduced modulo L (RFC 8032 §6). Every accepted signature also passes RFC 8032’s cofactored check. Verification runs in variable time. The compact and fast builds share one header. The fast build speeds up key generation and signing.
 
 ## Performance
 
@@ -53,7 +53,7 @@ The charts compare against portable C libraries and other optimized assembly imp
 
 ### X25519
 
-**3.9-6.9x** fewer cycles than the portable C libraries. Thomas Pornin's hand-written assembly, [x25519-cm0](https://github.com/pornin/x25519-cm0), takes 0.6% fewer cycles (3,458k against 3,478k).[^pornin]
+X25519 uses shared safegcd inversion. In the matched Cortex-M0+ cycle model, it takes **5.37% fewer cycles** than m0-crypto 0.4.0 and **4.01% fewer** than Thomas Pornin’s hand-written assembly. The charts below are the 0.4.0 board measurements. [Benchmark conditions and results](bench/safegcd/README.md#whole-call-cycle-model)
 
 <details>
 <summary>📊 X25519 performance and memory usage comparison</summary>
@@ -66,7 +66,9 @@ The charts compare against portable C libraries and other optimized assembly imp
 
 ### Ed25519
 
-In the cycle model (Ed25519 has no board measurement): **2.6-3.8x** (compact) and **3.0-4.6x** (fast) fewer cycles than wolfSSL and Monocypher for key generation and signing, and **3.6-4.3x** fewer for verification. wolfSSL uses a 36,864-byte precomputed table; the compact build's table is 1,536 bytes and the fast build's 12,288 bytes.
+Shared safegcd inversion speeds up key generation and signing. The encode-and-compare verifier takes **4.69% fewer cycles** on the measured valid signature than 0.4.0. [Benchmark conditions and results](bench/safegcd/README.md#whole-call-cycle-model)
+
+In the 0.4.0 cycle model, Ed25519 used **2.6-3.8x** (compact) and **3.0-4.6x** (fast) fewer cycles than wolfSSL and Monocypher for key generation and signing, and **3.6-4.3x** fewer for verification. wolfSSL uses a 36,864-byte precomputed table; the compact build's table is 1,536 bytes and the fast build's 12,288 bytes.
 
 <details>
 <summary>📊 Ed25519 performance and memory usage comparison</summary>
@@ -77,8 +79,6 @@ In the cycle model (Ed25519 has no board measurement): **2.6-3.8x** (compact) an
 
 </details>
 
-[^pornin]: [x25519-cm0](https://github.com/pornin/x25519-cm0) inverts with Pornin's optimized binary GCD ([eprint 2020/972](https://eprint.iacr.org/2020/972)), 54,793 cycles according to its source. m0-crypto inverts with Fermat's little theorem, a chain of field squarings and multiplications. In the cycle model it costs 277,656 cycles, 8% of a call, and outside the inversion m0-crypto is about 5% faster than x25519-cm0. A GCD-style inversion such as safegcd would save about 5% of a call, but proving it needs the algorithm's iteration bound and a refinement of its batched matrix code, which by my estimation would roughly double the X25519 proofs. The Fermat chain reuses the already proved field multiply and square, so we accepted the slower inversion for a much smaller proof.
-
 ## Use
 
 Each primitive ships as its own release archive. Take the ones you need, and `SHA256SUMS`, from the [GitHub releases](https://github.com/WeGoToMars/m0-crypto-lib/releases):
@@ -87,8 +87,8 @@ Each primitive ships as its own release archive. Take the ones you need, and `SH
 |---|---|---:|---:|
 | ChaCha20, ChaCha20-Poly1305 | `m0crypto-chacha20poly1305-*.tar.gz` | 3,030 B | 176 B (ChaCha20), 320 B (AEAD) |
 | BLAKE2s-256 | `m0crypto-blake2s-*.tar.gz` | 4,748 B | 160 B |
-| X25519 | `m0crypto-x25519-*.tar.gz` | 7,022 B | 516 B |
-| Ed25519 (compact and fast builds) | `m0crypto-ed25519-*.tar.gz` | 15,876 B / 26,628 B | 1,060 B (pubkey), 1,260 B (sign), 1,764 B (verify) |
+| X25519 | `m0crypto-x25519-*.tar.gz` | 9,722 B | 516 B |
+| Ed25519 (compact and fast builds) | `m0crypto-ed25519-*.tar.gz` | 18,920 B / 29,672 B | 1,060 B (pubkey), 1,260 B (sign), 1,764 B (verify) |
 
 0. Check the downloads:
 

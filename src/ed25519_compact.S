@@ -7735,10 +7735,9 @@ m0c_vf_a_status:
 	beq .Lj106
 	b m0c_vf_fail
 .Lj106:
-m0c_vf_decode_r:
-	add r0, sp, #240
-	ldr r1, [sp, #0]
-	bl m0c_ge_decompress
+m0c_vf_check_r:
+	ldr r0, [sp, #0]
+	bl m0c_r_encoding_check
 m0c_vf_r_status:
 	cmp r0, #0
 	beq .Lj107
@@ -7836,6 +7835,7 @@ m0c_vf_scalar:
 	orrs r4, r3
 	str r4, [sp, #44]
 	add r1, sp, #16
+m0c_vf_l9_load:
 	ldr r2, =(m0c_ed_l9 + 0 - .Lpc108 - 4)
 .Lpc108:
 	add r2, pc
@@ -7914,36 +7914,19 @@ m0c_vf_dsm:
 	add r2, sp, #368
 	add r3, sp, #112
 	bl m0c_ge_dsm
-m0c_vf_x_scale:
-	add r0, sp, #624
-	add r1, sp, #240
-	add r2, sp, #80
-	bl m0c_fe_mul
-m0c_vf_x_eq:
-	add r0, sp, #656
+m0c_vf_compress:
+	add r0, sp, #240
 	add r1, sp, #16
-	add r2, sp, #624
-	bl m0c_fe_eq
-m0c_vf_x_status:
+	bl m0c_ge_compress
+m0c_vf_compare:
+	add r0, sp, #240
+	ldr r1, [sp, #0]
+	bl m0c_bytes_diff32
+m0c_vf_compare_status:
 	cmp r0, #0
 	beq .Lj110
 	b m0c_vf_fail
 .Lj110:
-m0c_vf_y_scale:
-	add r0, sp, #624
-	add r1, sp, #272
-	add r2, sp, #80
-	bl m0c_fe_mul
-m0c_vf_y_eq:
-	add r0, sp, #656
-	add r1, sp, #48
-	add r2, sp, #624
-	bl m0c_fe_eq
-m0c_vf_y_status:
-	cmp r0, #0
-	beq .Lj111
-	b m0c_vf_fail
-.Lj111:
 m0c_vf_success:
 	movs r0, #0
 	b m0c_vf_done
@@ -7962,8 +7945,72 @@ m0c_vf_done:
 	mov r11, r7
 	pop {r4-r7, pc}
 	.p2align 2
+m0c_vf_l9_literal:
+	.p2align 2
 	.ltorg
 	.size m0c_ed25519_verify, .-m0c_ed25519_verify
+
+	.p2align 2
+	.type m0c_bytes_diff32, %function
+	.thumb_func
+m0c_bytes_diff32:
+	movs r2, #32
+	movs r3, #0
+m0c_bytes_diff32_loop:
+	subs r2, #1
+	ldrb r4, [r0, r2]
+	ldrb r5, [r1, r2]
+	eors r4, r5
+	orrs r3, r4
+	cmp r2, #0
+	bne m0c_bytes_diff32_loop
+	mov r0, r3
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_bytes_diff32, .-m0c_bytes_diff32
+
+	.p2align 2
+	.type m0c_r_encoding_check, %function
+	.thumb_func
+m0c_r_encoding_check:
+	ldrb r2, [r0, #31]
+	ldrb r3, [r0, #0]
+	cmp r2, #255
+	beq m0c_r_check_high
+	cmp r2, #127
+	beq m0c_r_check_high
+	cmp r2, #128
+	bne m0c_r_check_pass
+	cmp r3, #1
+	bne m0c_r_check_pass
+	movs r4, #0
+	b m0c_r_check_middle
+m0c_r_check_high:
+	cmp r3, #237
+	bhs m0c_r_check_high_middle
+	cmp r2, #255
+	bne m0c_r_check_pass
+	cmp r3, #236
+	bne m0c_r_check_pass
+m0c_r_check_high_middle:
+	movs r4, #255
+m0c_r_check_middle:
+	movs r1, #30
+m0c_r_check_scan:
+	ldrb r5, [r0, r1]
+	cmp r5, r4
+	bne m0c_r_check_pass
+	subs r1, #1
+	bne m0c_r_check_scan
+	movs r0, #1
+	bx lr
+m0c_r_check_pass:
+	movs r0, #0
+	bx lr
+	.p2align 2
+	.ltorg
+	.size m0c_r_encoding_check, .-m0c_r_encoding_check
 	.p2align 2
 	.p2align 2
 m0c_ed_zero:

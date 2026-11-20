@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- X25519 and both Ed25519 builds use shared safegcd inversion. The Lean proofs cover the fixed 602-step schedule and the linked Thumb bytes, including input zero.
+- Ed25519 verification compares the computed canonical R encoding with the original signature bytes. An early check rejects noncanonical encodings of y and the forbidden sign bit when y is ±1. The cofactorless verification contract is unchanged.
+- The matched Cortex-M0+ model reports 5.37% fewer cycles for X25519 and 4.69% fewer for the measured valid Ed25519 verification, with the same entry stack bounds. [Cycle, flash and stack results](bench/safegcd/README.md#whole-call-cycle-model)
+
 ## 0.4.0
 
 - Adds Ed25519 (RFC 8032): `m0c_ed25519_pubkey`, `m0c_ed25519_sign`, `m0c_ed25519_verify` (`include/m0crypto/ed25519.h`), in a compact build (15,876 bytes of `.text`) and a fast build (26,628 bytes) that share the header and one release archive. Stack 1,060, 1,260 and 1,764 bytes.
