@@ -1,0 +1,7 @@
+{
+  "name": "m0crypto-bench-charts",
+  "private": true,
+  "dependencies": {
+    "echarts": "6.1.0"
+  }
+}

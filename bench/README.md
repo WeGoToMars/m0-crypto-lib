@@ -1,5 +1,7 @@
 # Cortex-M0+ cycle comparison
 
+The curve charts use the 0.4.0 release builds and a matched Cortex-M0+ cycle model. The ChaCha20-Poly1305 and BLAKE2s cycle charts use MSPM0L2228 measurements. [Curve benchmark results](curves.md#whole-call-cycle-model)
+
 ![Cortex-M0+ ChaCha20-Poly1305 Performance](charts/chacha20poly1305/cycles_summary.svg)
 ![Cortex-M0+ ChaCha20-Poly1305 Memory Footprint](charts/chacha20poly1305/size_summary.svg)
 ![Cortex-M0+ BLAKE2s-256 Performance](charts/blake2s/cycles_summary.svg)
@@ -14,7 +16,7 @@ The benchmark suite builds one comparison image per release asset and evaluates 
 - **ChaCha20-Poly1305:** one-shot ChaCha20 and ChaCha20-Poly1305 operations, comparing m0-crypto, wolfSSL, Monocypher, Mbed TLS and OpenSSL kernels.
 - **BLAKE2s-256:** unkeyed hashing, comparing m0-crypto, wolfSSL, the BLAKE2 reference implementation and OpenSSL kernels. Mbed TLS has no BLAKE2s.
 - **X25519:** scalar multiplication, comparing m0-crypto, Thomas Pornin's x25519-cm0, wolfSSL, Monocypher, Mbed TLS and OpenSSL kernels.
-- **Ed25519:** public key, signing and verification, comparing m0-crypto's compact and fast builds, wolfSSL and Monocypher. Its cycle chart shows model counts; it has no board run.
+- **Ed25519:** public key, signing and verification, comparing m0-crypto's compact and fast builds, wolfSSL and Monocypher. Its cycle chart shows model counts for all comparators.
 
 Every comparator except OpenSSL is called through its documented public API. OpenSSL is called through its internal portable C functions, its kernels: its public API, EVP, needs a hosted C library and does not build for this target. The charts name it "OpenSSL 3.5.0 kernels" and footnote it.
 
@@ -54,7 +56,7 @@ The build fetches source files pinned by revision and SHA-256 in `sources.lock.j
 
 - `build.py`: per-primitive configuration, source fetching, compilation, linking, code-size accounting and manifest generation.
 - `count.py`: workload generation, correctness verification, and CSV/JSON output.
-- `chart.py`: SVG summary charts, with one implementation order, name and color in every chart; m0-crypto is highlighted, and research implementations in assembly (x25519-cm0) are hatched and cited in a footnote. Cycles come from the board and stack from `count.py`; code sizes are hand-entered constants, taken for BLAKE2s and X25519 from the `code_bytes` of the build manifests.
+- `chart.py`: SVG charts of cycles, code size and peak RAM. Hatching identifies x25519-cm0 and wolfSSL’s small build.
 - `armv6m.py`: Unicorn/Capstone execution harness, memory layout and instruction-cost model.
 - `reference.py`: independent Python calculations used to verify every call. They cover [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439), [RFC 7693](https://www.rfc-editor.org/rfc/rfc7693), [RFC 7748](https://www.rfc-editor.org/rfc/rfc7748) and [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032).
 - `harness/`: one wrapper per implementation and operation (`run_IMPL_OP`). The wrappers share one argument block (`harness/job.h`).
@@ -186,24 +188,27 @@ The fixed-base multiplication (public key and sign) of each implementation reads
 | wolfSSL | 36,864 |
 | Monocypher | 1,920 |
 
-wolfSSL's only configuration without its table, `ED25519_SMALL`, also switches to byte-wise field arithmetic; it is not measured here, and the charts footnote wolfSSL's table. For the [S]B term of verification, m0-crypto reads a 768-byte table of odd multiples of the base point, wolfSSL its 1,152-byte `Bi` table, and Monocypher its 960-byte `b_window` table.
+wolfSSL's `ED25519_SMALL` configuration removes the table and uses byte-wise field arithmetic. With `-Os`, aligned buffers and the same cycle model and wrappers, the small build takes 74,768,100 cycles to generate a public key (17.6× the default wolfSSL build), 75,840,301 to sign 64 bytes (17.5×), and 171,808,708 to verify 64 bytes (10.9×). This run defines `ED25519_SMALL` and compiles `ge_low_mem.c` and `fe_low_mem.c`. Verification executes 123,574,799 instructions, so reproducing the count requires raising the emulator's Ed25519 instruction limit above 100 million. For the 1,024-byte message, the small build takes 76,128,375 cycles to sign and 171,942,835 to verify. The chart labels these totals above the clipped bars.
 
-The cycle chart shows `sram_store_model_cycles`, not board counts; no board run exists for Ed25519. For the other three assets this model equals the board counts with the release objects in SRAM, and the board counts with code in flash are 1-8% above it for every implementation except Mbed TLS.
+For the [S]B term of verification, m0-crypto reads a 768-byte table of odd multiples of the base point, default wolfSSL its 1,152-byte `Bi` table, and Monocypher its 960-byte `b_window` table.
+
+The cycle chart shows modeled public-key generation, signing, and valid verification. The axes skip intervals above the regular builds. The bars that cross those breaks show the full modeled totals in their labels. The table below gives the exact `sram_store_model_cycles` counts for the standard builds.
 
 Results (`-Os`, aligned buffers, `sram_store_model_cycles`):
 
 | Implementation | Public key | Sign 64 B | Sign 1,024 B | Verify 64 B | Verify 1,024 B |
 |---|---:|---:|---:|---:|---:|
-| m0-crypto compact | 1,414,184 | 1,497,848 | 1,779,513 | 4,261,086 | 4,427,696 |
-| m0-crypto fast | 1,157,956 | 1,241,620 | 1,523,285 | 4,261,086 | 4,427,696 |
+| m0-crypto compact | 1,228,308 | 1,311,972 | 1,593,637 | 4,061,262 | 4,226,025 |
+| m0-crypto fast | 972,080 | 1,055,744 | 1,337,409 | 4,061,262 | 4,226,025 |
 | wolfSSL | 4,255,156 | 4,343,392 | 4,631,498 | 15,718,345 | 15,952,338 |
 | Monocypher | 5,319,591 | 5,461,144 | 5,873,094 | 18,438,241 | 18,618,891 |
+| wolfSSL ED25519_SMALL | 74,768,100 | 75,840,301 | 76,128,375 | 171,808,708 | 171,942,835 |
 
 With unaligned buffers (`--alignments u`), m0-crypto's counts are unchanged, Monocypher's rise by at most 248 cycles, and wolfSSL's by up to 16,120 (sign of 1,024 bytes).
 
-Both m0-crypto builds take the same count for verification. Code size (linked `.text` and `.rodata`, tables included) is 15,876 bytes for the compact build and 26,628 for the fast one; at `-Os` wolfSSL's is 71,571 and Monocypher's 16,296. Peak stack is 1,060 / 1,260 / 1,764 bytes for m0-crypto public key / sign / verify in both builds, 1,480 / 1,880 / 4,104 for wolfSSL (plus a 112-byte key object), and 1,152 / 1,304 / 1,912 for Monocypher (plus 96 bytes of caller state for the public key). No implementation has static RAM.
+Both m0-crypto builds take the same count for verification. Code size (linked `.text` and `.rodata`, tables included) is 18,920 bytes for the compact build and 29,672 for the fast one; at `-Os` wolfSSL's is 71,571 and Monocypher's 16,296. Peak stack is 1,060 / 1,260 / 1,764 bytes for m0-crypto public key / sign / verify in both builds, 1,480 / 1,880 / 4,104 for wolfSSL (plus a 112-byte key object), and 1,152 / 1,304 / 1,912 for Monocypher (plus 96 bytes of caller state for the public key). No implementation has static RAM. The wolfSSL small build uses 13,499 / 33,153 / 23,995 bytes of code and constants at `-Os` / `-O2` / `-O3`, respectively. Its observed `-Os` stack peaks are 1,000 / 1,632 / 1,676 bytes for key generation, signing and valid verification, plus 112 bytes of caller-held state.
 
-These figures compare four implementations on one modeled core at two message lengths; they do not establish that any implementation is the fastest or smallest possible.
+These figures compare five builds on one modeled core at two message lengths; they do not establish that any implementation is the fastest or smallest possible.
 
 Not compared:
 
@@ -214,7 +219,9 @@ Not compared:
 
 ## Counts and artifacts
 
-`build/bench/PRIMITIVE/` contains `bench.elf`, `bench.map`, `manifest.json`, `cycles.csv` and `cycles.json`. `count.py` writes `bench/charts/PRIMITIVE/size_summary.svg`, and for Ed25519 also its model cycle chart `cycles_summary.svg`. The other cycle charts show board counts and come from `board/compare_summary.py --charts`.
+The chart commands use the pinned Apache ECharts renderer and require Node.js. Run `npm ci --prefix bench` before generating charts. Each panel takes the full figure width.
+
+`build/bench/PRIMITIVE/` contains `bench.elf`, `bench.map`, `manifest.json`, `cycles.csv` and `cycles.json`. `count.py` writes `bench/charts/PRIMITIVE/size_summary.svg`, and for X25519 and Ed25519 also their model cycle charts `cycles_summary.svg`. The ChaCha20-Poly1305 and BLAKE2s cycle charts show board counts and come from `board/compare_summary.py --charts`.
 
 The manifests record:
 
@@ -242,13 +249,11 @@ The CSV reports executed instructions and these measures:
 
 A comparator may define `setup_IMPL`, one-time initialization (Mbed TLS: the allocator and `psa_crypto_init`). `armv6m.py` runs it, uncounted, before each call; the board image runs it once at start. Static data is linked into its own RAM region (`link.ld`), between the call's buffers and the stack, and a run fails if the stack reaches it.
 
-`code_bytes` sums the linked `.text` and `.rodata` input sections of each comparator's own objects after `--gc-sections`, excluding the harness and the shared runtime: compiler runtime routines and initialized-data load images are not counted. The ChaCha20-Poly1305 chart's OpenSSL figures predate this accounting and also include the harness composition (2,430 bytes at `-Os`, against 2,020 for the kernels alone).
+`code_bytes` sums the linked `.text` and `.rodata` input sections of each comparator's own objects after `--gc-sections`, excluding the harness and the shared runtime: compiler runtime routines and initialized-data load images are not counted.
 
 Unicorn executes the instructions and the Python hook assigns modeled costs. These metrics are instruction-cost model estimates without flash wait-states, cache or bus contention.
 
-The same objects also ran on one MSPM0L2228 at the reset-default clock, code in flash, through the same wrappers ([`board/`](board/README.md)); the cycle charts show these board counts. They are 3-32% above the zero-wait model and 1-8% above the model plus one cycle per store, except Mbed TLS's, which are 17-52% and 3-35% above, the most on its shortest calls.
-
-On the board and in the model, Mbed TLS's X25519 count depends on the input: its shared secret took 23,890,004 to 23,980,628 board cycles over the three inputs of `--random 2`. Every other implementation took the same count for all three.
+The ChaCha20-Poly1305 and BLAKE2s cycle charts use flash measurements on one MSPM0L2228 at its reset-default clock. The curve report includes separate flash and SRAM measurements. [Board results](curves.md#mspm0l2228-measurements)
 
 ## Licenses
 

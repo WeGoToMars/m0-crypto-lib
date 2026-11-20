@@ -2,7 +2,7 @@
 
 Optimized ARMv6-M assembly implementations of cryptographic primitives for Cortex-M0+ with formal verification in Lean 4.
 
-Current version contains:
+Version 0.4.0 contains:
 
 | Algorithm | Function | Header | Standard |
 |---|---|---|---|
@@ -21,9 +21,9 @@ The headers document the buffer, aliasing and alignment rules. In short:
 
 ## Performance
 
-Measured on a [TI MSPM0L2228](https://www.ti.com/product/MSPM0L2228) (Cortex-M0+, single-cycle multiplier).
+The board measurements use a [TI MSPM0L2228](https://www.ti.com/product/MSPM0L2228) (Cortex-M0+, single-cycle multiplier). The 0.4.0 curve benchmark uses a matched Cortex-M0+ cycle model.
 
-The charts compare against portable C libraries and other optimized assembly implementations on the same board, code in flash (see [`bench/`](bench/README.md), [`bench/board/`](bench/board/README.md)). The C libraries are compiled with `-Os`.
+The charts compare against portable C libraries and other optimized assembly implementations using the board or model called out for each chart (see [`bench/`](bench/README.md), [`bench/board/`](bench/board/README.md)). The C libraries are compiled with `-Os`.
 
 ### ChaCha20-Poly1305
 
@@ -53,7 +53,9 @@ The charts compare against portable C libraries and other optimized assembly imp
 
 ### X25519
 
-X25519 uses shared safegcd inversion. In the matched Cortex-M0+ cycle model, it takes **5.37% fewer cycles** than m0-crypto 0.4.0 and **4.01% fewer** than Thomas Pornin’s hand-written assembly. The charts below are the 0.4.0 board measurements. [Benchmark conditions and results](bench/safegcd/README.md#whole-call-cycle-model)
+X25519 and Ed25519 share a half-delta variant of Bernstein and Yang’s safegcd inversion.
+
+The X25519 chart uses a matched Cortex-M0+ cycle model, where 0.4.0 takes **4.01% fewer cycles** than Thomas Pornin’s assembly. The same shared-secret workload takes **4.76% fewer flash cycles** on one MSPM0L2228. [Model results](bench/curves.md#whole-call-cycle-model) · [Board results](bench/curves.md#mspm0l2228-measurements)
 
 <details>
 <summary>📊 X25519 performance and memory usage comparison</summary>
@@ -66,9 +68,7 @@ X25519 uses shared safegcd inversion. In the matched Cortex-M0+ cycle model, it 
 
 ### Ed25519
 
-Shared safegcd inversion speeds up key generation and signing. The encode-and-compare verifier takes **4.69% fewer cycles** on the measured valid signature than 0.4.0. [Benchmark conditions and results](bench/safegcd/README.md#whole-call-cycle-model)
-
-In the 0.4.0 cycle model, Ed25519 used **2.6-3.8x** (compact) and **3.0-4.6x** (fast) fewer cycles than wolfSSL and Monocypher for key generation and signing, and **3.6-4.3x** fewer for verification. wolfSSL uses a 36,864-byte precomputed table; the compact build's table is 1,536 bytes and the fast build's 12,288 bytes.
+The cycle and memory charts compare the compact and fast release builds with wolfSSL and Monocypher, including wolfSSL’s table-free `ED25519_SMALL` configuration. The cycle chart uses the Cortex-M0+ model. [Release-build board results](bench/curves.md#mspm0l2228-measurements)
 
 <details>
 <summary>📊 Ed25519 performance and memory usage comparison</summary>
@@ -81,7 +81,7 @@ In the 0.4.0 cycle model, Ed25519 used **2.6-3.8x** (compact) and **3.0-4.6x** (
 
 ## Use
 
-Each primitive ships as its own release archive. Take the ones you need, and `SHA256SUMS`, from the [GitHub releases](https://github.com/WeGoToMars/m0-crypto-lib/releases):
+Each primitive ships as its own release archive. Take the ones you need, the curve benchmark report, and `SHA256SUMS` from the [GitHub releases](https://github.com/WeGoToMars/m0-crypto-lib/releases):
 
 | Asset | Release archive | `.text` | Max stack |
 |---|---|---:|---:|
@@ -178,6 +178,14 @@ proofs/tools/check.sh blake2s      # one asset
 
 > [!IMPORTANT]
 > Physical side channels (power analysis, fault injection) are out of scope. Callers keep nonces unique per key, reject low-order X25519 points where their protocol requires it, and wipe the BLAKE2s context.
+
+## Research references
+
+### Arithmetic and implementation methods
+
+- **Edwards group arithmetic.** The implementation uses the extended-coordinate formulas of Hisil et al. The proof of completeness follows the argument of Bernstein and Lange. [Bernstein and Lange, *Faster addition and doubling on elliptic curves* (2007), Theorem 3.3](https://cr.yp.to/newelliptic/newelliptic-20070906.pdf) · [Hisil et al., *Twisted Edwards Curves Revisited* (2008)](https://eprint.iacr.org/2008/522)
+- **Scalar and field arithmetic.** Ed25519 verification uses width-w nonadjacent form for scalar recoding. Reduction modulo the subgroup order uses Barrett’s method as stated in Algorithm 14.42 of the Handbook of Applied Cryptography. Multiplication in the Curve25519 field uses the Karatsuba–Ofman decomposition. [Muir and Stinson, *Minimality and Other Properties of the Width-w Nonadjacent Form* (2006)](https://doi.org/10.1090/S0025-5718-05-01769-2) · [Barrett (CRYPTO ’86)](https://doi.org/10.1007/3-540-47721-7_24) · [Menezes et al., *Handbook of Applied Cryptography*, ch. 14](https://cacr.uwaterloo.ca/hac/about/chap14.pdf) · [Karatsuba and Ofman (1962)](https://www.mathnet.ru/eng/dan26729)
+- **Shared field inversion.** Both curve implementations use half-delta divsteps. Bernstein and Yang introduced divsteps for constant-time modular inversion. Wuille developed the half-delta recurrence and convex-hull bounds. The pinned `uncompute` development provides a Lean reference for the recurrence and certificate construction. [Bernstein and Yang, *Fast constant-time gcd computation and modular inversion* (2019), §§8–12](https://gcd.cr.yp.to/safegcd-20190413.pdf) · [Wuille, *Bounds on divsteps iterations in safegcd*](https://github.com/sipa/safegcd-bounds) · [`uncompute` half-delta proof notes](https://github.com/andigu/uncompute/blob/64b5a13aa249f1360846657392e6c66817b26d0f/lean/divsteps/README.md)
 
 ## License
 

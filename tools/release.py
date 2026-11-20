@@ -26,7 +26,8 @@ ed25519, which has two: m0crypto_ed25519_compact (Ed25519Compact) and m0crypto_e
 
 VERSION is the first `## ` heading of CHANGELOG.md. Archive entries carry the time
 SOURCE_DATE_EPOCH, or the commit time of HEAD, and no owner, so a rebuild of one commit gives the
-same bytes. Prints the sha256 of each archive and writes them to build/release/SHA256SUMS.
+same bytes. Curve releases also include the benchmark report as a separate download.
+Writes SHA-256 checksums for all release files to build/release/SHA256SUMS.
 """
 import gzip
 import hashlib
@@ -209,7 +210,7 @@ def main(argv):
     outdir = os.path.join(ROOT, "build", "release")
     os.makedirs(outdir, exist_ok=True)
     for f in os.listdir(outdir):
-        if f == "SHA256SUMS" or (f.startswith("m0crypto-") and f.endswith(".tar.gz")):
+        if f == "SHA256SUMS" or re.fullmatch(r"m0crypto-(?:.*\.tar\.gz|benchmarks-.*\.md)", f):
             os.remove(os.path.join(outdir, f))
     sums = []
     for a in assets:
@@ -258,6 +259,12 @@ def main(argv):
         path = os.path.join(outdir, f"{name}.tar.gz")
         pack(path, name, files, mtime)
         sums.append(f"{hashlib.sha256(read(path)).hexdigest()}  {name}.tar.gz")
+    if "x25519" in assets or "ed25519" in assets:
+        report = f"m0crypto-benchmarks-{version}.md"
+        report_path = os.path.join(outdir, report)
+        shutil.copyfile(os.path.join(ROOT, "bench", "curves.md"), report_path)
+        with open(report_path, "rb") as f:
+            sums.append(f"{hashlib.sha256(f.read()).hexdigest()}  {report}")
     open(os.path.join(outdir, "SHA256SUMS"), "w").write("\n".join(sums) + "\n")
     print("\n".join(sums))
 

@@ -1,10 +1,9 @@
 """Render each primitive's benchmark summary charts as standalone SVG."""
 
-from html import escape
+import json
+import subprocess
 from pathlib import Path
 
-WIDTH, HEIGHT = 1080, 450
-LEGEND_CHAR_W = 6.5  # approximate width of a 12px sans-serif character
 BASELINE = "m0c"
 # Name and color follow the implementation, and this order is the bar and legend order,
 # in every chart. It keeps wolfSSL and Monocypher apart, and x25519-cm0 away from
@@ -13,59 +12,29 @@ NAMES = {
     "m0c": ("m0-crypto (ours)", "#059669"),
     "m0cf": ("m0-crypto fast (ours)", "#34d399"),
     "wolf": ("wolfSSL 5.9.4", "#7c3aed"),
+    "wolfsmall": ("wolfSSL small", "#a888ef"),
     "ossl": ("OpenSSL 3.5.0 kernels‡", "#d97706"),
     "mono": ("Monocypher 4.0.2", "#2563eb"),
     "mbed": ("Mbed TLS 4.3.0", "#475569"),
     "ref": ("BLAKE2 reference", "#0891b2"),
     "pornin": ("x25519-cm0 (Pornin)†", "#db2777"),
 }
-# m0-crypto's builds: highlighted, bold in the legend, without a ratio label. The first is
+# m0-crypto's builds are bold in the legend. The first is
 # BASELINE; an asset with two builds (ed25519) has m0cf, its fast build, as the second.
 OURS = ("m0c", "m0cf")
 # Per-primitive legend names that differ from NAMES.
 LABELS = {"ed25519": {"m0c": "m0-crypto compact (ours)", "wolf": "wolfSSL 5.9.4§"}}
-# Per-primitive footnotes on a table one comparator has and the others lack.
-TABLE_NOTES = {
-    "ed25519": (
-        "§ wolfSSL's fixed-base multiplication reads a 36,864-byte precomputed table "
-        "(m0-crypto: 1,536 B compact, 12,288 B fast; Monocypher: 1,920 B).",
-        "   Its only build without the table, ED25519_SMALL, also switches to byte-wise field "
-        "arithmetic and is not shown.",
-    ),
-}
-# Research implementations in hand-written assembly, as opposed to production libraries:
-# hatched bars, and footnote lines with the citation.
-RESEARCH = {
-    "pornin": (
-        "† Research implementation in hand-written ARMv6-M assembly, provided here as reference "
-        "(T. Pornin, github.com/pornin/x25519-cm0).",
-        "   Its field inversion: T. Pornin, \u201cOptimized Binary GCD for Modular Inversion\u201d, "
-        "IACR Cryptology ePrint Archive 2020/972.",
-    ),
-}
+WOLF_TABLE_NOTE = "§ Default wolfSSL uses a 36,864 B precomputed table."
 
-
-# Every other comparator is measured through its public API; OpenSSL's internal kernels
-# are footnoted.
-KERNELS = {
-    "ossl": (
-        "‡ OpenSSL's internal portable C functions, called directly; its public API (EVP) "
-        "does not build for this target.",
-    ),
-}
-# The ChaCha20-Poly1305 charts add this line under the OpenSSL footnote.
-OSSL_COMPOSITION = (
-    "   Its ChaCha20-Poly1305 composes OpenSSL's ChaCha20 and Poly1305 kernels in benchmark "
-    "code (RFC 8439)."
-)
+# Research implementations use hatched bars.
+RESEARCH = {"pornin": ("† Hand-written ARMv6-M assembly.",)}
+KERNELS = {"ossl": ("‡ OpenSSL portable C kernels, called directly.",)}
 
 
 def ordered(implementations) -> tuple:
     return tuple(impl for impl in NAMES if impl in implementations)
 
 
-def fill(impl: str) -> str:
-    return f"url(#hatch-{impl})" if impl in RESEARCH else NAMES[impl][1]
 ALIGNMENT_TEXT = {"a": "aligned buffers", "u": "unaligned buffers", "ip": "in-place buffers"}
 OPT_LEVELS = ("-Os (Size)", "-O2", "-O3 (Speed)")
 
@@ -73,16 +42,15 @@ OPT_LEVELS = ("-Os (Size)", "-O2", "-O3 (Speed)")
 M0C_STACK_BOUNDS = {"chacha20poly1305": 320, "blake2s": 160, "x25519": 516, "ed25519": 1764}
 
 # Hand-entered; count.py does not measure code size. The BLAKE2s, X25519 and Ed25519 figures, and
-# the ChaCha20-Poly1305 Mbed TLS figures, are the code_bytes of
+# the ChaCha20-Poly1305 figures are the code_bytes of
 # build/bench/PRIMITIVE/manifest.json for BENCH_OPT=-Os, -O2 and -O3: linked .text and
-# .rodata of each comparator's own objects (harness and shared runtime excluded). The
-# ChaCha20-Poly1305 OpenSSL figures include the harness composition.
+# .rodata of each comparator's own objects (harness and shared runtime excluded).
 CODE_SIZES = {
     "chacha20poly1305": {  # Flash bytes per optimization level
         "m0c": (3030, 3030, 3030),
         "wolf": (4092, 5982, 6848),
         "mono": (2890, 5364, 6648),
-        "ossl": (2430, 2502, 2510),
+        "ossl": (2020, 2092, 2100),
         "mbed": (10196, 10950, 11360),
     },
     "blake2s": {
@@ -92,7 +60,7 @@ CODE_SIZES = {
         "ossl": (5828, 6292, 6292),
     },
     "x25519": {
-        "m0c": (7022, 7022, 7022),
+        "m0c": (9722, 9722, 9722),
         "wolf": (8060, 10036, 10790),
         "pornin": (8850, 8850, 8850),
         "mono": (7258, 11778, 12434),
@@ -100,9 +68,10 @@ CODE_SIZES = {
         "mbed": (14484, 20502, 22282),
     },
     "ed25519": {
-        "m0c": (15876, 15876, 15876),
-        "m0cf": (26628, 26628, 26628),
+        "m0c": (18920, 18920, 18920),
+        "m0cf": (29672, 29672, 29672),
         "wolf": (71571, 75095, 77241),
+        "wolfsmall": (13499, 33153, 23995),
         "mono": (16296, 27494, 29362),
     },
 }
@@ -120,202 +89,48 @@ STACK_GROUPS = {
 
 # Segments of the RAM bars, bottom up; the third appears only where a library has
 # static data or a heap (Mbed TLS).
-STACK_KEY = ("Library stack peak", "Caller-held API state", "Library static data and heap written")
-STACK_OPACITY = (1, 0.35, 0.15)
-
-
-def y_axis(max_value: float) -> tuple[float, float]:
-    """Return (axis top, tick step) with headroom for the labels above bars."""
-    for limit, top, step in (
-        (100, 100, 20), (200, 220, 50), (320, 350, 50),
-        (600, 600, 100), (1000, 1000, 200), (1600, 1600, 400), (2500, 2500, 500),
-    ):
-        if max_value <= limit:
-            return top, step
-    if max_value <= 8000:
-        step = 1000
-    else:  # at most about eight ticks
-        magnitude = 10 ** (len(str(int(max_value / 8))) - 1)
-        step = next(m * magnitude for m in (1, 2, 5, 10) if m * magnitude >= max_value / 8)
-    return (max_value // step + 1) * step, step
-
-
-def total(value) -> float:
-    return sum(value) if isinstance(value, tuple) else value
-
-
-def number(value: float) -> str:
-    return f"{value:.1f}" if value < 100 else f"{round(value):,}"
-
-
-def panel(x, y, w, h, title, badge, y_title, data, pad_left) -> str:
-    """Grouped bar chart. data maps impl -> {group label: value}.
-
-    A tuple value draws a stacked bar, bottom up: solid, light, then lighter outlined.
-    """
-    groups = list(data[BASELINE])
-    stacked = any(isinstance(v, tuple) for values in data.values() for v in values.values())
-    plot_x, plot_y = x + pad_left, y + 54
-    plot_w, plot_h = w - pad_left - 16, h - 90
-    bottom = plot_y + plot_h
-    peak = max(total(v) for values in data.values() for v in values.values())
-    # Stacked panels carry a key in the top-left corner: keep bars below it.
-    key = [label for i, label in enumerate(STACK_KEY) if stacked and any(
-        isinstance(v, tuple) and len(v) > i and v[i] for values in data.values()
-        for v in values.values())]
-    top, step = y_axis(peak * (1.1 + 0.1 * len(key)) if stacked else peak)
-    badge_w = max(116.0, len(badge) * 6.5 + 24)
-    badge_x = plot_x + plot_w - badge_w
-    parts = [
-        f'<text x="{plot_x:.1f}" y="{y + 22:.1f}" font-size="14" font-weight="600" fill="#0f172a">{escape(title)}</text>',
-        f'<rect x="{badge_x:.1f}" y="{y + 7:.1f}" width="{badge_w:.1f}" height="20" rx="10" fill="#ecfdf5"/>'
-        f'<text x="{badge_x + badge_w / 2:.1f}" y="{y + 21:.1f}" text-anchor="middle" '
-        f'font-size="11" font-weight="600" fill="#065f46">{escape(badge)}</text>',
-    ]
-    for i in range(round(top / step) + 1):
-        tick_y = bottom - i * step / top * plot_h
-        parts += [
-            f'<line x1="{plot_x:.1f}" y1="{tick_y:.1f}" x2="{plot_x + plot_w:.1f}" y2="{tick_y:.1f}" '
-            f'stroke="#f1f5f9" stroke-width="1"/>',
-            f'<text x="{plot_x - 8:.1f}" y="{tick_y + 3.5:.1f}" text-anchor="end" '
-            f'font-size="10" font-family="monospace" fill="#64748b">{int(i * step):,}</text>',
-        ]
-    parts.append(
-        f'<text transform="rotate(-90)" x="{-(plot_y + plot_h / 2):.1f}" y="{x + 13:.1f}" '
-        f'text-anchor="middle" font-size="11" fill="#64748b">{escape(y_title)}</text>'
-    )
-
-    # Bars fill ~78% of each group; widths and gaps are clamped.
-    group_w = plot_w / len(groups)
-    n = len(data)
-    bar_w = max(10.0, min(20.0 if w < 600 else 30.0, group_w * 0.78 / (n + (n - 1) * 0.42)))
-    gap = max(4.0, min(8.0, bar_w * 0.44))
-    for g, group in enumerate(groups):
-        center = plot_x + (g + 0.5) * group_w
-        base = total(data[BASELINE][group])
-        for b, impl in enumerate(ordered(data)):
-            values = data[impl]
-            value = total(values[group])
-            bar_x = center - (n * bar_w + (n - 1) * gap) / 2 + b * (bar_w + gap)
-            bar_h = value / top * plot_h
-            bar_y = bottom - bar_h
-            cx = bar_x + bar_w / 2
-            color = NAMES[impl][1]
-            if impl in OURS:  # highlighted column behind our bars
-                parts.append(
-                    f'<rect x="{bar_x - gap / 2:.1f}" y="{plot_y:.1f}" width="{bar_w + gap:.1f}" '
-                    f'height="{plot_h:.1f}" fill="{color}" fill-opacity="0.08"/>'
-                )
-            segments = values[group] if isinstance(values[group], tuple) else (value,)
-            segment_bottom = bottom
-            for i, segment in enumerate(segments):
-                segment_h = segment / top * plot_h
-                style = (f'fill="{fill(impl)}"' if i == 0 else
-                         f'fill="{color}" fill-opacity="{STACK_OPACITY[i]}"'
-                         + (f' stroke="{color}" stroke-width="0.8"' if i == 2 else ""))
-                if segment:
-                    parts.append(
-                        f'<rect x="{bar_x:.1f}" y="{segment_bottom - segment_h:.1f}" width="{bar_w:.1f}" '
-                        f'height="{segment_h:.1f}" {style} rx="2"/>'
-                    )
-                segment_bottom -= segment_h
-            parts += [
-                f'<text x="{cx:.1f}" y="{bar_y - 4:.1f}" text-anchor="middle" font-size="8.5" '
-                f'font-family="monospace" font-weight="{800 if impl in OURS else 600}" '
-                f'fill="{"#0f172a" if impl in OURS else "#334155"}">{number(value)}</text>',
-            ]
-            if impl not in OURS:
-                parts.append(
-                    f'<text x="{cx:.1f}" y="{bar_y - 14:.1f}" text-anchor="middle" font-size="8" '
-                    f'font-family="monospace" font-weight="700" fill="#64748b">{value / base:.1f}x</text>'
-                )
-        parts.append(
-            f'<text x="{center:.1f}" y="{bottom + 17:.1f}" text-anchor="middle" '
-            f'font-size="11" font-weight="500" fill="#475569">{escape(group)}</text>'
-        )
-    parts.append(
-        f'<line x1="{plot_x:.1f}" y1="{bottom:.1f}" x2="{plot_x + plot_w:.1f}" y2="{bottom:.1f}" '
-        f'stroke="#cbd5e1" stroke-width="1"/>'
-    )
-    for i, label in enumerate(key):
-        key_y = plot_y + 6 + i * 16
-        outline = ' stroke="#64748b" stroke-width="0.8"' if i == 2 else ""
-        parts.append(
-            f'<rect x="{plot_x + 10:.1f}" y="{key_y:.1f}" width="10" height="10" rx="2" '
-            f'fill="#64748b" fill-opacity="{STACK_OPACITY[i]}"{outline}/>'
-            f'<text x="{plot_x + 26:.1f}" y="{key_y + 9:.1f}" font-size="10" fill="#475569">{label}</text>'
-        )
-    return "\n".join(parts)
-
-
 def dashboard(title, subtitle, footer, impls, left, right=None, extra_notes=(), labels=None,
               notes=()) -> str:
-    """Two panels side by side (or one full-width panel) under a shared header and legend.
-    Footnotes for research implementations and kernels go below the footer, then
-    extra_notes, then notes. labels overrides legend names."""
+    """Pass the benchmark data and formatting to the static ECharts renderer."""
     impls = ordered(impls)
-    x, legend = 32.0, []
-    for impl in impls:
-        name = (labels or {}).get(impl, NAMES[impl][0])
-        ours = impl in OURS
-        legend.append(
-            f'<rect x="{x:.1f}" y="67" width="12" height="12" rx="2" fill="{fill(impl)}"/>'
-            f'<text x="{x + 18:.1f}" y="77" font-size="12" font-weight="{700 if ours else 400}" '
-            f'fill="{"#0f172a" if ours else "#334155"}">{escape(name)}</text>'
-        )
-        x += 18 + len(name) * LEGEND_CHAR_W * (1.08 if ours else 1) + 28
-    legend_svg = "\n    ".join(legend)
-    patterns = "".join(
-        f'<pattern id="hatch-{impl}" patternUnits="userSpaceOnUse" width="6" height="6" '
-        f'patternTransform="rotate(45)"><rect width="6" height="6" fill="{NAMES[impl][1]}" '
-        f'fill-opacity="0.3"/><rect width="3" height="6" fill="{NAMES[impl][1]}"/></pattern>'
-        for impl in impls if impl in RESEARCH
-    )
+    names = {impl: (labels or {}).get(impl, NAMES[impl][0]) for impl in impls}
+    panels = []
+    for section, unit, data, axis_break in ((left, right) if right else (left,)):
+        groups = list(data[BASELINE])
+        series = []
+        for impl in ordered(data):
+            points = []
+            for group in groups:
+                value = data[impl].get(group)
+                if value is None:
+                    points.append(None)
+                    continue
+                segments = list(value) if isinstance(value, tuple) else [value]
+                while len(segments) > 1 and not segments[-1]:
+                    segments.pop()
+                total = sum(segments)
+                baseline = data[BASELINE][group]
+                base = sum(baseline) if isinstance(baseline, tuple) else baseline
+                ratio = total / base
+                if unit == "Million cycles per call":
+                    label = f"{total:.{2 if total < 10 else 1}f}"
+                else:
+                    label = f"{total:.1f}" if total < 100 else f"{round(total):,}"
+                points.append(dict(value=total, segments=segments, label=label,
+                                   ratio=f"{ratio:.{2 if ratio < 1.1 else 1}f}"))
+            series.append(dict(name=names[impl], color=NAMES[impl][1], points=points))
+        panels.append(dict(title=section, unit=unit, break_=axis_break, groups=groups, series=series,
+                           stacked=any(p and len(p["segments"]) > 1 for r in series for p in r["points"])))
     footnotes = {**RESEARCH, **KERNELS}
-    notes = [line for impl in impls if impl in footnotes for line in footnotes[impl]] + [
-        note for note in extra_notes if note != OSSL_COMPOSITION or "ossl" in impls] + list(notes)
-    height = HEIGHT + 16 * len(notes)
-    notes_svg = "".join(
-        f'<text x="32" y="{HEIGHT - 14 + 16 * (i + 1)}" font-size="11" fill="#94a3b8">{escape(note)}</text>'
-        for i, note in enumerate(notes)
-    )
-    # 2. panels start just below the legend and end just above the footer
-    panel_y, panel_w = 92.0, 502.0
-    panel_h = HEIGHT - panel_y - 40
-    if right is None:
-        left_svg, right_svg = panel(24.0, panel_y, WIDTH - 48.0, panel_h, *left), ""
-    else:
-        left_svg = panel(24.0, panel_y, panel_w, panel_h, *left)
-        right_svg = panel(554.0, panel_y, panel_w, panel_h, *right)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}">
-  <defs>{patterns}</defs>
-  <style>
-    text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }}
-  </style>
-  <rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>
-
-  <!-- Header -->
-  <text x="32" y="36" font-size="18" font-weight="700" fill="#0f172a">{escape(title)}</text>
-  <text x="32" y="54" font-size="12" fill="#64748b">{escape(subtitle)}</text>
-
-  <!-- Legend -->
-  <g>
-    {legend_svg}
-  </g>
-
-  <!-- Panels -->
-  <g>
-    {left_svg}
-  </g>
-  <g>
-    {right_svg}
-  </g>
-
-  <!-- Clean footer -->
-  <line x1="24" y1="{HEIGHT - 32}" x2="{WIDTH - 24}" y2="{HEIGHT - 32}" stroke="#f1f5f9" stroke-width="1"/>
-  <text x="32" y="{HEIGHT - 14}" font-size="11" fill="#94a3b8">{escape(footer)}</text>
-  {notes_svg}
-</svg>"""
+    paragraphs = [footer, *[line.strip() for impl in impls for line in footnotes.get(impl, ())],
+                  *extra_notes, *notes]
+    figure = dict(title=title, subtitle=subtitle,
+                  caption=paragraphs,
+                  implementations=[dict(name=names[impl], color=NAMES[impl][1]) for impl in impls],
+                  panels=panels)
+    renderer = Path(__file__).with_name("chart.mjs")
+    return subprocess.run(["node", str(renderer)], input=json.dumps(figure), text=True,
+                          check=True, stdout=subprocess.PIPE).stdout
 
 
 def cycles_per_byte(rows: list[dict], impls, operation: str, alignment: str) -> dict:
@@ -325,29 +140,6 @@ def cycles_per_byte(rows: list[dict], impls, operation: str, alignment: str) -> 
         if row["op"] == operation and row["alignment"] == alignment and length > 0:
             data[row["impl"]][f"{length} B"] = int(row["board_cycles"]) / length
     return data
-
-
-def speedup_badge(data: dict) -> str:
-    """Range of speedups over the libraries; research implementations are excluded. With two
-    m0-crypto builds, one range per build."""
-    def ratios(ours):
-        return [
-            values[group] / base
-            for impl, values in data.items()
-            if impl not in OURS and impl not in RESEARCH
-            for group, base in data[ours].items()
-        ]
-
-    builds = [impl for impl in OURS if impl in data]
-    if len(builds) > 1:
-        short = {"m0c": "compact", "m0cf": "fast"}
-        return " · ".join(
-            f"{short[b]} {min(ratios(b)):.1f}–{max(ratios(b)):.1f}x" for b in builds
-        ) + " faster"
-    r = ratios(BASELINE)
-    if min(r) < 1:
-        return f"{min(r):.2f}x – {max(r):.1f}x m0-crypto time"
-    return f"{min(r):.1f}x – {max(r):.1f}x faster"
 
 
 def chart_alignment(rows: list[dict]) -> str:
@@ -369,12 +161,12 @@ def chacha_cycles_chart(rows: list[dict]) -> str:
     return dashboard(
         "Cortex-M0+ ChaCha20-Poly1305 Performance",
         "Cycles per byte (lower is better) · measured on one TI MSPM0L2228, code in flash",
-        "TI MSPM0L2228 reference configuration (single-cycle hardware multiplier, "
-        f"{ALIGNMENT_TEXT[alignment]}, {rows[0]['aad_bytes']}-byte AAD)",
+        f"Single-cycle multiplier, {ALIGNMENT_TEXT[alignment]}, {rows[0]['aad_bytes']}-byte AAD. "
+        "Multiples are relative to m0-crypto.",
         impls,
-        ("ChaCha20 Stream Cipher", speedup_badge(chacha), y_title, chacha, 50.0),
-        ("ChaCha20-Poly1305 AEAD Encrypt", speedup_badge(encrypt), y_title, encrypt, 50.0),
-        extra_notes=(OSSL_COMPOSITION,),
+        ("ChaCha20 Stream Cipher", y_title, chacha, None),
+        ("ChaCha20-Poly1305 AEAD Encrypt", y_title, encrypt, None),
+        extra_notes=("OpenSSL AEAD combines the ChaCha20 and Poly1305 kernels.",),
     )
 
 
@@ -387,11 +179,11 @@ def blake2s_cycles_chart(rows: list[dict]) -> str:
     return dashboard(
         "Cortex-M0+ BLAKE2s-256 Performance",
         "Cycles per byte, init + update + final (lower is better) · measured on one TI MSPM0L2228, code in flash",
-        "TI MSPM0L2228 reference configuration (single-cycle hardware multiplier, "
-        f"{ALIGNMENT_TEXT[alignment]}, unkeyed 32-byte digest)",
+        f"Single-cycle multiplier, {ALIGNMENT_TEXT[alignment]}, unkeyed. "
+        "Multiples are relative to m0-crypto.",
         impls,
-        ("One Update Call", speedup_badge(one), y_title, one, 50.0),
-        ("Updates of 16 Bytes", speedup_badge(stream), y_title, stream, 50.0),
+        ("One Update Call", y_title, one, None),
+        ("Updates of 16 Bytes", y_title, stream, None),
     )
 
 
@@ -402,22 +194,20 @@ def x25519_cycles_chart(rows: list[dict]) -> str:
     data = {impl: {} for impl in impls}
     for row in rows:
         if row["input"] == "rfc7748-6.1" and row["alignment"] == alignment:
-            data[row["impl"]][groups[row["op"]]] = int(row["board_cycles"]) / 1000
+            data[row["impl"]][groups[row["op"]]] = int(row["sram_store_model_cycles"]) / 1000
     return dashboard(
         "Cortex-M0+ X25519 Performance",
-        "Thousands of cycles per scalar multiplication (lower is better) · "
-        "measured on one TI MSPM0L2228, code in flash",
-        "TI MSPM0L2228 reference configuration (single-cycle hardware multiplier, "
-        f"{ALIGNMENT_TEXT[alignment]}, RFC 7748 section 6.1 keys)",
+        "Modeled Cortex-M0+ cycles with one extra cycle per store",
+        f"Single-cycle multiplier, {ALIGNMENT_TEXT[alignment]}, RFC 7748 §6.1 keys. "
+        "Multiples are relative to m0-crypto.",
         impls,
-        ("X25519 Scalar Multiplication", speedup_badge(data),
-         "Thousand Cycles (lower is better)", data, 60.0),
+        ("X25519 Scalar Multiplication",
+         "Thousand Cycles (lower is better)", data, None),
     )
 
 
 def ed25519_cycles_chart(rows: list[dict]) -> str:
-    """Model counts (no board run): zero-wait costs plus one cycle per store, the model
-    the board counts equal for the release objects in SRAM."""
+    """Plot matched modeled cycle counts, including the small-build measurements."""
     impls = measured(rows)
     alignment = chart_alignment(rows)
     sign_data, verify_data = ({impl: {} for impl in impls} for _ in range(2))
@@ -431,18 +221,35 @@ def ed25519_cycles_chart(rows: list[dict]) -> str:
             sign_data[row["impl"]][f"Sign {int(row['bytes']):,} B"] = value
         elif row["op"] == "verify":
             verify_data[row["impl"]][f"Verify {int(row['bytes']):,} B"] = value
-    y_title = "Thousand Cycles (lower is better)"
+    small_sign = {"Public key": 74.7681, "Sign 64 B": 75.840301, "Sign 1,024 B": 76.128375}
+    small_verify = {"Verify 64 B": 171.808708, "Verify 1,024 B": 171.942835}
+    for panel in (sign_data, verify_data):
+        for values in panel.values():
+            for group in values:
+                values[group] /= 1_000
+    if alignment != "a":
+        small_sign, small_verify = {}, {}
+    sign_break = verify_break = None
+    if alignment == "a":
+        sign_data["wolfsmall"] = {group: n for group, n in small_sign.items() if group in sign_data[BASELINE]}
+        sign_break = dict(start=9, end=74, max=78)
+        if verify_data[BASELINE].keys() & small_verify.keys():
+            verify_data["wolfsmall"] = {group: n for group, n in small_verify.items() if group in verify_data[BASELINE]}
+            verify_break = dict(start=26, end=170, max=175)
+    notes = (
+        "Broken axes skip intermediate values. Labels show full counts.",
+        "ED25519_SMALL uses 17.6× the cycles of default wolfSSL for key generation, "
+        "17.5× for 64 B signing, and 10.9× for 64 B verification.",
+    ) if alignment == "a" else ()
     return dashboard(
         "Cortex-M0+ Ed25519 Performance",
-        "Thousands of cycles per call (lower is better) · Cortex-M0+ instruction-cost model "
-        "plus one cycle per store, not a board measurement",
-        "ARM DDI 0484B instruction costs (single-cycle multiplier), "
-        f"{ALIGNMENT_TEXT[alignment]}, RFC 8032 section 7.1 test 1 key",
-        impls,
-        ("Public Key and Sign", speedup_badge(sign_data), y_title, sign_data, 60.0),
-        ("Verify (valid signature)", speedup_badge(verify_data), y_title, verify_data, 60.0),
-        extra_notes=TABLE_NOTES["ed25519"],
-        labels=LABELS["ed25519"],
+        f"Cycle model with one extra cycle per store · single-cycle multiplier · {ALIGNMENT_TEXT[alignment]}",
+        "Multiples are relative to m0-crypto compact.",
+        (*impls, "wolfsmall") if alignment == "a" else impls,
+        ("Key generation and signing", "Million cycles per call", sign_data, sign_break),
+        ("Valid verification", "Million cycles per call", verify_data, verify_break),
+        extra_notes=(WOLF_TABLE_NOTE, *notes),
+        labels={**LABELS["ed25519"], "wolfsmall": "wolfSSL ED25519_SMALL"},
     )
 
 
@@ -492,19 +299,25 @@ def size_chart(primitive: str, rows: list[dict]) -> str:
     sizes = {
         impl: dict(zip(OPT_LEVELS, values)) for impl, values in CODE_SIZES[primitive].items()
     }
-    code_badge = " / ".join(
-        f"{sizes[impl]['-Os (Size)']:,}" for impl in OURS if impl in sizes) + " B fixed"
-    stack_badge = f"{M0C_STACK_BOUNDS[primitive]:,} B verified bound"
-    notes = {"chacha20poly1305": (OSSL_COMPOSITION,)}.get(primitive, TABLE_NOTES.get(primitive, ()))
+    ram = peak_ram(primitive, rows)
+    notes = (f"m0-crypto proved stack bound: {M0C_STACK_BOUNDS[primitive]:,} B.",)
+    if primitive == "chacha20poly1305":
+        notes += ("OpenSSL AEAD combines the ChaCha20 and Poly1305 kernels.",)
+    if primitive == "ed25519":
+        # Aligned public-key, sign and valid verify calls from the -Os small-build run.
+        ram["wolfsmall"] = dict(zip(STACK_GROUPS[primitive], (
+            (1000, 112, 0), (1632, 112, 0), (1676, 112, 0),
+        )))
+        notes += (WOLF_TABLE_NOTE, "wolfSSL small RAM uses aligned buffers.")
     return dashboard(
         f"Cortex-M0+ {TITLES[primitive]} Memory Footprint",
         "Code size (Flash) and peak RAM usage (SRAM) in bytes · ARM Cortex-M0+ (thumbv6m-none-eabi)",
-        "Flash: own code and constants · RAM: stack peak, caller-held state, static data, "
-        "heap written (worst run) · m0-crypto stack bound proved in Lean 4",
+        "Flash: code and constants. RAM, dark to light: stack, caller state, static data and "
+        "heap written. Multiples are relative to m0-crypto (compact for Ed25519).",
         tuple(sizes),
-        ("Code Size (Flash / ROM)", code_badge, "Bytes in Flash (lower is better)", sizes, 56.0),
-        ("Peak RAM Usage (SRAM)", stack_badge, "Bytes of RAM (lower is better)",
-         peak_ram(primitive, rows), 56.0),
+        ("Code Size (Flash / ROM)", "Bytes in Flash (lower is better)", sizes, None),
+        ("Peak RAM Usage (SRAM)", "Bytes of RAM (lower is better)",
+         ram, None),
         extra_notes=notes,
         labels=LABELS.get(primitive),
         notes=heap_notes(rows),
@@ -514,12 +327,11 @@ def size_chart(primitive: str, rows: list[dict]) -> str:
 CYCLES_CHARTS = {
     "chacha20poly1305": chacha_cycles_chart,
     "blake2s": blake2s_cycles_chart,
-    "x25519": x25519_cycles_chart,
 }
 
 
-# Cycle charts drawn from count.py's model rows: assets without a board run.
-MODEL_CYCLES_CHARTS = {"ed25519": ed25519_cycles_chart}
+# Cycle charts drawn from count.py for matched model comparisons.
+MODEL_CYCLES_CHARTS = {"x25519": x25519_cycles_chart, "ed25519": ed25519_cycles_chart}
 
 
 def count_charts(primitive: str, rows: list[dict]) -> dict[str, str]:

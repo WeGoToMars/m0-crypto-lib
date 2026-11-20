@@ -23,7 +23,7 @@ Files
   host with the XDS110 (needs ssh key access; update mode via Pi GPIO23 = PB21).
 - `model.py ASSET` (uv inline deps): modelled counts. `summarize.py DATA_DIR`: checks and
   tables. `compare_summary.py DATA_DIR [--charts]`: checks and tables of the comparison logs
-  against `count.py`, and the cycle charts `bench/charts/PRIMITIVE/cycles_summary.svg`.
+  against `count.py`. The `--charts` option writes the ChaCha20-Poly1305 and BLAKE2s board cycle charts. The X25519 cycle chart comes from the model in `count.py`.
 
 Reproduce
     bench/board/build.sh blake2s flash; bench/board/build.sh blake2s sram   # same for x25519
@@ -35,7 +35,7 @@ Reproduce
     bench/board/run_board.sh build/board/compare-x25519 build/board/logs/compare-x25519.log
     nice uv run --no-project bench/count.py x25519 --random 2
     cp build/bench/x25519/cycles.csv build/board/logs/count-x25519.csv
-    python3 -I bench/board/compare_summary.py build/board/logs --charts
+    uv run --no-project bench/board/compare_summary.py build/board/logs --charts
 
 The board runs another eCTF design between measurements. Dump the flash before the first run
 (`openocd -f board/ti_mspm0_launchpad.cfg -c "init; dump_image flash-before.bin 0 0x40000; shutdown"`),

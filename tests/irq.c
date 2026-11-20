@@ -76,7 +76,7 @@ static struct {
 static volatile int active, in_body, entered;
 static volatile uint32_t period;
 static uint32_t seed = 0x6d30632d, pre, post, stalls, last[9];
-#define TEXT_MAX 32768   /* the largest asset build (ed25519 fast) is 26,628 bytes */
+#define TEXT_MAX 32768   /* the largest asset build (ed25519 fast) is 29,672 bytes */
 static uint8_t seen[TEXT_MAX / 16];
 
 static int is_return(uint32_t pc) {

@@ -1,17 +1,12 @@
 # Changelog
 
-## Unreleased
-
-- X25519 and both Ed25519 builds use shared safegcd inversion. The Lean proofs cover the fixed 602-step schedule and the linked Thumb bytes, including input zero.
-- Ed25519 verification compares the computed canonical R encoding with the original signature bytes. An early check rejects noncanonical encodings of y and the forbidden sign bit when y is ±1. The cofactorless verification contract is unchanged.
-- The matched Cortex-M0+ model reports 5.37% fewer cycles for X25519 and 4.69% fewer for the measured valid Ed25519 verification, with the same entry stack bounds. [Cycle, flash and stack results](bench/safegcd/README.md#whole-call-cycle-model)
-
 ## 0.4.0
 
-- Adds Ed25519 (RFC 8032): `m0c_ed25519_pubkey`, `m0c_ed25519_sign`, `m0c_ed25519_verify` (`include/m0crypto/ed25519.h`), in a compact build (15,876 bytes of `.text`) and a fast build (26,628 bytes) that share the header and one release archive. Stack 1,060, 1,260 and 1,764 bytes.
-- Proved for both builds: correctness, read and stack bounds, interrupted calls, and constant time for pubkey and sign, which leave no secrets on the stack. Verify takes only public inputs and runs in variable time.
-- Same machine code for ChaCha20-Poly1305, BLAKE2s and X25519.
-- New tests and benchmarks: both Ed25519 builds on QEMU with RFC 8032 vectors and interrupts, and the cycle model against wolfSSL and Monocypher.
+- Adds Ed25519 (RFC 8032) public-key generation, signing and verification. The compact build uses 18,920 bytes of `.text` and the fast build uses 29,672 bytes. They share a header and one release archive. Maximum entry stack is 1,060 bytes for key generation, 1,260 for signing and 1,764 for verification.
+- Lean checks correctness, memory access and stack bounds, and the interrupt guarantees for both Ed25519 builds. Key generation and signing have secret-independent traces and clear their secret state. Verification runs in variable time over public inputs.
+- X25519 and both Ed25519 builds use shared safegcd inversion. Lean checks the fixed 602-step schedule and the linked Thumb bytes, including input zero. The X25519 object uses 9,722 bytes of `.text` and 516 bytes of stack.
+- ChaCha20-Poly1305 and BLAKE2s retain their 0.3.3 machine code.
+- CI builds and checks each proof asset in its own job and replays the claims with Lean’s kernel. The release checks include both Ed25519 builds on QEMU with RFC 8032 vectors and interrupts.
 
 ## 0.3.3
 
@@ -44,15 +39,7 @@
 
 - Adds unkeyed BLAKE2s-256 (RFC 7693): `m0c_blake2s_init`, `m0c_blake2s_update`, `m0c_blake2s_final` (`include/m0crypto/blake2s.h`). 112-byte caller context; stack 160 bytes.
 - Adds X25519 (RFC 7748): `m0c_x25519(out, scalar, point)` (`include/m0crypto/x25519.h`). Stack 516 bytes; no low-order-point check.
-- Each primitive is its own release asset, built and checked on its own (`tools/build_lib.sh [ASSET...]`, `proofs/tools/check.sh [ASSET...]`):
-
-  | Asset | `.text` | SHA-256 of `.text` |
-  |---|---|---|
-  | ChaCha20-Poly1305 | 3,030 | `b85f137f8356ea1d290578ce03616b3e00cff08aac7cc1104b3e9fdadfc990d3` |
-  | BLAKE2s-256 | 4,748 | `baf869bf5a30e81fc79956d2d61fde332555816d1cc0b0b0daede80a3dd4c68b` |
-  | X25519 | 7,022 | `bb9c315f5a91a6fb35f81859c1c7562a8e084efef1bddfef2ef949dbd37fec94` |
-
-  The ChaCha20-Poly1305 bytes are those of 0.2.0.
+- Each primitive is its own release asset, built and checked independently.
 - Proofs: functional correctness, constant-time traces, read bounds and stack bounds for every exported function of all three assets, under one claim policy (`proofs/README.md`; review guide `proofs/docs/REVIEW.md`).
 - The Poly1305 entry points are no longer exported. They never had a public header.
 - Headers list the preconditions the proofs assume and say which clearing is proved.

@@ -1,165 +1,267 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 514" width="1080" height="514">
-  <defs><pattern id="hatch-pornin" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#db2777" fill-opacity="0.3"/><rect width="3" height="6" fill="#db2777"/></pattern></defs>
-  <style>
-    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  </style>
-  <rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="781" viewBox="0 0 728 781" role="img">
+<title>Cortex-M0+ X25519 Memory Footprint</title>
+<g fill="#172033" font-family="Georgia, serif"><rect width="100%" height="100%" fill="#fff"/>
+<text x="22" y="31" font-size="23" font-weight="700">Cortex-M0+ X25519 Memory Footprint</text>
+<text x="22" y="53" font-size="13" font-weight="400">Code size (Flash) and peak RAM usage (SRAM) in bytes · ARM Cortex-M0+ (thumbv6m-none-eabi)</text>
+<rect x="22" y="66" width="12" height="9" fill="#059669"/>
+<text x="40" y="75" font-size="12.5" font-weight="400">m0-crypto (ours)</text>
+<rect x="242" y="66" width="12" height="9" fill="#7c3aed"/>
+<text x="260" y="75" font-size="12.5" font-weight="400">wolfSSL 5.9.4</text>
+<rect x="462" y="66" width="12" height="9" fill="#d97706"/>
+<text x="480" y="75" font-size="12.5" font-weight="400">OpenSSL 3.5.0 kernels‡</text>
+<rect x="22" y="85" width="12" height="9" fill="#2563eb"/>
+<text x="40" y="94" font-size="12.5" font-weight="400">Monocypher 4.0.2</text>
+<rect x="242" y="85" width="12" height="9" fill="#475569"/>
+<text x="260" y="94" font-size="12.5" font-weight="400">Mbed TLS 4.3.0</text>
+<rect x="462" y="85" width="12" height="9" fill="#db2777"/>
+<text x="480" y="94" font-size="12.5" font-weight="400">x25519-cm0 (Pornin)†</text>
+<text x="22" y="124" font-size="16" font-weight="700">Code Size (Flash / ROM)</text>
+<text text-anchor="end" x="706" y="124" font-size="12" font-weight="400">Bytes in Flash (lower is better)</text>
+<svg x="0" y="131" width="728" height="230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 728 230">
+<rect width="728" height="230" x="0" y="0" fill="none"></rect>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 140.5L706 140.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 85.5L706 85.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 31.5L706 31.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 195)" fill="#54555a">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 140.3333)" fill="#54555a">10,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 85.6667)" fill="#54555a">20,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 31)" fill="#54555a">30,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(173.5 203)" fill="#54555a">-Os (Size)</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" y="6.5" transform="translate(386.5 203)" fill="#54555a">-O2</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(599.5 203)" fill="#54555a">-O3 (Speed)</text>
+<path d="M83 195l26.6 0l0 -53.1l-26.6 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M296 195l26.6 0l0 -53.1l-26.6 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M509 195l26.6 0l0 -53.1l-26.6 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M113.9 195l26.6 0l0 -44.1l-26.6 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M326.9 195l26.6 0l0 -54.9l-26.6 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M539.9 195l26.6 0l0 -59l-26.6 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M144.7 195l26.6 0l0 -34.7l-26.6 0Z" fill="rgb(217,119,6)" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M357.7 195l26.6 0l0 -41.2l-26.6 0Z" fill="rgb(217,119,6)" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M570.7 195l26.6 0l0 -45.3l-26.6 0Z" fill="rgb(217,119,6)" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M175.6 195l26.6 0l0 -39.7l-26.6 0Z" fill="rgb(37,99,235)" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M388.6 195l26.6 0l0 -64.4l-26.6 0Z" fill="rgb(37,99,235)" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M601.6 195l26.6 0l0 -68l-26.6 0Z" fill="rgb(37,99,235)" ecmeta_series_index="3" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M206.5 195l26.6 0l0 -79.2l-26.6 0Z" fill="rgb(71,85,105)" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M419.5 195l26.6 0l0 -112.1l-26.6 0Z" fill="rgb(71,85,105)" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M632.5 195l26.6 0l0 -121.8l-26.6 0Z" fill="rgb(71,85,105)" ecmeta_series_index="4" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M237.4 195l26.6 0l0 -48.4l-26.6 0Z" fill="rgb(219,39,119)" ecmeta_series_index="5" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-6"></path>
+<path d="M450.4 195l26.6 0l0 -48.4l-26.6 0Z" fill="rgb(219,39,119)" ecmeta_series_index="5" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-6"></path>
+<path d="M663.4 195l26.6 0l0 -48.4l-26.6 0Z" fill="rgb(219,39,119)" ecmeta_series_index="5" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-6"></path>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(96.2875 137.8531)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(96.2875 137.8531)" fill="#172033">9,722</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(96.2875 137.8531)" fill="#172033">1.00×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(309.2875 137.8531)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(309.2875 137.8531)" fill="#172033">9,722</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(309.2875 137.8531)" fill="#172033">1.00×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(522.2875 137.8531)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(522.2875 137.8531)" fill="#172033">9,722</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(522.2875 137.8531)" fill="#172033">1.00×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(127.1725 146.9387)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(127.1725 146.9387)" fill="#172033">8,060</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(127.1725 146.9387)" fill="#172033">0.83×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(340.1725 136.1365)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(340.1725 136.1365)" fill="#172033">10,036</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(340.1725 136.1365)" fill="#172033">1.03×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(553.1725 132.0147)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(553.1725 132.0147)" fill="#172033">10,790</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(553.1725 132.0147)" fill="#172033">1.1×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(158.0575 156.3413)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(158.0575 156.3413)" fill="#172033">6,340</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(158.0575 156.3413)" fill="#172033">0.65×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(371.0575 149.8141)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(371.0575 149.8141)" fill="#172033">7,534</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(371.0575 149.8141)" fill="#172033">0.77×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(584.0575 145.6923)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(584.0575 145.6923)" fill="#172033">8,288</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(584.0575 145.6923)" fill="#172033">0.85×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(188.9425 151.3229)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(188.9425 151.3229)" fill="#172033">7,258</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(188.9425 151.3229)" fill="#172033">0.75×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(401.9425 126.6136)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(401.9425 126.6136)" fill="#172033">11,778</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(401.9425 126.6136)" fill="#172033">1.2×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(614.9425 123.0275)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(614.9425 123.0275)" fill="#172033">12,434</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(614.9425 123.0275)" fill="#172033">1.3×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(219.8275 111.8208)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(219.8275 111.8208)" fill="#172033">14,484</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(219.8275 111.8208)" fill="#172033">1.5×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(432.8275 78.9224)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(432.8275 78.9224)" fill="#172033">20,502</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(432.8275 78.9224)" fill="#172033">2.1×</text>
+<path d="M-15.4 -26l30.8 0l0 26l-30.8 0Z" transform="translate(645.8275 69.1917)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(645.8275 69.1917)" fill="#172033">22,282</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(645.8275 69.1917)" fill="#172033">2.3×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(250.7125 142.62)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(250.7125 142.62)" fill="#172033">8,850</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(250.7125 142.62)" fill="#172033">0.91×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(463.7125 142.62)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(463.7125 142.62)" fill="#172033">8,850</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(463.7125 142.62)" fill="#172033">0.91×</text>
+<path d="M-14.8 -26l29.6 0l0 26l-29.6 0Z" transform="translate(676.7125 142.62)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-19.5" transform="translate(676.7125 142.62)" fill="#172033">8,850</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:10px;font-family:Georgia, serif;" y="-6.5" transform="translate(676.7125 142.62)" fill="#172033">0.91×</text>
+<style ><![CDATA[
+.zr0-cls-0:hover {
+pointer-events:none;
+}
+.zr0-cls-1:hover {
+cursor:pointer;
+fill:rgba(5,165,115,1);
+}
+.zr0-cls-2:hover {
+cursor:pointer;
+fill:rgba(136,63,255,1);
+}
+.zr0-cls-3:hover {
+cursor:pointer;
+fill:rgba(238,130,6,1);
+}
+.zr0-cls-4:hover {
+cursor:pointer;
+fill:rgba(40,108,255,1);
+}
+.zr0-cls-5:hover {
+cursor:pointer;
+fill:rgba(78,93,115,1);
+}
+.zr0-cls-6:hover {
+cursor:pointer;
+fill:rgba(240,42,130,1);
+}
+.zr0-cls-7:hover {
+cursor:pointer;
+}
 
-  <!-- Header -->
-  <text x="32" y="36" font-size="18" font-weight="700" fill="#0f172a">Cortex-M0+ X25519 Memory Footprint</text>
-  <text x="32" y="54" font-size="12" fill="#64748b">Code size (Flash) and peak RAM usage (SRAM) in bytes · ARM Cortex-M0+ (thumbv6m-none-eabi)</text>
+]]>
 
-  <!-- Legend -->
-  <g>
-    <rect x="32.0" y="67" width="12" height="12" rx="2" fill="#059669"/><text x="50.0" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto (ours)</text>
-    <rect x="190.3" y="67" width="12" height="12" rx="2" fill="#7c3aed"/><text x="208.3" y="77" font-size="12" font-weight="400" fill="#334155">wolfSSL 5.9.4</text>
-    <rect x="320.8" y="67" width="12" height="12" rx="2" fill="#d97706"/><text x="338.8" y="77" font-size="12" font-weight="400" fill="#334155">OpenSSL 3.5.0 kernels‡</text>
-    <rect x="509.8" y="67" width="12" height="12" rx="2" fill="#2563eb"/><text x="527.8" y="77" font-size="12" font-weight="400" fill="#334155">Monocypher 4.0.2</text>
-    <rect x="659.8" y="67" width="12" height="12" rx="2" fill="#475569"/><text x="677.8" y="77" font-size="12" font-weight="400" fill="#334155">Mbed TLS 4.3.0</text>
-    <rect x="796.8" y="67" width="12" height="12" rx="2" fill="url(#hatch-pornin)"/><text x="814.8" y="77" font-size="12" font-weight="400" fill="#334155">x25519-cm0 (Pornin)†</text>
-  </g>
+</style>
+</svg>
+<path d="M22 378H706" stroke="#cbd5e1"/>
+<text x="22" y="397" font-size="16" font-weight="700">Peak RAM Usage (SRAM)</text>
+<text text-anchor="end" x="706" y="397" font-size="12" font-weight="400">Bytes of RAM (lower is better)</text>
+<svg x="0" y="404" width="728" height="230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 728 230">
+<rect width="728" height="230" x="0" y="0" fill="none"></rect>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 154.5L706 154.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 113.5L706 113.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 72.5L706 72.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 31.5L706 31.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr1-cls-8"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 195)" fill="#54555a">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 154)" fill="#54555a">1,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 113)" fill="#54555a">2,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 72)" fill="#54555a">3,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 31)" fill="#54555a">4,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(226.75 203)" fill="#54555a">Shared secret</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(546.25 203)" fill="#54555a">Public key</text>
+<path d="M128.2 195l29 0l0 -21.2l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-9"></path>
+<path d="M447.7 195l29 0l0 -21.2l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-9"></path>
+<path d="M161.8 195l29 0l0 -48.5l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-10"></path>
+<path d="M481.3 195l29 0l0 -43.6l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-10"></path>
+<path d="M161.8 146.5l29 0l0 -9.2l-29 0Z" fill="rgb(124,58,237)" fill-opacity="0.38" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-11"></path>
+<path d="M195.4 195l29 0l0 -41l-29 0Z" fill="rgb(217,119,6)" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-12"></path>
+<path d="M514.9 195l29 0l0 -41l-29 0Z" fill="rgb(217,119,6)" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-12"></path>
+<path d="M229.1 195l29 0l0 -38.7l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-13"></path>
+<path d="M548.6 195l29 0l0 -39l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-13"></path>
+<path d="M262.7 195l29 0l0 -23.9l-29 0Z" fill="rgb(71,85,105)" ecmeta_series_index="5" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-14"></path>
+<path d="M582.2 195l29 0l0 -23.3l-29 0Z" fill="rgb(71,85,105)" ecmeta_series_index="5" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-14"></path>
+<path d="M262.7 171.1l29 0l0 -1l-29 0Z" fill="rgb(71,85,105)" fill-opacity="0.38" ecmeta_series_index="6" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-15"></path>
+<path d="M582.2 171.7l29 0l0 -1l-29 0Z" fill="rgb(71,85,105)" fill-opacity="0.38" ecmeta_series_index="6" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-15"></path>
+<path d="M262.7 170.1l29 0l0 -90.9l-29 0Z" fill="rgb(71,85,105)" fill-opacity="0.18" ecmeta_series_index="7" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-16"></path>
+<path d="M582.2 170.7l29 0l0 -73.6l-29 0Z" fill="rgb(71,85,105)" fill-opacity="0.18" ecmeta_series_index="7" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-16"></path>
+<path d="M296.4 195l29 0l0 -26.2l-29 0Z" fill="rgb(219,39,119)" ecmeta_series_index="8" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-17"></path>
+<path d="M615.9 195l29 0l0 -26.2l-29 0Z" fill="rgb(219,39,119)" ecmeta_series_index="8" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-17"></path>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(142.65 169.844)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(142.65 169.844)" fill="#172033">516</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(142.65 169.844)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(462.15 169.844)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(462.15 169.844)" fill="#172033">516</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(462.15 169.844)" fill="#172033">1.00×</text>
+<path d="M-13.9 -26l27.7 0l0 26l-27.7 0Z" transform="translate(495.79 147.376)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(495.79 147.376)" fill="#172033">1,064</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(495.79 147.376)" fill="#172033">2.1×</text>
+<path d="M-13.9 -26l27.7 0l0 26l-27.7 0Z" transform="translate(176.29 133.272)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(176.29 133.272)" fill="#172033">1,408</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(176.29 133.272)" fill="#172033">2.7×</text>
+<path d="M-13.9 -26l27.7 0l0 26l-27.7 0Z" transform="translate(209.93 150)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(209.93 150)" fill="#172033">1,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(209.93 150)" fill="#172033">1.9×</text>
+<path d="M-13.9 -26l27.7 0l0 26l-27.7 0Z" transform="translate(529.43 150)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(529.43 150)" fill="#172033">1,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(529.43 150)" fill="#172033">1.9×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(243.57 152.296)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(243.57 152.296)" fill="#172033">944</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(243.57 152.296)" fill="#172033">1.8×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(563.07 151.968)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(563.07 151.968)" fill="#172033">952</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(563.07 151.968)" fill="#172033">1.8×</text>
+<path d="M-13.9 -26l27.7 0l0 26l-27.7 0Z" transform="translate(277.21 75.216)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(277.21 75.216)" fill="#172033">2,824</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(277.21 75.216)" fill="#172033">5.5×</text>
+<path d="M-13.9 -26l27.7 0l0 26l-27.7 0Z" transform="translate(596.71 93.092)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(596.71 93.092)" fill="#172033">2,388</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(596.71 93.092)" fill="#172033">4.6×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(310.85 164.76)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(310.85 164.76)" fill="#172033">640</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(310.85 164.76)" fill="#172033">1.2×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(630.35 164.76)" fill="none" pointer-events="visible" class="zr1-cls-18"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(630.35 164.76)" fill="#172033">640</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(630.35 164.76)" fill="#172033">1.2×</text>
+<style ><![CDATA[
+.zr1-cls-8:hover {
+pointer-events:none;
+}
+.zr1-cls-9:hover {
+cursor:pointer;
+fill:rgba(5,165,115,1);
+}
+.zr1-cls-10:hover {
+cursor:pointer;
+fill:rgba(136,63,255,1);
+}
+.zr1-cls-11:hover {
+cursor:pointer;
+fill:rgba(136,63,255,0.38);
+}
+.zr1-cls-12:hover {
+cursor:pointer;
+fill:rgba(238,130,6,1);
+}
+.zr1-cls-13:hover {
+cursor:pointer;
+fill:rgba(40,108,255,1);
+}
+.zr1-cls-14:hover {
+cursor:pointer;
+fill:rgba(78,93,115,1);
+}
+.zr1-cls-15:hover {
+cursor:pointer;
+fill:rgba(78,93,115,0.38);
+}
+.zr1-cls-16:hover {
+cursor:pointer;
+fill:rgba(78,93,115,0.18);
+}
+.zr1-cls-17:hover {
+cursor:pointer;
+fill:rgba(240,42,130,1);
+}
+.zr1-cls-18:hover {
+cursor:pointer;
+}
 
-  <!-- Panels -->
-  <g>
-    <text x="80.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Code Size (Flash / ROM)</text>
-<rect x="394.0" y="99.0" width="116.0" height="20" rx="10" fill="#ecfdf5"/><text x="452.0" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">7,022 B fixed</text>
-<line x1="80.0" y1="374.0" x2="510.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="72.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
-<line x1="80.0" y1="328.4" x2="510.0" y2="328.4" stroke="#f1f5f9" stroke-width="1"/>
-<text x="72.0" y="331.9" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
-<line x1="80.0" y1="282.8" x2="510.0" y2="282.8" stroke="#f1f5f9" stroke-width="1"/>
-<text x="72.0" y="286.3" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">10,000</text>
-<line x1="80.0" y1="237.2" x2="510.0" y2="237.2" stroke="#f1f5f9" stroke-width="1"/>
-<text x="72.0" y="240.7" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">15,000</text>
-<line x1="80.0" y1="191.6" x2="510.0" y2="191.6" stroke="#f1f5f9" stroke-width="1"/>
-<text x="72.0" y="195.1" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">20,000</text>
-<line x1="80.0" y1="146.0" x2="510.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="72.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">25,000</text>
-<text transform="rotate(-90)" x="-260.0" y="37.0" text-anchor="middle" font-size="11" fill="#64748b">Bytes in Flash (lower is better)</text>
-<rect x="92.0" y="146.0" width="19.9" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="95.1" y="310.0" width="13.8" height="64.0" fill="#059669" rx="2"/>
-<text x="102.0" y="306.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">7,022</text>
-<rect x="115.0" y="300.5" width="13.8" height="73.5" fill="#7c3aed" rx="2"/>
-<text x="121.9" y="296.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">8,060</text>
-<text x="121.9" y="286.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.1x</text>
-<rect x="134.8" y="316.2" width="13.8" height="57.8" fill="#d97706" rx="2"/>
-<text x="141.7" y="312.2" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">6,340</text>
-<text x="141.7" y="302.2" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">0.9x</text>
-<rect x="154.7" y="307.8" width="13.8" height="66.2" fill="#2563eb" rx="2"/>
-<text x="161.6" y="303.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">7,258</text>
-<text x="161.6" y="293.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.0x</text>
-<rect x="174.6" y="241.9" width="13.8" height="132.1" fill="#475569" rx="2"/>
-<text x="181.5" y="237.9" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">14,484</text>
-<text x="181.5" y="227.9" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.1x</text>
-<rect x="194.5" y="293.3" width="13.8" height="80.7" fill="url(#hatch-pornin)" rx="2"/>
-<text x="201.4" y="289.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">8,850</text>
-<text x="201.4" y="279.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.3x</text>
-<text x="151.7" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">-Os (Size)</text>
-<rect x="235.4" y="146.0" width="19.9" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="238.4" y="310.0" width="13.8" height="64.0" fill="#059669" rx="2"/>
-<text x="245.3" y="306.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">7,022</text>
-<rect x="258.3" y="282.5" width="13.8" height="91.5" fill="#7c3aed" rx="2"/>
-<text x="265.2" y="278.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">10,036</text>
-<text x="265.2" y="268.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.4x</text>
-<rect x="278.2" y="305.3" width="13.8" height="68.7" fill="#d97706" rx="2"/>
-<text x="285.1" y="301.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">7,534</text>
-<text x="285.1" y="291.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.1x</text>
-<rect x="298.0" y="266.6" width="13.8" height="107.4" fill="#2563eb" rx="2"/>
-<text x="304.9" y="262.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">11,778</text>
-<text x="304.9" y="252.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.7x</text>
-<rect x="317.9" y="187.0" width="13.8" height="187.0" fill="#475569" rx="2"/>
-<text x="324.8" y="183.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">20,502</text>
-<text x="324.8" y="173.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.9x</text>
-<rect x="337.8" y="293.3" width="13.8" height="80.7" fill="url(#hatch-pornin)" rx="2"/>
-<text x="344.7" y="289.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">8,850</text>
-<text x="344.7" y="279.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.3x</text>
-<text x="295.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">-O2</text>
-<rect x="378.7" y="146.0" width="19.9" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="381.7" y="310.0" width="13.8" height="64.0" fill="#059669" rx="2"/>
-<text x="388.6" y="306.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">7,022</text>
-<rect x="401.6" y="275.6" width="13.8" height="98.4" fill="#7c3aed" rx="2"/>
-<text x="408.5" y="271.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">10,790</text>
-<text x="408.5" y="261.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.5x</text>
-<rect x="421.5" y="298.4" width="13.8" height="75.6" fill="#d97706" rx="2"/>
-<text x="428.4" y="294.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">8,288</text>
-<text x="428.4" y="284.4" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.2x</text>
-<rect x="441.4" y="260.6" width="13.8" height="113.4" fill="#2563eb" rx="2"/>
-<text x="448.3" y="256.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">12,434</text>
-<text x="448.3" y="246.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.8x</text>
-<rect x="461.2" y="170.8" width="13.8" height="203.2" fill="#475569" rx="2"/>
-<text x="468.1" y="166.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">22,282</text>
-<text x="468.1" y="156.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.2x</text>
-<rect x="481.1" y="293.3" width="13.8" height="80.7" fill="url(#hatch-pornin)" rx="2"/>
-<text x="488.0" y="289.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">8,850</text>
-<text x="488.0" y="279.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.3x</text>
-<text x="438.3" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">-O3 (Speed)</text>
-<line x1="80.0" y1="374.0" x2="510.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
-  </g>
-  <g>
-    <text x="610.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Peak RAM Usage (SRAM)</text>
-<rect x="886.0" y="99.0" width="154.0" height="20" rx="10" fill="#ecfdf5"/><text x="963.0" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">516 B verified bound</text>
-<line x1="610.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="602.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
-<line x1="610.0" y1="317.0" x2="1040.0" y2="317.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="602.0" y="320.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">1,000</text>
-<line x1="610.0" y1="260.0" x2="1040.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="602.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">2,000</text>
-<line x1="610.0" y1="203.0" x2="1040.0" y2="203.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="602.0" y="206.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">3,000</text>
-<line x1="610.0" y1="146.0" x2="1040.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="602.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">4,000</text>
-<text transform="rotate(-90)" x="-260.0" y="567.0" text-anchor="middle" font-size="11" fill="#64748b">Bytes of RAM (lower is better)</text>
-<rect x="633.5" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="637.5" y="344.6" width="20.0" height="29.4" fill="#059669" rx="2"/>
-<text x="647.5" y="340.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">516</text>
-<rect x="665.5" y="306.5" width="20.0" height="67.5" fill="#7c3aed" rx="2"/>
-<rect x="665.5" y="293.7" width="20.0" height="12.8" fill="#7c3aed" fill-opacity="0.35" rx="2"/>
-<text x="675.5" y="289.7" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,408</text>
-<text x="675.5" y="279.7" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.7x</text>
-<rect x="693.5" y="317.0" width="20.0" height="57.0" fill="#d97706" rx="2"/>
-<text x="703.5" y="313.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,000</text>
-<text x="703.5" y="303.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.9x</text>
-<rect x="721.5" y="320.2" width="20.0" height="53.8" fill="#2563eb" rx="2"/>
-<text x="731.5" y="316.2" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">944</text>
-<text x="731.5" y="306.2" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.8x</text>
-<rect x="749.5" y="340.7" width="20.0" height="33.3" fill="#475569" rx="2"/>
-<rect x="749.5" y="339.3" width="20.0" height="1.4" fill="#475569" fill-opacity="0.35" rx="2"/>
-<rect x="749.5" y="213.0" width="20.0" height="126.3" fill="#475569" fill-opacity="0.15" stroke="#475569" stroke-width="0.8" rx="2"/>
-<text x="759.5" y="209.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">2,824</text>
-<text x="759.5" y="199.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">5.5x</text>
-<rect x="777.5" y="337.5" width="20.0" height="36.5" fill="url(#hatch-pornin)" rx="2"/>
-<text x="787.5" y="333.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">640</text>
-<text x="787.5" y="323.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.2x</text>
-<text x="717.5" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Shared secret</text>
-<rect x="848.5" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="852.5" y="344.6" width="20.0" height="29.4" fill="#059669" rx="2"/>
-<text x="862.5" y="340.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">516</text>
-<rect x="880.5" y="313.4" width="20.0" height="60.6" fill="#7c3aed" rx="2"/>
-<text x="890.5" y="309.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,064</text>
-<text x="890.5" y="299.4" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.1x</text>
-<rect x="908.5" y="317.0" width="20.0" height="57.0" fill="#d97706" rx="2"/>
-<text x="918.5" y="313.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">1,000</text>
-<text x="918.5" y="303.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.9x</text>
-<rect x="936.5" y="319.7" width="20.0" height="54.3" fill="#2563eb" rx="2"/>
-<text x="946.5" y="315.7" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">952</text>
-<text x="946.5" y="305.7" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.8x</text>
-<rect x="964.5" y="341.6" width="20.0" height="32.4" fill="#475569" rx="2"/>
-<rect x="964.5" y="340.3" width="20.0" height="1.4" fill="#475569" fill-opacity="0.35" rx="2"/>
-<rect x="964.5" y="237.9" width="20.0" height="102.4" fill="#475569" fill-opacity="0.15" stroke="#475569" stroke-width="0.8" rx="2"/>
-<text x="974.5" y="233.9" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">2,388</text>
-<text x="974.5" y="223.9" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.6x</text>
-<rect x="992.5" y="337.5" width="20.0" height="36.5" fill="url(#hatch-pornin)" rx="2"/>
-<text x="1002.5" y="333.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">640</text>
-<text x="1002.5" y="323.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.2x</text>
-<text x="932.5" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Public key</text>
-<line x1="610.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
-<rect x="620.0" y="152.0" width="10" height="10" rx="2" fill="#64748b" fill-opacity="1"/><text x="636.0" y="161.0" font-size="10" fill="#475569">Library stack peak</text>
-<rect x="620.0" y="168.0" width="10" height="10" rx="2" fill="#64748b" fill-opacity="0.35"/><text x="636.0" y="177.0" font-size="10" fill="#475569">Caller-held API state</text>
-<rect x="620.0" y="184.0" width="10" height="10" rx="2" fill="#64748b" fill-opacity="0.15" stroke="#64748b" stroke-width="0.8"/><text x="636.0" y="193.0" font-size="10" fill="#475569">Library static data and heap written</text>
-  </g>
+]]>
 
-  <!-- Clean footer -->
-  <line x1="24" y1="418" x2="1056" y2="418" stroke="#f1f5f9" stroke-width="1"/>
-  <text x="32" y="436" font-size="11" fill="#94a3b8">Flash: own code and constants · RAM: stack peak, caller-held state, static data, heap written (worst run) · m0-crypto stack bound proved in Lean 4</text>
-  <text x="32" y="452" font-size="11" fill="#94a3b8">‡ OpenSSL&#x27;s internal portable C functions, called directly; its public API (EVP) does not build for this target.</text><text x="32" y="468" font-size="11" fill="#94a3b8">† Research implementation in hand-written ARMv6-M assembly, provided here as reference (T. Pornin, github.com/pornin/x25519-cm0).</text><text x="32" y="484" font-size="11" fill="#94a3b8">   Its field inversion: T. Pornin, “Optimized Binary GCD for Modular Inversion”, IACR Cryptology ePrint Archive 2020/972.</text><text x="32" y="500" font-size="11" fill="#94a3b8">Mbed TLS 4.3.0: 4,096 B heap reserved, at most 2,068 B written.</text>
+</style>
+</svg>
+<text x="22" y="665" font-size="11.5" font-weight="400">Flash: code and constants. RAM, dark to light: stack, caller state, static data and heap written. Multiples are relative to m0-crypto</text>
+<text x="22" y="682" font-size="11.5" font-weight="400">(compact for Ed25519).</text>
+<text x="22" y="699" font-size="11.5" font-weight="400">‡ OpenSSL portable C kernels, called directly.</text>
+<text x="22" y="716" font-size="11.5" font-weight="400">† Hand-written ARMv6-M assembly.</text>
+<text x="22" y="733" font-size="11.5" font-weight="400">m0-crypto proved stack bound: 516 B.</text>
+<text x="22" y="750" font-size="11.5" font-weight="400">Mbed TLS 4.3.0: 4,096 B heap reserved, at most 2,068 B written.</text></g>
 </svg>

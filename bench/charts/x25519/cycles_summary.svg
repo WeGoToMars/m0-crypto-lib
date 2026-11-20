@@ -1,87 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 498" width="1080" height="498">
-  <defs><pattern id="hatch-pornin" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#db2777" fill-opacity="0.3"/><rect width="3" height="6" fill="#db2777"/></pattern></defs>
-  <style>
-    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  </style>
-  <rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="457" viewBox="0 0 728 457" role="img">
+<title>Cortex-M0+ X25519 Performance</title>
+<g fill="#172033" font-family="Georgia, serif"><rect width="100%" height="100%" fill="#fff"/>
+<text x="22" y="31" font-size="23" font-weight="700">Cortex-M0+ X25519 Performance</text>
+<text x="22" y="53" font-size="13" font-weight="400">Modeled Cortex-M0+ cycles with one extra cycle per store</text>
+<rect x="22" y="66" width="12" height="9" fill="#059669"/>
+<text x="40" y="75" font-size="12.5" font-weight="400">m0-crypto (ours)</text>
+<rect x="242" y="66" width="12" height="9" fill="#7c3aed"/>
+<text x="260" y="75" font-size="12.5" font-weight="400">wolfSSL 5.9.4</text>
+<rect x="462" y="66" width="12" height="9" fill="#d97706"/>
+<text x="480" y="75" font-size="12.5" font-weight="400">OpenSSL 3.5.0 kernels‡</text>
+<rect x="22" y="85" width="12" height="9" fill="#2563eb"/>
+<text x="40" y="94" font-size="12.5" font-weight="400">Monocypher 4.0.2</text>
+<rect x="242" y="85" width="12" height="9" fill="#475569"/>
+<text x="260" y="94" font-size="12.5" font-weight="400">Mbed TLS 4.3.0</text>
+<rect x="462" y="85" width="12" height="9" fill="#db2777"/>
+<text x="480" y="94" font-size="12.5" font-weight="400">x25519-cm0 (Pornin)†</text>
+<text x="22" y="124" font-size="16" font-weight="700">X25519 Scalar Multiplication</text>
+<text text-anchor="end" x="706" y="124" font-size="12" font-weight="400">Thousand Cycles (lower is better)</text>
+<svg x="0" y="131" width="728" height="230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 728 230">
+<rect width="728" height="230" x="0" y="0" fill="none"></rect>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 140.5L706 140.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 85.5L706 85.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 31.5L706 31.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 195)" fill="#54555a">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 140.3333)" fill="#54555a">10,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 85.6667)" fill="#54555a">20,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 31)" fill="#54555a">30,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(226.75 203)" fill="#54555a">Shared secret</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(546.25 203)" fill="#54555a">Public key</text>
+<path d="M128.2 195l29 0l0 -17.9l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M447.7 195l29 0l0 -17.9l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M161.8 195l29 0l0 -70.3l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M481.3 195l29 0l0 -70.3l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M195.4 195l29 0l0 -70.2l-29 0Z" fill="rgb(217,119,6)" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M514.9 195l29 0l0 -70.2l-29 0Z" fill="rgb(217,119,6)" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M229.1 195l29 0l0 -70.6l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M548.6 195l29 0l0 -70.6l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M262.7 195l29 0l0 -116.5l-29 0Z" fill="rgb(71,85,105)" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M582.2 195l29 0l0 -113.4l-29 0Z" fill="rgb(71,85,105)" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M296.4 195l29 0l0 -18.6l-29 0Z" fill="rgb(219,39,119)" ecmeta_series_index="5" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-6"></path>
+<path d="M615.9 195l29 0l0 -18.6l-29 0Z" fill="rgb(219,39,119)" ecmeta_series_index="5" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-6"></path>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(142.65 173.1331)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(142.65 173.1331)" fill="#172033">3,268</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(142.65 173.1331)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(462.15 173.1331)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(462.15 173.1331)" fill="#172033">3,268</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(462.15 173.1331)" fill="#172033">1.00×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(176.29 120.7027)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(176.29 120.7027)" fill="#172033">12,859</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(176.29 120.7027)" fill="#172033">3.9×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(495.79 120.7131)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(495.79 120.7131)" fill="#172033">12,857</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(495.79 120.7131)" fill="#172033">3.9×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(209.93 120.7772)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(209.93 120.7772)" fill="#172033">12,846</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(209.93 120.7772)" fill="#172033">3.9×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(529.43 120.7772)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(529.43 120.7772)" fill="#172033">12,846</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(529.43 120.7772)" fill="#172033">3.9×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(243.57 120.376)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(243.57 120.376)" fill="#172033">12,919</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(243.57 120.376)" fill="#172033">4.0×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(563.07 120.376)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(563.07 120.376)" fill="#172033">12,919</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(563.07 120.376)" fill="#172033">4.0×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(277.21 74.4511)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(277.21 74.4511)" fill="#172033">21,320</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(277.21 74.4511)" fill="#172033">6.5×</text>
+<path d="M-16.9 -26l33.9 0l0 26l-33.9 0Z" transform="translate(596.71 77.5792)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(596.71 77.5792)" fill="#172033">20,748</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(596.71 77.5792)" fill="#172033">6.3×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(310.85 172.387)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(310.85 172.387)" fill="#172033">3,405</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(310.85 172.387)" fill="#172033">1.04×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(630.35 172.387)" fill="none" pointer-events="visible" class="zr0-cls-7"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(630.35 172.387)" fill="#172033">3,405</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(630.35 172.387)" fill="#172033">1.04×</text>
+<style ><![CDATA[
+.zr0-cls-0:hover {
+pointer-events:none;
+}
+.zr0-cls-1:hover {
+cursor:pointer;
+fill:rgba(5,165,115,1);
+}
+.zr0-cls-2:hover {
+cursor:pointer;
+fill:rgba(136,63,255,1);
+}
+.zr0-cls-3:hover {
+cursor:pointer;
+fill:rgba(238,130,6,1);
+}
+.zr0-cls-4:hover {
+cursor:pointer;
+fill:rgba(40,108,255,1);
+}
+.zr0-cls-5:hover {
+cursor:pointer;
+fill:rgba(78,93,115,1);
+}
+.zr0-cls-6:hover {
+cursor:pointer;
+fill:rgba(240,42,130,1);
+}
+.zr0-cls-7:hover {
+cursor:pointer;
+}
 
-  <!-- Header -->
-  <text x="32" y="36" font-size="18" font-weight="700" fill="#0f172a">Cortex-M0+ X25519 Performance</text>
-  <text x="32" y="54" font-size="12" fill="#64748b">Thousands of cycles per scalar multiplication (lower is better) · measured on one TI MSPM0L2228, code in flash</text>
+]]>
 
-  <!-- Legend -->
-  <g>
-    <rect x="32.0" y="67" width="12" height="12" rx="2" fill="#059669"/><text x="50.0" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto (ours)</text>
-    <rect x="190.3" y="67" width="12" height="12" rx="2" fill="#7c3aed"/><text x="208.3" y="77" font-size="12" font-weight="400" fill="#334155">wolfSSL 5.9.4</text>
-    <rect x="320.8" y="67" width="12" height="12" rx="2" fill="#d97706"/><text x="338.8" y="77" font-size="12" font-weight="400" fill="#334155">OpenSSL 3.5.0 kernels‡</text>
-    <rect x="509.8" y="67" width="12" height="12" rx="2" fill="#2563eb"/><text x="527.8" y="77" font-size="12" font-weight="400" fill="#334155">Monocypher 4.0.2</text>
-    <rect x="659.8" y="67" width="12" height="12" rx="2" fill="#475569"/><text x="677.8" y="77" font-size="12" font-weight="400" fill="#334155">Mbed TLS 4.3.0</text>
-    <rect x="796.8" y="67" width="12" height="12" rx="2" fill="url(#hatch-pornin)"/><text x="814.8" y="77" font-size="12" font-weight="400" fill="#334155">x25519-cm0 (Pornin)†</text>
-  </g>
-
-  <!-- Panels -->
-  <g>
-    <text x="84.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">X25519 Scalar Multiplication</text>
-<rect x="899.0" y="99.0" width="141.0" height="20" rx="10" fill="#ecfdf5"/><text x="969.5" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">3.9x – 6.9x faster</text>
-<line x1="84.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
-<line x1="84.0" y1="328.4" x2="1040.0" y2="328.4" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="331.9" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
-<line x1="84.0" y1="282.8" x2="1040.0" y2="282.8" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="286.3" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">10,000</text>
-<line x1="84.0" y1="237.2" x2="1040.0" y2="237.2" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="240.7" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">15,000</text>
-<line x1="84.0" y1="191.6" x2="1040.0" y2="191.6" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="195.1" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">20,000</text>
-<line x1="84.0" y1="146.0" x2="1040.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">25,000</text>
-<text transform="rotate(-90)" x="-260.0" y="37.0" text-anchor="middle" font-size="11" fill="#64748b">Thousand Cycles (lower is better)</text>
-<rect x="209.0" y="146.0" width="38.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="213.0" y="342.3" width="30.0" height="31.7" fill="#059669" rx="2"/>
-<text x="228.0" y="338.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">3,478</text>
-<rect x="251.0" y="249.3" width="30.0" height="124.7" fill="#7c3aed" rx="2"/>
-<text x="266.0" y="245.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">13,668</text>
-<text x="266.0" y="235.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.9x</text>
-<rect x="289.0" y="249.4" width="30.0" height="124.6" fill="#d97706" rx="2"/>
-<text x="304.0" y="245.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">13,662</text>
-<text x="304.0" y="235.4" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.9x</text>
-<rect x="327.0" y="248.6" width="30.0" height="125.4" fill="#2563eb" rx="2"/>
-<text x="342.0" y="244.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">13,748</text>
-<text x="342.0" y="234.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.0x</text>
-<rect x="365.0" y="156.1" width="30.0" height="217.9" fill="#475569" rx="2"/>
-<text x="380.0" y="152.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">23,890</text>
-<text x="380.0" y="142.1" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">6.9x</text>
-<rect x="403.0" y="342.5" width="30.0" height="31.5" fill="url(#hatch-pornin)" rx="2"/>
-<text x="418.0" y="338.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">3,458</text>
-<text x="418.0" y="328.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.0x</text>
-<text x="323.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Shared secret</text>
-<rect x="687.0" y="146.0" width="38.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="691.0" y="342.3" width="30.0" height="31.7" fill="#059669" rx="2"/>
-<text x="706.0" y="338.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">3,478</text>
-<rect x="729.0" y="249.4" width="30.0" height="124.6" fill="#7c3aed" rx="2"/>
-<text x="744.0" y="245.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">13,666</text>
-<text x="744.0" y="235.4" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.9x</text>
-<rect x="767.0" y="249.4" width="30.0" height="124.6" fill="#d97706" rx="2"/>
-<text x="782.0" y="245.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">13,662</text>
-<text x="782.0" y="235.4" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.9x</text>
-<rect x="805.0" y="248.6" width="30.0" height="125.4" fill="#2563eb" rx="2"/>
-<text x="820.0" y="244.6" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">13,748</text>
-<text x="820.0" y="234.6" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.0x</text>
-<rect x="843.0" y="161.5" width="30.0" height="212.5" fill="#475569" rx="2"/>
-<text x="858.0" y="157.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">23,297</text>
-<text x="858.0" y="147.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">6.7x</text>
-<rect x="881.0" y="342.5" width="30.0" height="31.5" fill="url(#hatch-pornin)" rx="2"/>
-<text x="896.0" y="338.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">3,458</text>
-<text x="896.0" y="328.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">1.0x</text>
-<text x="801.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Public key</text>
-<line x1="84.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
-  </g>
-  <g>
-    
-  </g>
-
-  <!-- Clean footer -->
-  <line x1="24" y1="418" x2="1056" y2="418" stroke="#f1f5f9" stroke-width="1"/>
-  <text x="32" y="436" font-size="11" fill="#94a3b8">TI MSPM0L2228 reference configuration (single-cycle hardware multiplier, aligned buffers, RFC 7748 section 6.1 keys)</text>
-  <text x="32" y="452" font-size="11" fill="#94a3b8">‡ OpenSSL&#x27;s internal portable C functions, called directly; its public API (EVP) does not build for this target.</text><text x="32" y="468" font-size="11" fill="#94a3b8">† Research implementation in hand-written ARMv6-M assembly, provided here as reference (T. Pornin, github.com/pornin/x25519-cm0).</text><text x="32" y="484" font-size="11" fill="#94a3b8">   Its field inversion: T. Pornin, “Optimized Binary GCD for Modular Inversion”, IACR Cryptology ePrint Archive 2020/972.</text>
+</style>
+</svg>
+<text x="22" y="392" font-size="11.5" font-weight="400">Single-cycle multiplier, aligned buffers, RFC 7748 §6.1 keys. Multiples are relative to m0-crypto.</text>
+<text x="22" y="409" font-size="11.5" font-weight="400">‡ OpenSSL portable C kernels, called directly.</text>
+<text x="22" y="426" font-size="11.5" font-weight="400">† Hand-written ARMv6-M assembly.</text></g>
 </svg>

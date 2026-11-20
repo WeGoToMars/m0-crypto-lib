@@ -1,127 +1,239 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 482" width="1080" height="482">
-  <defs></defs>
-  <style>
-    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  </style>
-  <rect width="100%" height="100%" fill="#ffffff" rx="8" stroke="#e2e8f0" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="764" viewBox="0 0 728 764" role="img">
+<title>Cortex-M0+ Ed25519 Performance</title>
+<g fill="#172033" font-family="Georgia, serif"><rect width="100%" height="100%" fill="#fff"/>
+<text x="22" y="31" font-size="23" font-weight="700">Cortex-M0+ Ed25519 Performance</text>
+<text x="22" y="53" font-size="13" font-weight="400">Cycle model with one extra cycle per store · single-cycle multiplier · aligned buffers</text>
+<rect x="22" y="66" width="12" height="9" fill="#059669"/>
+<text x="40" y="75" font-size="12.5" font-weight="400">m0-crypto compact (ours)</text>
+<rect x="242" y="66" width="12" height="9" fill="#34d399"/>
+<text x="260" y="75" font-size="12.5" font-weight="400">m0-crypto fast (ours)</text>
+<rect x="462" y="66" width="12" height="9" fill="#7c3aed"/>
+<text x="480" y="75" font-size="12.5" font-weight="400">wolfSSL 5.9.4§</text>
+<rect x="22" y="85" width="12" height="9" fill="#a888ef"/>
+<text x="40" y="94" font-size="12.5" font-weight="400">wolfSSL ED25519_SMALL</text>
+<rect x="242" y="85" width="12" height="9" fill="#2563eb"/>
+<text x="260" y="94" font-size="12.5" font-weight="400">Monocypher 4.0.2</text>
+<text x="22" y="124" font-size="16" font-weight="700">Key generation and signing</text>
+<text text-anchor="end" x="706" y="124" font-size="12" font-weight="400">Million cycles per call</text>
+<svg x="0" y="131" width="728" height="230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 728 230">
+<rect width="728" height="230" x="0" y="0" fill="none"></rect>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 159.5L706 159.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 123.5L706 123.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 31.5L706 31.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr0-cls-0"></path>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr0-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 195)" fill="#54555a">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 159.0462)" fill="#54555a">3</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 123.0923)" fill="#54555a">6</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 89.0385)" fill="#54555a">9</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 77.0385)" fill="#54555a">74</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 31)" fill="#54555a">78</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(173.5 203)" fill="#54555a">Public key</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(386.5 203)" fill="#54555a">Sign 64 B</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(599.5 203)" fill="#54555a">Sign 1,024 B</text>
+<path d="M91.7 195l29 0l0 -14.7l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M304.7 195l29 0l0 -15.7l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M517.7 195l29 0l0 -19.1l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-1"></path>
+<path d="M125.4 195l29 0l0 -11.7l-29 0Z" fill="rgb(52,211,153)" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M338.4 195l29 0l0 -12.7l-29 0Z" fill="rgb(52,211,153)" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M551.4 195l29 0l0 -16l-29 0Z" fill="rgb(52,211,153)" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-2"></path>
+<path d="M159 195l29 0l0 -51l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M372 195l29 0l0 -52.1l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M585 195l29 0l0 -55.5l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-3"></path>
+<path d="M192.6 195l29 0l0 -125.3l-29 0Z" fill="rgb(168,136,239)" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M405.6 195l29 0l0 -138.1l-29 0Z" fill="rgb(168,136,239)" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M618.6 195l29 0l0 -141.6l-29 0Z" fill="rgb(168,136,239)" ecmeta_series_index="3" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-4"></path>
+<path d="M226.3 195l29 0l0 -63.8l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M439.3 195l29 0l0 -65.4l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M652.3 195l29 0l0 -70.4l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr0-cls-5"></path>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(106.22 176.2792)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(106.22 176.2792)" fill="#172033">1.23</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(106.22 176.2792)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(319.22 175.2765)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(319.22 175.2765)" fill="#172033">1.31</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(319.22 175.2765)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(532.22 171.9009)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(532.22 171.9009)" fill="#172033">1.59</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(532.22 171.9009)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(139.86 179.35)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(139.86 179.35)" fill="#172033">0.97</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(139.86 179.35)" fill="#172033">0.79×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(352.86 178.3473)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(352.86 178.3473)" fill="#172033">1.06</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(352.86 178.3473)" fill="#172033">0.80×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(565.86 174.9717)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(565.86 174.9717)" fill="#172033">1.34</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(565.86 174.9717)" fill="#172033">0.84×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(173.5 140.0036)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(173.5 140.0036)" fill="#172033">4.26</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(173.5 140.0036)" fill="#172033">3.5×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(386.5 138.9461)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(386.5 138.9461)" fill="#172033">4.34</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(386.5 138.9461)" fill="#172033">3.3×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(599.5 135.4933)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(599.5 135.4933)" fill="#172033">4.63</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(599.5 135.4933)" fill="#172033">2.9×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(207.14 65.7331)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(207.14 65.7331)" fill="#172033">74.8</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(207.14 65.7331)" fill="#172033">60.9×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(420.14 52.8832)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(420.14 52.8832)" fill="#172033">75.8</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(420.14 52.8832)" fill="#172033">57.8×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(633.14 49.4307)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(633.14 49.4307)" fill="#172033">76.1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(633.14 49.4307)" fill="#172033">47.8×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(240.78 127.2467)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(240.78 127.2467)" fill="#172033">5.32</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(240.78 127.2467)" fill="#172033">4.3×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(453.78 125.5503)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(453.78 125.5503)" fill="#172033">5.46</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(453.78 125.5503)" fill="#172033">4.2×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(666.78 120.6132)" fill="none" pointer-events="visible" class="zr0-cls-6"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(666.78 120.6132)" fill="#172033">5.87</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(666.78 120.6132)" fill="#172033">3.7×</text>
+<polyline points="67 79.5 79 81.5 91 77.5 103 81.5 115 77.5 127 81.5 139 77.5 151 81.5 163 77.5 175 81.5 187 77.5 199 81.5 211 77.5 223 81.5 235 77.5 247 81.5 259 77.5 271 81.5 283 77.5 295 81.5 307 77.5 319 81.5 331 77.5 343 81.5 355 77.5 367 81.5 379 77.5 391 81.5 403 77.5 415 81.5 427 77.5 439 81.5 451 77.5 463 81.5 475 77.5 487 81.5 499 77.5 511 81.5 523 77.5 535 81.5 547 77.5 559 81.5 571 77.5 583 81.5 595 77.5 607 81.5 619 77.5 631 81.5 643 77.5 655 81.5 667 77.5 679 81.5 691 77.5 703 81.5 706 79.5" fill="none" pointer-events="visible" stroke="#b7b9be" stroke-dasharray="3,3" class="zr0-cls-6"></polyline>
+<polyline points="67 87.5 79 89.5 91 85.5 103 89.5 115 85.5 127 89.5 139 85.5 151 89.5 163 85.5 175 89.5 187 85.5 199 89.5 211 85.5 223 89.5 235 85.5 247 89.5 259 85.5 271 89.5 283 85.5 295 89.5 307 85.5 319 89.5 331 85.5 343 89.5 355 85.5 367 89.5 379 85.5 391 89.5 403 85.5 415 89.5 427 85.5 439 89.5 451 85.5 463 89.5 475 85.5 487 89.5 499 85.5 511 89.5 523 85.5 535 89.5 547 85.5 559 89.5 571 85.5 583 89.5 595 85.5 607 89.5 619 85.5 631 89.5 643 85.5 655 89.5 667 85.5 679 89.5 691 85.5 703 89.5 706 87.5" fill="none" pointer-events="visible" stroke="#b7b9be" stroke-dasharray="3,3" class="zr0-cls-6"></polyline>
+<polygon points="67 79.5 79 81.5 91 77.5 103 81.5 115 77.5 127 81.5 139 77.5 151 81.5 163 77.5 175 81.5 187 77.5 199 81.5 211 77.5 223 81.5 235 77.5 247 81.5 259 77.5 271 81.5 283 77.5 295 81.5 307 77.5 319 81.5 331 77.5 343 81.5 355 77.5 367 81.5 379 77.5 391 81.5 403 77.5 415 81.5 427 77.5 439 81.5 451 77.5 463 81.5 475 77.5 487 81.5 499 77.5 511 81.5 523 77.5 535 81.5 547 77.5 559 81.5 571 77.5 583 81.5 595 77.5 607 81.5 619 77.5 631 81.5 643 77.5 655 81.5 667 77.5 679 81.5 691 77.5 703 81.5 706 79.5 706 87.5 703 89.5 691 85.5 679 89.5 667 85.5 655 89.5 643 85.5 631 89.5 619 85.5 607 89.5 595 85.5 583 89.5 571 85.5 559 89.5 547 85.5 535 89.5 523 85.5 511 89.5 499 85.5 487 89.5 475 85.5 463 89.5 451 85.5 439 89.5 427 85.5 415 89.5 403 85.5 391 89.5 379 85.5 367 89.5 355 85.5 343 89.5 331 85.5 319 89.5 307 85.5 295 89.5 283 85.5 271 89.5 259 85.5 247 89.5 235 85.5 223 89.5 211 85.5 199 89.5 187 85.5 175 89.5 163 85.5 151 89.5 139 85.5 127 89.5 115 85.5 103 89.5 91 85.5 79 89.5 67 87.5" fill="#fff" fill-opacity="0.8" class="zr0-cls-7"></polygon>
+<style ><![CDATA[
+.zr0-cls-0:hover {
+pointer-events:none;
+}
+.zr0-cls-1:hover {
+cursor:pointer;
+fill:rgba(5,165,115,1);
+}
+.zr0-cls-2:hover {
+cursor:pointer;
+fill:rgba(57,232,168,1);
+}
+.zr0-cls-3:hover {
+cursor:pointer;
+fill:rgba(136,63,255,1);
+}
+.zr0-cls-4:hover {
+cursor:pointer;
+fill:rgba(184,149,255,1);
+}
+.zr0-cls-5:hover {
+cursor:pointer;
+fill:rgba(40,108,255,1);
+}
+.zr0-cls-6:hover {
+cursor:pointer;
+}
+.zr0-cls-7:hover {
+cursor:pointer;
+fill:rgba(255,255,255,1);
+}
 
-  <!-- Header -->
-  <text x="32" y="36" font-size="18" font-weight="700" fill="#0f172a">Cortex-M0+ Ed25519 Performance</text>
-  <text x="32" y="54" font-size="12" fill="#64748b">Thousands of cycles per call (lower is better) · Cortex-M0+ instruction-cost model plus one cycle per store, not a board measurement</text>
+]]>
 
-  <!-- Legend -->
-  <g>
-    <rect x="32.0" y="67" width="12" height="12" rx="2" fill="#059669"/><text x="50.0" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto compact (ours)</text>
-    <rect x="246.5" y="67" width="12" height="12" rx="2" fill="#34d399"/><text x="264.5" y="77" font-size="12" font-weight="700" fill="#0f172a">m0-crypto fast (ours)</text>
-    <rect x="439.9" y="67" width="12" height="12" rx="2" fill="#7c3aed"/><text x="457.9" y="77" font-size="12" font-weight="400" fill="#334155">wolfSSL 5.9.4§</text>
-    <rect x="576.9" y="67" width="12" height="12" rx="2" fill="#2563eb"/><text x="594.9" y="77" font-size="12" font-weight="400" fill="#334155">Monocypher 4.0.2</text>
-  </g>
+</style>
+</svg>
+<path d="M22 378H706" stroke="#cbd5e1"/>
+<text x="22" y="397" font-size="16" font-weight="700">Valid verification</text>
+<text text-anchor="end" x="706" y="397" font-size="12" font-weight="400">Million cycles per call</text>
+<svg x="0" y="404" width="728" height="230" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 728 230">
+<rect width="728" height="230" x="0" y="0" fill="none"></rect>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 170.5L706 170.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 144.5L706 144.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 119.5L706 119.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 94.5L706 94.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 31.5L706 31.5" fill="none" pointer-events="visible" stroke="#e5e7eb" class="zr1-cls-8"></path>
+<path d="M67 195.5L706 195.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr1-cls-8"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 195)" fill="#54555a">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 169.871)" fill="#54555a">5</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 144.7419)" fill="#54555a">10</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 119.6129)" fill="#54555a">15</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 94.4839)" fill="#54555a">20</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 66.229)" fill="#54555a">26</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 54.229)" fill="#54555a">170</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Georgia, serif;" transform="translate(59 31)" fill="#54555a">175</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(226.75 203)" fill="#54555a">Verify 64 B</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:13px;font-family:Georgia, serif;" xml:space="preserve" y="6.5" transform="translate(546.25 203)" fill="#54555a">Verify 1,024 B</text>
+<path d="M145 195l29 0l0 -20.4l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-9"></path>
+<path d="M464.5 195l29 0l0 -21.2l-29 0Z" fill="rgb(5,150,105)" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-9"></path>
+<path d="M178.6 195l29 0l0 -20.4l-29 0Z" fill="rgb(52,211,153)" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-10"></path>
+<path d="M498.1 195l29 0l0 -21.2l-29 0Z" fill="rgb(52,211,153)" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-10"></path>
+<path d="M212.3 195l29 0l0 -79l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-11"></path>
+<path d="M531.8 195l29 0l0 -80.2l-29 0Z" fill="rgb(124,58,237)" ecmeta_series_index="2" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-11"></path>
+<path d="M245.9 195l29 0l0 -148l-29 0Z" fill="rgb(168,136,239)" ecmeta_series_index="3" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-12"></path>
+<path d="M565.4 195l29 0l0 -148.6l-29 0Z" fill="rgb(168,136,239)" ecmeta_series_index="3" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-12"></path>
+<path d="M279.5 195l29 0l0 -92.7l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr1-cls-13"></path>
+<path d="M599 195l29 0l0 -93.6l-29 0Z" fill="rgb(37,99,235)" ecmeta_series_index="4" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr1-cls-13"></path>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(159.47 170.5889)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(159.47 170.5889)" fill="#172033">4.06</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(159.47 170.5889)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(478.97 169.7608)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(478.97 169.7608)" fill="#172033">4.23</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(478.97 169.7608)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(193.11 170.5889)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(193.11 170.5889)" fill="#172033">4.06</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(193.11 170.5889)" fill="#172033">1.00×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(512.61 169.7608)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(512.61 169.7608)" fill="#172033">4.23</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(512.61 169.7608)" fill="#172033">1.00×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(226.75 112.0026)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(226.75 112.0026)" fill="#172033">15.7</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(226.75 112.0026)" fill="#172033">3.9×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(546.25 110.8266)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(546.25 110.8266)" fill="#172033">16.0</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(546.25 110.8266)" fill="#172033">3.8×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(260.39 43.0388)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(260.39 43.0388)" fill="#172033">171.8</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(260.39 43.0388)" fill="#172033">42.3×</text>
+<path d="M-16.3 -26l32.6 0l0 26l-32.6 0Z" transform="translate(579.89 42.3647)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(579.89 42.3647)" fill="#172033">171.9</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(579.89 42.3647)" fill="#172033">40.7×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(294.03 98.333)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(294.03 98.333)" fill="#172033">18.4</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(294.03 98.333)" fill="#172033">4.5×</text>
+<path d="M-13.2 -26l26.4 0l0 26l-26.4 0Z" transform="translate(613.53 97.4251)" fill="none" pointer-events="visible" class="zr1-cls-14"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-19.5" transform="translate(613.53 97.4251)" fill="#172033">18.6</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Georgia, serif;" y="-6.5" transform="translate(613.53 97.4251)" fill="#172033">4.4×</text>
+<polyline points="67 56.5 79 58.5 91 54.5 103 58.5 115 54.5 127 58.5 139 54.5 151 58.5 163 54.5 175 58.5 187 54.5 199 58.5 211 54.5 223 58.5 235 54.5 247 58.5 259 54.5 271 58.5 283 54.5 295 58.5 307 54.5 319 58.5 331 54.5 343 58.5 355 54.5 367 58.5 379 54.5 391 58.5 403 54.5 415 58.5 427 54.5 439 58.5 451 54.5 463 58.5 475 54.5 487 58.5 499 54.5 511 58.5 523 54.5 535 58.5 547 54.5 559 58.5 571 54.5 583 58.5 595 54.5 607 58.5 619 54.5 631 58.5 643 54.5 655 58.5 667 54.5 679 58.5 691 54.5 703 58.5 706 56.5" fill="none" pointer-events="visible" stroke="#b7b9be" stroke-dasharray="3,3" class="zr1-cls-14"></polyline>
+<polyline points="67 64.5 79 66.5 91 62.5 103 66.5 115 62.5 127 66.5 139 62.5 151 66.5 163 62.5 175 66.5 187 62.5 199 66.5 211 62.5 223 66.5 235 62.5 247 66.5 259 62.5 271 66.5 283 62.5 295 66.5 307 62.5 319 66.5 331 62.5 343 66.5 355 62.5 367 66.5 379 62.5 391 66.5 403 62.5 415 66.5 427 62.5 439 66.5 451 62.5 463 66.5 475 62.5 487 66.5 499 62.5 511 66.5 523 62.5 535 66.5 547 62.5 559 66.5 571 62.5 583 66.5 595 62.5 607 66.5 619 62.5 631 66.5 643 62.5 655 66.5 667 62.5 679 66.5 691 62.5 703 66.5 706 64.5" fill="none" pointer-events="visible" stroke="#b7b9be" stroke-dasharray="3,3" class="zr1-cls-14"></polyline>
+<polygon points="67 56.5 79 58.5 91 54.5 103 58.5 115 54.5 127 58.5 139 54.5 151 58.5 163 54.5 175 58.5 187 54.5 199 58.5 211 54.5 223 58.5 235 54.5 247 58.5 259 54.5 271 58.5 283 54.5 295 58.5 307 54.5 319 58.5 331 54.5 343 58.5 355 54.5 367 58.5 379 54.5 391 58.5 403 54.5 415 58.5 427 54.5 439 58.5 451 54.5 463 58.5 475 54.5 487 58.5 499 54.5 511 58.5 523 54.5 535 58.5 547 54.5 559 58.5 571 54.5 583 58.5 595 54.5 607 58.5 619 54.5 631 58.5 643 54.5 655 58.5 667 54.5 679 58.5 691 54.5 703 58.5 706 56.5 706 64.5 703 66.5 691 62.5 679 66.5 667 62.5 655 66.5 643 62.5 631 66.5 619 62.5 607 66.5 595 62.5 583 66.5 571 62.5 559 66.5 547 62.5 535 66.5 523 62.5 511 66.5 499 62.5 487 66.5 475 62.5 463 66.5 451 62.5 439 66.5 427 62.5 415 66.5 403 62.5 391 66.5 379 62.5 367 66.5 355 62.5 343 66.5 331 62.5 319 66.5 307 62.5 295 66.5 283 62.5 271 66.5 259 62.5 247 66.5 235 62.5 223 66.5 211 62.5 199 66.5 187 62.5 175 66.5 163 62.5 151 66.5 139 62.5 127 66.5 115 62.5 103 66.5 91 62.5 79 66.5 67 64.5" fill="#fff" fill-opacity="0.8" class="zr1-cls-15"></polygon>
+<style ><![CDATA[
+.zr1-cls-8:hover {
+pointer-events:none;
+}
+.zr1-cls-9:hover {
+cursor:pointer;
+fill:rgba(5,165,115,1);
+}
+.zr1-cls-10:hover {
+cursor:pointer;
+fill:rgba(57,232,168,1);
+}
+.zr1-cls-11:hover {
+cursor:pointer;
+fill:rgba(136,63,255,1);
+}
+.zr1-cls-12:hover {
+cursor:pointer;
+fill:rgba(184,149,255,1);
+}
+.zr1-cls-13:hover {
+cursor:pointer;
+fill:rgba(40,108,255,1);
+}
+.zr1-cls-14:hover {
+cursor:pointer;
+}
+.zr1-cls-15:hover {
+cursor:pointer;
+fill:rgba(255,255,255,1);
+}
 
-  <!-- Panels -->
-  <g>
-    <text x="84.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Public Key and Sign</text>
-<rect x="232.5" y="99.0" width="277.5" height="20" rx="10" fill="#ecfdf5"/><text x="371.2" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">compact 2.6–3.8x · fast 3.0–4.6x faster</text>
-<line x1="84.0" y1="374.0" x2="510.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
-<line x1="84.0" y1="336.0" x2="510.0" y2="336.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="339.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">1,000</text>
-<line x1="84.0" y1="298.0" x2="510.0" y2="298.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="301.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">2,000</text>
-<line x1="84.0" y1="260.0" x2="510.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">3,000</text>
-<line x1="84.0" y1="222.0" x2="510.0" y2="222.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="225.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">4,000</text>
-<line x1="84.0" y1="184.0" x2="510.0" y2="184.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="187.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
-<line x1="84.0" y1="146.0" x2="510.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="76.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">6,000</text>
-<text transform="rotate(-90)" x="-260.0" y="37.0" text-anchor="middle" font-size="11" fill="#64748b">Thousand Cycles (lower is better)</text>
-<rect x="99.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="103.0" y="320.3" width="20.0" height="53.7" fill="#059669" rx="2"/>
-<text x="113.0" y="316.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,414</text>
-<rect x="127.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
-<rect x="131.0" y="330.0" width="20.0" height="44.0" fill="#34d399" rx="2"/>
-<text x="141.0" y="326.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,158</text>
-<rect x="159.0" y="212.3" width="20.0" height="161.7" fill="#7c3aed" rx="2"/>
-<text x="169.0" y="208.3" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,255</text>
-<text x="169.0" y="198.3" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.0x</text>
-<rect x="187.0" y="171.9" width="20.0" height="202.1" fill="#2563eb" rx="2"/>
-<text x="197.0" y="167.9" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">5,320</text>
-<text x="197.0" y="157.9" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.8x</text>
-<text x="155.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Public key</text>
-<rect x="241.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="245.0" y="317.1" width="20.0" height="56.9" fill="#059669" rx="2"/>
-<text x="255.0" y="313.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,498</text>
-<rect x="269.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
-<rect x="273.0" y="326.8" width="20.0" height="47.2" fill="#34d399" rx="2"/>
-<text x="283.0" y="322.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,242</text>
-<rect x="301.0" y="209.0" width="20.0" height="165.0" fill="#7c3aed" rx="2"/>
-<text x="311.0" y="205.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,343</text>
-<text x="311.0" y="195.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.9x</text>
-<rect x="329.0" y="166.5" width="20.0" height="207.5" fill="#2563eb" rx="2"/>
-<text x="339.0" y="162.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">5,461</text>
-<text x="339.0" y="152.5" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.6x</text>
-<text x="297.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Sign 64 B</text>
-<rect x="383.0" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="387.0" y="306.4" width="20.0" height="67.6" fill="#059669" rx="2"/>
-<text x="397.0" y="302.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,780</text>
-<rect x="411.0" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
-<rect x="415.0" y="316.1" width="20.0" height="57.9" fill="#34d399" rx="2"/>
-<text x="425.0" y="312.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">1,523</text>
-<rect x="443.0" y="198.0" width="20.0" height="176.0" fill="#7c3aed" rx="2"/>
-<text x="453.0" y="194.0" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">4,631</text>
-<text x="453.0" y="184.0" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">2.6x</text>
-<rect x="471.0" y="150.8" width="20.0" height="223.2" fill="#2563eb" rx="2"/>
-<text x="481.0" y="146.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">5,873</text>
-<text x="481.0" y="136.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.3x</text>
-<text x="439.0" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Sign 1,024 B</text>
-<line x1="84.0" y1="374.0" x2="510.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
-  </g>
-  <g>
-    <text x="614.0" y="114.0" font-size="14" font-weight="600" fill="#0f172a">Verify (valid signature)</text>
-<rect x="762.5" y="99.0" width="277.5" height="20" rx="10" fill="#ecfdf5"/><text x="901.2" y="113.0" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">compact 3.6–4.3x · fast 3.6–4.3x faster</text>
-<line x1="614.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="606.0" y="377.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">0</text>
-<line x1="614.0" y1="317.0" x2="1040.0" y2="317.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="606.0" y="320.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">5,000</text>
-<line x1="614.0" y1="260.0" x2="1040.0" y2="260.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="606.0" y="263.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">10,000</text>
-<line x1="614.0" y1="203.0" x2="1040.0" y2="203.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="606.0" y="206.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">15,000</text>
-<line x1="614.0" y1="146.0" x2="1040.0" y2="146.0" stroke="#f1f5f9" stroke-width="1"/>
-<text x="606.0" y="149.5" text-anchor="end" font-size="10" font-family="monospace" fill="#64748b">20,000</text>
-<text transform="rotate(-90)" x="-260.0" y="567.0" text-anchor="middle" font-size="11" fill="#64748b">Thousand Cycles (lower is better)</text>
-<rect x="664.5" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="668.5" y="325.4" width="20.0" height="48.6" fill="#059669" rx="2"/>
-<text x="678.5" y="321.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,261</text>
-<rect x="692.5" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
-<rect x="696.5" y="325.4" width="20.0" height="48.6" fill="#34d399" rx="2"/>
-<text x="706.5" y="321.4" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,261</text>
-<rect x="724.5" y="194.8" width="20.0" height="179.2" fill="#7c3aed" rx="2"/>
-<text x="734.5" y="190.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">15,718</text>
-<text x="734.5" y="180.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.7x</text>
-<rect x="752.5" y="163.8" width="20.0" height="210.2" fill="#2563eb" rx="2"/>
-<text x="762.5" y="159.8" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">18,438</text>
-<text x="762.5" y="149.8" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.3x</text>
-<text x="720.5" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Verify 64 B</text>
-<rect x="877.5" y="146.0" width="28.0" height="228.0" fill="#059669" fill-opacity="0.08"/>
-<rect x="881.5" y="323.5" width="20.0" height="50.5" fill="#059669" rx="2"/>
-<text x="891.5" y="319.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,428</text>
-<rect x="905.5" y="146.0" width="28.0" height="228.0" fill="#34d399" fill-opacity="0.08"/>
-<rect x="909.5" y="323.5" width="20.0" height="50.5" fill="#34d399" rx="2"/>
-<text x="919.5" y="319.5" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="800" fill="#0f172a">4,428</text>
-<rect x="937.5" y="192.1" width="20.0" height="181.9" fill="#7c3aed" rx="2"/>
-<text x="947.5" y="188.1" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">15,952</text>
-<text x="947.5" y="178.1" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">3.6x</text>
-<rect x="965.5" y="161.7" width="20.0" height="212.3" fill="#2563eb" rx="2"/>
-<text x="975.5" y="157.7" text-anchor="middle" font-size="8.5" font-family="monospace" font-weight="600" fill="#334155">18,619</text>
-<text x="975.5" y="147.7" text-anchor="middle" font-size="8" font-family="monospace" font-weight="700" fill="#64748b">4.2x</text>
-<text x="933.5" y="391.0" text-anchor="middle" font-size="11" font-weight="500" fill="#475569">Verify 1,024 B</text>
-<line x1="614.0" y1="374.0" x2="1040.0" y2="374.0" stroke="#cbd5e1" stroke-width="1"/>
-  </g>
+]]>
 
-  <!-- Clean footer -->
-  <line x1="24" y1="418" x2="1056" y2="418" stroke="#f1f5f9" stroke-width="1"/>
-  <text x="32" y="436" font-size="11" fill="#94a3b8">ARM DDI 0484B instruction costs (single-cycle multiplier), aligned buffers, RFC 8032 section 7.1 test 1 key</text>
-  <text x="32" y="452" font-size="11" fill="#94a3b8">§ wolfSSL&#x27;s fixed-base multiplication reads a 36,864-byte precomputed table (m0-crypto: 1,536 B compact, 12,288 B fast; Monocypher: 1,920 B).</text><text x="32" y="468" font-size="11" fill="#94a3b8">   Its only build without the table, ED25519_SMALL, also switches to byte-wise field arithmetic and is not shown.</text>
+</style>
+</svg>
+<text x="22" y="665" font-size="11.5" font-weight="400">Multiples are relative to m0-crypto compact.</text>
+<text x="22" y="682" font-size="11.5" font-weight="400">§ Default wolfSSL uses a 36,864 B precomputed table.</text>
+<text x="22" y="699" font-size="11.5" font-weight="400">Broken axes skip intermediate values. Labels show full counts.</text>
+<text x="22" y="716" font-size="11.5" font-weight="400">ED25519_SMALL uses 17.6× the cycles of default wolfSSL for key generation, 17.5× for 64 B signing, and 10.9× for 64 B</text>
+<text x="22" y="733" font-size="11.5" font-weight="400">verification.</text></g>
 </svg>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check and summarise the comparison board logs; write the board cycle charts.
 
-    python3 -I bench/board/compare_summary.py DATA_DIR [--charts]
+    uv run --no-project bench/board/compare_summary.py DATA_DIR [--charts]
 
 DATA_DIR holds compare-PRIMITIVE.log (bench/board/run_board.sh on the
 build_compare.sh images) and count-PRIMITIVE.csv (bench/count.py's cycles.csv for the
@@ -11,7 +11,7 @@ exactly those of gen_compare.py's table (each once), if a case does not have fiv
 to its min and max, if a board case has no aligned model row (or two), or if a board count is
 below the zero-wait model (the board image
 counts at most one SysTick wrap: a second would make a count 2^24 short). Prints, per case, the board count, the zero-wait model, the store
-model and their ratios. With --charts, writes bench/charts/PRIMITIVE/cycles_summary.svg.
+model and their ratios. With --charts, writes the ChaCha20-Poly1305 and BLAKE2s cycle charts.
 """
 import csv
 import os
@@ -110,7 +110,7 @@ for primitive in ("chacha20poly1305", "blake2s", "x25519"):
         if BASELINE in v and g[2] != "0":
             print("  ", g, {i: round(c / v[BASELINE], 3) for i, c in v.items() if i != BASELINE},
                   "(research:", ", ".join(RESEARCH) + ")")
-    if "--charts" in sys.argv:
+    if "--charts" in sys.argv and primitive != "x25519":
         rows = [r for r in rows if r.get("input", "rfc7748-6.1") == "rfc7748-6.1"]
         print("chart:", write_cycles_chart(primitive, rows, Path(ROOT) / "bench/charts" / primitive))
 sys.exit(status)
