@@ -17,7 +17,7 @@ The headers document the buffer, aliasing and alignment rules. In short:
 - **ChaCha20-Poly1305:** works in place. Decryption checks the tag before writing and leaves `out` unchanged on failure.
 - **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which the caller wipes afterwards.
 - **X25519:** `m0c_x25519(out, scalar, point)` per RFC 7748, with any alignment or overlap. It does not reject low-order points.
-- **Ed25519:** pure Ed25519 (no context, no prehash), with any alignment or overlap. The secret key is `seed || pk` (64 bytes), as in libsodium, and its public half must be the seed's public key. Verification decodes the public key as in RFC 8032 §5.1.3, requires S < L, and compares the canonical encoding of the computed point with the signature’s R bytes. This gives the same verdict as the cofactorless equation with the hash reduced modulo L (RFC 8032 §6). Every accepted signature also passes RFC 8032’s cofactored check. Verification runs in variable time. The compact and fast builds share one header. The fast build speeds up key generation and signing.
+- **Ed25519:** `pubkey`, `sign` and `verify` per RFC 8032, with any alignment or overlap. The 64-byte secret key is `seed || pk` from `m0c_ed25519_pubkey`, as in libsodium. Link the `compact` or the `fast` build, the `fast` version signs faster while using a bit more flash for precomputed tables.
 
 ## Performance
 
