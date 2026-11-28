@@ -7,9 +7,12 @@
  * or SP (bit 13); result[1] = peak stack bytes used below the call-site SP.
  * stack_snapshot[CC8_BYTES / 4] receives the CC8_BYTES below the call-site SP after return
  * (word i is at SP - CC8_BYTES + 4 i), so the caller can check that frames were cleared.
- * cc8_volatile[5] receives r1, r2, r3, r12 and lr as fn left them on return, so the
- * caller can check documented register clearing. They are saved into this
- * function's own frame (above the call-site SP), so the snapshot is not disturbed.
+ * cc8_volatile[6] receives r1, r2, r3, r12, lr and APSR (N, Z, C, V in bits 31-28) as fn
+ * left them on return, so the caller can check documented register and flag clearing. They
+ * are saved into this function's own frame (above the call-site SP), so the snapshot is not
+ * disturbed. APSR is read before this function's first flag-setting instruction.
+ * cc8_apsr_in (default 0) is written to APSR immediately before the call, so fn starts with
+ * the flags N, Z, C, V in its bits 31-28.
  * cc8_sp holds the call-site SP (the interrupt tests, tests/irq.c, read it).
  * Test image only.
  */
@@ -30,7 +33,10 @@ cc8_fn:
     .space 4
     .global cc8_volatile
 cc8_volatile:
-    .space 20
+    .space 24
+    .global cc8_apsr_in
+cc8_apsr_in:
+    .space 4
     .text
     .thumb_func
     .global check_call8
@@ -80,6 +86,9 @@ check_call8:
     ldr  r4, =cc8_fn
     ldr  r4, [r4]
     mov  r12, r4
+    ldr  r4, =cc8_apsr_in
+    ldr  r4, [r4]
+    msr  apsr, r4                /* no flag-setting instruction follows before the call */
     ldr  r4, =0x44444444
     ldr  r5, =0x55555555
     ldr  r6, =0x66666666
@@ -93,6 +102,8 @@ check_call8:
     str  r1, [sp, #12]
     mov  r1, lr
     str  r1, [sp, #20]
+    mrs  r1, apsr
+    str  r1, [sp, #24]
     /* r0 = return value (kept); changed-register mask in r1 */
     movs r1, #0
     ldr  r2, =0x44444444
@@ -187,6 +198,8 @@ check_call8:
     str  r2, [r3, #12]
     ldr  r2, [sp, #20]
     str  r2, [r3, #16]
+    ldr  r2, [sp, #24]
+    str  r2, [r3, #20]
     add  sp, #28
     pop  {r4-r7}
     mov  r8, r4

@@ -6,7 +6,7 @@
 
 void semihost_write0(const char *s);
 int check_call8(void *fn, const uint32_t args[8], uint32_t result[2]);
-extern uint32_t cc8_volatile[5];
+extern uint32_t cc8_volatile[6];
 
 void *memcpy(void *d, const void *s, size_t n);
 void *memset(void *d, int c, size_t n);

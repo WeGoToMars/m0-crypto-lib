@@ -175,7 +175,7 @@ void irq_init(void) {
 int irq_void;
 int irq_calls;
 static uint8_t ref[OUT_MAX];
-static uint32_t ref_vol[5];
+static uint32_t ref_vol[6];
 static int ref_r;
 static int run(const char *what, void *fn, const uint32_t args[8], void (*setup)(void),
                 const void *out, size_t len, uint32_t first, uint32_t every, int late) {

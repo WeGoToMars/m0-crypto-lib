@@ -14,7 +14,7 @@
 
 void semihost_write0(const char *s);
 int check_call8(void *fn, const uint32_t args[8], uint32_t result[2]);
-extern uint32_t cc8_volatile[5];   /* r1, r2, r3, r12, lr as fn returned them */
+extern uint32_t cc8_volatile[6];   /* r1, r2, r3, r12, lr, APSR as fn returned them */
 /* Built with CC8_BYTES = 2048: word i is at SP - 2048 + 4 i. */
 #define SNAP_WORDS 512
 extern uint32_t stack_snapshot[SNAP_WORDS];
