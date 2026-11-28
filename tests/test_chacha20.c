@@ -8,6 +8,10 @@
 void semihost_write0(const char *s);
 int check_call(uint8_t *out, const uint8_t *in, size_t len, const uint8_t *key,
                const uint8_t *nonce, uint32_t counter, uint32_t result[3]);
+int check_call8(void *fn, const uint32_t args[8], uint32_t result[2]);
+extern uint32_t cc8_volatile[6];   /* r1, r2, r3, r12, lr, APSR as fn returned them */
+extern uint32_t cc8_apsr_in;       /* APSR set just before the call */
+extern uint32_t stack_snapshot[128];
 
 /* Freestanding helpers (the compiler may emit calls to these). */
 void *memcpy(void *d, const void *s, size_t n) {
@@ -210,8 +214,85 @@ static void test_pyca_counters(void) {
     }
 }
 
+/* Registers, flags and stack window at return (ChaCha20Xor.Result), through check_call8:
+ * r12 = the function pointer at entry, r4-r11 = sentinels, 512 bytes painted 0xa5 below the
+ * call-site SP (stack_snapshot word i at SP - 512 + 4 i). The flags at entry are each seed in
+ * turn, none of them the expected pattern. Accepted: r0 = 0, NZCV N0 Z1 V0 with C set exactly
+ * when len % 64 = 0, and after a non-empty call r1-r3, r12 and the 140-byte frame
+ * [SP-176, SP-36) zero and out = the reference. len = 0 and counter overflow: r0 = 0 or -1,
+ * NZCV 0110 or 1010, r1-r3 and r12 as at entry, out and the frame as at entry. Always: the 36
+ * bytes [SP-36, SP) hold r8-r11, r4-r7 and LR (an odd address in check_call8). */
+static void flags_case(const char *what, size_t len, unsigned in_off, unsigned out_off,
+                       uint32_t counter) {
+    static const uint32_t seeds[] = {0x00000000u, 0xf0000000u};
+    static const uint32_t saved[8] = {0x88888888u, 0x99999999u, 0xaaaaaaaau, 0xbbbbbbbbu,
+                                      0x44444444u, 0x55555555u, 0x66666666u, 0x77777777u};
+    int accept = counter == 0 || len == 0 || (uint32_t)((len - 1) >> 6) <= ~counter;
+    uint32_t want_r0 = accept ? 0 : 0xffffffffu;
+    uint32_t want_nzcv = !accept ? 0xa : (len % 64 == 0) ? 0x6 : 0x4;
+    for (unsigned si = 0; si < sizeof seeds / sizeof seeds[0]; si++) {
+        uint8_t key[32], nonce[12];
+        fill(key, 32);
+        fill(nonce, 12);
+        fill(inbuf, sizeof inbuf);
+        fill(outbuf, sizeof outbuf);
+        uint8_t *in = inbuf + GUARD + in_off, *out = outbuf + GUARD + out_off;
+        static uint8_t before[sizeof outbuf];
+        memcpy(before, outbuf, sizeof outbuf);
+        if (accept && len) ref_chacha20_xor(refbuf, in, len, key, nonce, counter);
+        uint32_t args[8] = {(uint32_t)out, (uint32_t)in, (uint32_t)len, (uint32_t)key,
+                            (uint32_t)nonce, counter, 0, 0}, res[2];
+        cc8_apsr_in = seeds[si];
+        uint32_t r = (uint32_t)check_call8((void *)m0c_chacha20_xor, args, res);
+        uint32_t id = (uint32_t)len << 8 | in_off << 4 | out_off;
+        check(r == want_r0, what, r, id);
+        check(cc8_volatile[5] >> 28 == want_nzcv, "flags at return", cc8_volatile[5], id);
+        check(res[0] == 0, "callee-saved registers / sp (flags)", res[0], id);
+        int busy = accept && len;
+        uint32_t entry[4] = {args[1], args[2], args[3], (uint32_t)(void *)m0c_chacha20_xor};
+        for (int i = 0; i < 4; i++)
+            check(cc8_volatile[i] == (busy ? 0 : entry[i]), "r1-r3 r12 at return", cc8_volatile[i], id);
+        int frame_ok = 1;
+        for (int i = 84; i < 119; i++)
+            if (stack_snapshot[i] != (busy ? 0 : 0xa5a5a5a5u)) frame_ok = 0;
+        check(frame_ok, "frame at return", (uint32_t)busy, id);
+        for (int i = 0; i < 8; i++)
+            check(stack_snapshot[119 + i] == saved[i], "saved register word", stack_snapshot[119 + i], id);
+        uint32_t lr = stack_snapshot[127], cc = (uint32_t)(void *)check_call8 & ~1u;
+        check((lr & 1) && lr > cc && lr < cc + 0x100, "saved LR word", lr, id);
+        if (busy) {
+            check(memeq(out, refbuf, len), "output vs reference (flags)", (uint32_t)len, id);
+            check(memeq(outbuf, before, (size_t)(out - outbuf)) &&
+                  memeq(out + len, before + (out - outbuf) + len, sizeof outbuf - (out - outbuf) - len),
+                  "bytes outside out unchanged (flags)", (uint32_t)len, id);
+        } else {
+            check(memeq(outbuf, before, sizeof outbuf), "out unchanged (flags)", (uint32_t)len, id);
+        }
+    }
+    cc8_apsr_in = 0;
+}
+
+static void test_flags(void) {
+    /* C1: len = 0 at counters 0 and 0xffffffff, odd in and out */
+    flags_case("C1 empty", 0, 1, 3, 0);
+    flags_case("C1 empty", 0, 3, 1, 0xffffffffu);
+    /* C2, C3: lengths that are not and are multiples of 64, aligned and misaligned by 1-3 */
+    static const size_t lens[] = {63, 65, 127, 64, 128};
+    for (size_t li = 0; li < sizeof lens / sizeof lens[0]; li++)
+        for (unsigned io = 0; io < 4; io++)
+            for (unsigned oo = 0; oo < 4; oo++)
+                flags_case(lens[li] % 64 ? "C2 accepted" : "C3 accepted", lens[li], io, oo, 1);
+    /* C4: counter overflow */
+    flags_case("C4 overflow", 65, 0, 0, 0xffffffffu);
+    flags_case("C4 overflow", 129, 1, 2, 0xfffffffeu);
+    /* C5: accepted at the counter boundary */
+    flags_case("C5 boundary", 64, 0, 0, 0xffffffffu);
+    flags_case("C5 boundary", 1, 2, 3, 0xffffffffu);
+}
+
 int main(void) {
     test_vectors();
+    test_flags();
     test_pyca_counters();
     test_differential();
     test_counter_edges();

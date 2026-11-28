@@ -2,7 +2,9 @@
  * with -icount). Test image only. Every call is compared with the same call without interrupts
  * while SysTick exceptions land at every instruction of it, and periodically, and the handler
  * overwrites the stack below the interrupted SP (tests/irq.c, tests/irq.S). The uninterrupted
- * digests are checked against tests/blake2s_vectors.h. */
+ * digests are checked against tests/blake2s_vectors.h, and the context final leaves is zero;
+ * the comparison carries that to the interrupted calls, whose exceptions are checked to have
+ * landed on each of final's wipe stores. */
 #include "irq.h"
 #include "m0crypto/blake2s.h"
 #include "blake2s_vectors.h"
@@ -75,6 +77,29 @@ int main(void) {
         setup();
         m0c_blake2s_final(&io.c, io.out);
         check(memeq(io.out, b2v_digest[fin[k]], 32), "final digest", fin[k], 0);
+        int zero = 1;
+        for (size_t i = 0; i < sizeof io.c; i++) zero &= ((const uint8_t *)&io.c)[i] == 0;
+        check(zero, "final context zero", fin[k], 0);
+    }
+    /* The wipe stores `stm r4!, {r0-r3}` (0xc40f) of final, and the exceptions that landed on
+     * them (each one's stacked return PC was that store). */
+    {
+        uint32_t f0 = (uint32_t)m0c_blake2s_final & ~1u;
+        const uint16_t *p = (const uint16_t *)f0;
+        const uint16_t *e = (const uint16_t *)((uint32_t)irq_end_m0c_blake2s_final & ~1u);
+        uint32_t n = 0, hit = 0;
+        semihost_write0("final wipe stores (offset in final, exception landed):");
+        for (; p < e; p++) {
+            if (*p != 0xc40f) continue;
+            n++;
+            hit += irq_seen(p) != 0;
+            semihost_write0(" ");
+            put_hex((uint32_t)p - f0);
+            semihost_write0(irq_seen(p) ? " yes" : " no");
+        }
+        semihost_write0("\n");
+        check(n == 7, "final wipe stores", n, 7);
+        check(hit == n, "exceptions at every wipe store", hit, n);
     }
     irq_summary();
     return report();

@@ -12,8 +12,10 @@
  *   only *c, out (final) and its stack, within the stack size listed below.
  * - Clean-up: before it returns, the function erases every temporary value it
  *   computed from the message or the hash state, so none is left on the stack.
- *   The hash state and up to 64 message bytes stay in *c: if the message is
- *   secret, wipe *c yourself when you no longer need it. If an interrupt
+ *   final also zeroes all 112 bytes of *c. Until final, *c holds the hash state
+ *   and up to 64 message bytes. If you abandon a stream containing secret data,
+ *   clear the context *before* reusing or discarding it. Init alone does not
+ *   erase the old buffered bytes. If an interrupt
  *   arrives during the call, the processor saves some working values on the
  *   stack, and this erasing does not cover those copies.
  * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
@@ -40,9 +42,9 @@ extern "C" {
  * compiler aligns it:
  *     m0c_blake2s_ctx ctx;
  *     m0c_blake2s_init(&ctx);
- * Storage you provide yourself must be at least 4-byte aligned. Holds the
- * chain value and up to 64 buffered input bytes; wipe after use if the input
- * is secret.
+ * Storage you provide yourself must be at least 4-byte aligned. From init to
+ * final it holds the chain value and up to 64 buffered input bytes; final
+ * zeroes it.
  */
 typedef struct {
     uint32_t h[8];
@@ -78,13 +80,12 @@ void m0c_blake2s_init(m0c_blake2s_ctx *c);
 void m0c_blake2s_update(m0c_blake2s_ctx *c, const uint8_t *p, size_t n);
 
 /*
- * Writes the 32-byte BLAKE2s-256 digest of the absorbed bytes to out and
- * consumes *c.
+ * Writes the 32-byte BLAKE2s-256 digest of the absorbed bytes to out, then
+ * zeroes all 112 bytes of *c.
  *
  * Buffers: out may have any alignment and must not overlap *c.
  * Stack:   160 bytes.
  * Caution: Do not pass *c to update or final again without re-running init.
- *          Wipe *c if the hashed input was secret.
  */
 void m0c_blake2s_final(m0c_blake2s_ctx *c, uint8_t out[32]);
 

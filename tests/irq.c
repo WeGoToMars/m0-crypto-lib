@@ -259,6 +259,13 @@ void irq_summary(void) {
           t.prologue, t.epilogue);
 }
 
+int irq_seen(const void *pc) {
+    uint32_t a = (uint32_t)pc & ~1u, lo = (uint32_t)irq_text_lo;
+    if (a < lo || a >= (uint32_t)irq_text_hi) return 0;
+    uint32_t h = (a - lo) / 2;
+    return h < TEXT_MAX / 2 && ((seen[h / 8] >> (h % 8)) & 1);
+}
+
 int report(void) {
     semihost_write0("checks ");
     put_dec(checks);

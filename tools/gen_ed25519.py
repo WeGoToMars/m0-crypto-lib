@@ -879,7 +879,8 @@ def abi_enter(g, size):
 
 
 def abi_leave(g, size, wipe=None):
-    """Optionally zero the frame and the deepest callee stack (wipe = callee bytes)."""
+    """Optionally zero the frame and the deepest callee stack (wipe = callee bytes). With a wipe
+    (pubkey and sign, which return void) r0 and lr are zero at return as well."""
     if wipe:
         total = size + wipe
         assert total % 8 == 0
@@ -890,9 +891,9 @@ def abi_leave(g, size, wipe=None):
             rest -= step
         lp = g.local('wipe')
         assert total // 8 < 256
-        g('mov r12, r0', 'movs r1, #0', 'movs r2, #0', 'add r0, sp, #0', f'movs r3, #{total // 8}')
+        g('movs r1, #0', 'mov lr, r1', 'movs r2, #0', 'add r0, sp, #0', f'movs r3, #{total // 8}')
         g.label(lp)
-        g('stm r0!, {r1, r2}', 'subs r3, #1', f'bne {lp}', 'mov r0, r12')
+        g('stm r0!, {r1, r2}', 'subs r3, #1', f'bne {lp}', 'movs r0, #0')
         rest = wipe
         while rest:
             step = min(rest, 508)

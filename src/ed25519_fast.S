@@ -7439,8 +7439,8 @@ m0c_ed25519_pubkey:
 	bl m0c_ge_compress
 	sub sp, #508  @ wipe
 	sub sp, #244  @ wipe
-	mov r12, r0
 	movs r1, #0
+	mov lr, r1
 	movs r2, #0
 	add r0, sp, #0
 	movs r3, #128
@@ -7448,7 +7448,7 @@ m0c_ed25519_pubkey:
 	stm r0!, {r1, r2}
 	subs r3, #1
 	bne .Lwipe104
-	mov r0, r12
+	movs r0, #0
 	add sp, #508  @ wipe
 	add sp, #244  @ wipe
 	add sp, #272
@@ -7683,8 +7683,8 @@ m0c_ed25519_sign:
 	strb r1, [r2, #31]
 	sub sp, #508  @ wipe
 	sub sp, #244  @ wipe
-	mov r12, r0
 	movs r1, #0
+	mov lr, r1
 	movs r2, #0
 	add r0, sp, #0
 	movs r3, #153
@@ -7692,7 +7692,7 @@ m0c_ed25519_sign:
 	stm r0!, {r1, r2}
 	subs r3, #1
 	bne .Lwipe105
-	mov r0, r12
+	movs r0, #0
 	add sp, #508  @ wipe
 	add sp, #244  @ wipe
 	add sp, #472

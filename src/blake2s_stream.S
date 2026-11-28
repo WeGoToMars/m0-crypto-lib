@@ -25,8 +25,8 @@
  * every path (r4-r7 are restored from the stack; r12 is zero after a compression,
  * otherwise untouched). The copy helper may return copied data in r3 (and the inline
  * byte loop leaves a byte there); update's exit clears it. The frames of update, final
- * and copy hold only saved registers and public values. The context (h, buf, count,
- * used) is caller memory and is not cleared; final consumes it.
+ * and copy hold only saved registers and public values. Between init and final the
+ * context (h, count, buf, used) holds the stream; final zeroes all 112 bytes of it.
  */
 #ifndef M0C_UNIT
 #error "assemble src/m0crypto_blake2s.S (one relocation-free unit), not this file"
@@ -46,6 +46,9 @@
 
 .if CTX_H != 0 || CTX_COUNT != CTX_H + 32
 .error "init stores h then count with consecutive STMs"
+.endif
+.if CTX_USED + 8 != 7 * 16
+.error "final's wipe covers 7 x 16 bytes: the whole context"
 .endif
 
 /* Nonfinal block at r1 (ctx in r4): count += 64; compress(h, r1, count, f0 = 0).
@@ -177,8 +180,8 @@ m0c_blake2s_update:
 /* void m0c_blake2s_final(m0c_blake2s_ctx *c, uint8_t out[32]).
  * r4 = c, r5 = out, r6 = padding index (starts at used). Compresses the pending
  * block, zero padded, with t = count + used and f0 = 0xffffffff, then writes h
- * in little-endian order. ctx->count and ctx->used are left stale: final consumes
- * the context. */
+ * in little-endian order, then zeroes the whole 112-byte context (r4 = c). The exit
+ * starts with subs r0, r0, r0, which also sets C and V: NZCV is 0110 on both paths. */
 .p2align 2
 .global m0c_blake2s_final
 .type m0c_blake2s_final,%function
@@ -220,6 +223,7 @@ m0c_blake2s_final:
     stm r5!, {r0-r3}
     ldm r4!, {r0-r3}
     stm r5!, {r0-r3}
+    subs r4, #32                /* back to c for the wipe (the byte path keeps r4 = c) */
     b .Lb2f_return
 .Lb2f_out_bytes:
     movs r6, #0
@@ -230,10 +234,13 @@ m0c_blake2s_final:
     cmp r6, #DIGEST_BYTES
     bne .Lb2f_out_byte
 .Lb2f_return:
-    movs r0, #0                 /* no digest word or byte left in r0-r3 */
+    subs r0, r0, r0             /* r0 = 0, N0 Z1 C1 V0: no digest word or byte left in r0-r3 */
     movs r1, #0
     movs r2, #0
     movs r3, #0
+    .rept 7                     /* zero the 112-byte context, h to the padding after used */
+    stm r4!, {r0-r3}
+    .endr
     add sp, #FRAME_PAD
     pop {r4-r7,pc}
 .size m0c_blake2s_final,.-m0c_blake2s_final

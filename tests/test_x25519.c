@@ -6,7 +6,9 @@
  *   -DX25519_ITER_1M.
  * - Every alignment of the three pointers and the overlaps include/m0crypto/x25519.h allows.
  * - Guard bytes around out.
- * - The AAPCS, register-clearing, stack-depth and stack-clearing statements of the header. */
+ * - The AAPCS, register-clearing, stack-depth and stack-clearing statements of the header.
+ * - The registers and flags at return of the proofs' X25519.Result: r0-r3 and r12 zero and
+ *   APSR N0 Z1 C1 V0, for any inputs and entry flags (test_flags). */
 #include <stddef.h>
 #include <stdint.h>
 #include "m0crypto/x25519.h"
@@ -15,6 +17,7 @@
 void semihost_write0(const char *s);
 int check_call8(void *fn, const uint32_t args[8], uint32_t result[2]);
 extern uint32_t cc8_volatile[6];   /* r1, r2, r3, r12, lr, APSR as fn returned them */
+extern uint32_t cc8_apsr_in;       /* APSR check_call8 sets before the call */
 /* Built with CC8_BYTES = 1024: word i is at SP - 1024 + 4 i. */
 #define SNAP_WORDS 256
 extern uint32_t stack_snapshot[SNAP_WORDS];
@@ -196,11 +199,70 @@ static void test_abi(void) {
     }
 }
 
+/* Registers and flags at return: r0-r3 and r12 zero and APSR NZCV = 0110 (N0 Z1 C1 V0, the flags
+ * of the final subs r0, r0, r0), whatever the inputs and the entry flags. Before that instruction
+ * the carry is bit 7 of out[30], from the last byte shift of the output store, so the cases
+ * cover both values of that bit. Each call runs once with every entry flag clear and once with
+ * every one set. */
+static void flags_call(uint8_t *out, const uint8_t *scalar, const uint8_t *point,
+                       const uint8_t *init, const uint8_t *want, const char *what, uint32_t tag) {
+    static const uint32_t apsr_in[] = {0x00000000u, 0xf0000000u};
+    for (unsigned a = 0; a < 2; a++) {
+        uint32_t args[8] = {0}, res[2];
+        if (init) memcpy(out, init, 32);   /* in place: out is also an input */
+        args[0] = (uint32_t)out;
+        args[1] = (uint32_t)scalar;
+        args[2] = (uint32_t)point;
+        cc8_apsr_in = apsr_in[a];
+        int r = check_call8((void *)m0c_x25519, args, res);
+        uint32_t t = tag << 4 | a;
+        check(r == 0, what, t, (uint32_t)r);
+        check(res[0] == 0, what, t, res[0]);
+        check(cc8_volatile[0] == 0 && cc8_volatile[1] == 0 && cc8_volatile[2] == 0 &&
+              cc8_volatile[3] == 0, what, t, cc8_volatile[0] | cc8_volatile[1] |
+              cc8_volatile[2] | cc8_volatile[3]);
+        check(cc8_volatile[5] >> 28 == 0x6, what, t, cc8_volatile[5]);
+        check(memeq(out, want, 32), what, t, 0);
+    }
+    cc8_apsr_in = 0;
+}
+
+static void flags_disjoint(const struct x25519_vec *v, size_t oo, const char *what, uint32_t tag) {
+    memset(obuf, FILL, sizeof obuf);
+    memcpy(sbuf + GUARD + 1, v->scalar, 32);
+    memcpy(pbuf + GUARD + 2, v->point, 32);
+    flags_call(obuf + GUARD + oo, sbuf + GUARD + 1, pbuf + GUARD + 2, 0, v->shared, what, tag);
+    check(out_ok(oo, v->shared), what, tag, 1);
+}
+
+static void test_flags(void) {
+    /* X1: RFC 7748 5.2 vectors 1 and 2, out aligned and odd. */
+    for (unsigned i = 0; i < 2; i++)
+        for (size_t oo = 0; oo < 4; oo += 3)
+            flags_disjoint(&x25519_vecs[i], oo, "flags RFC 5.2", i << 4 | (uint32_t)oo);
+    /* X2 and X3: the first vector whose out[30] has bit 7 clear, and the first with it set. */
+    for (unsigned bit = 0; bit < 2; bit++) {
+        unsigned i = 0;
+        while (i < X25519_VEC_COUNT && ((x25519_vecs[i].shared[30] >> 7) & 1) != bit) i++;
+        check(i < X25519_VEC_COUNT, "flags out[30] bit 7 case exists", bit, i);
+        if (i < X25519_VEC_COUNT)
+            flags_disjoint(&x25519_vecs[i], 0, bit ? "flags out[30] bit 7 set" :
+                           "flags out[30] bit 7 clear", i);
+    }
+    /* X4: out = scalar = point, on k = u = 9 (RFC 7748 5.2 iteration 1, out[30] bit 7 clear). */
+    static const uint8_t nine[32] = {9};
+    static uint8_t inplace[32] __attribute__((aligned(4)));
+    check(!(x25519_iter_1[30] & 0x80), "flags in-place case has out[30] bit 7 clear", 0,
+          x25519_iter_1[30]);
+    flags_call(inplace, inplace, inplace, nine, x25519_iter_1, "flags in place", 0);
+}
+
 int main(void) {
     test_vectors();
     test_alignment();
     test_overlap();
     test_abi();
+    test_flags();
     test_iterate();
     semihost_write0("vectors: ");
     put_hex(X25519_VEC_COUNT);

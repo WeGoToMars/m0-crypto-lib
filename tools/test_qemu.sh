@@ -53,7 +53,7 @@ IMAGES=""
 if has chacha20poly1305; then
 IMAGES="$IMAGES test_chacha20 test_aead"
 link test_chacha20 "$O/startup.S.o" "$O/m0crypto_chacha20poly1305.S.o" "$O/check_call.S.o" \
-    "$O/ref_chacha20.c.o" "$O/test_chacha20.c.o"
+    "$O/check_call8.S.o" "$O/ref_chacha20.c.o" "$O/test_chacha20.c.o"
 # The Poly1305 entry points are local symbols of the release object (not exported). test_aead
 # calls them directly, so its link defines each name as m0c_chacha20_xor (offset 0, Thumb bit
 # set) plus the function's offset in the same object: the test runs the release bytes unchanged.

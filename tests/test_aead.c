@@ -5,10 +5,13 @@
 #include <stdint.h>
 #include "m0crypto/chacha20poly1305.h"
 #include "aead_vectors.h"
+#include "aead_flag_vectors.h"
 
 void semihost_write0(const char *s);
 int check_call8(void *fn, const uint32_t args[8], uint32_t result[2]);
 extern uint32_t cc8_volatile[6];   /* r1, r2, r3, r12, lr, APSR as fn returned them */
+extern uint32_t cc8_apsr_in;       /* APSR set just before the call */
+extern uint32_t cc8_sp;            /* the call-site SP, where the four stacked arguments lie */
 extern uint32_t stack_snapshot[128];
 
 /* Internal Poly1305 entry points (src/chacha20poly1305.S): local symbols of the release object,
@@ -270,8 +273,128 @@ static void test_abi(void) {
     }
 }
 
+/* Registers and flags at return (Aead.RetPost), through check_call8 with r12 = the function
+ * pointer and each seed in turn as the flags at entry: r1-r3 and r12 zero and NZCV 0110 on
+ * every path. C7 encrypt and C8 decrypt on the RFC 8439 2.8.2 vector and the boundary vectors
+ * (lengths 0, 1, 64, 65, AAD 0 and 13); C9 decrypt with a flipped tag bit, in place and with
+ * separate buffers: r0 = M0C_ERR_AUTH, out and its guard bytes unchanged. */
+static void abi_flags(const char *what, uint32_t r, uint32_t want, uint32_t res0, uint32_t id) {
+    check(r == want, what, r, id);
+    check(res0 == 0, "flags case regs", res0, id);
+    check(volatile_nonzero(0) == 0, "flags case r1-r3 r12 cleared", id, volatile_nonzero(0));
+    check(cc8_volatile[5] >> 28 == 0x6, "flags at return", cc8_volatile[5], id);
+}
+
+static void flags_vec(uint32_t id, const uint8_t *key, const uint8_t *nonce, const uint8_t *aad,
+                      size_t alen, const uint8_t *pt, size_t len, const uint8_t *ct,
+                      const uint8_t *tg) {
+    static const uint32_t seeds[] = {0x00000000u, 0xf0000000u};
+    for (unsigned si = 0; si < sizeof seeds / sizeof seeds[0]; si++) {
+        uint32_t sid = id << 4 | si, res[2], r;
+        uint8_t tag[16], bad[16];
+        uint8_t *in = bufa + GUARD + 3, *out = bufb + GUARD + 1;
+        uint32_t args[8] = {(uint32_t)out, (uint32_t)tag, (uint32_t)in, (uint32_t)len,
+                            (uint32_t)aad, (uint32_t)alen, (uint32_t)key, (uint32_t)nonce};
+        /* C7 */
+        memset(bufa, 0xee, sizeof bufa);
+        memset(bufb, 0xee, sizeof bufb);
+        memcpy(in, pt, len);
+        cc8_apsr_in = seeds[si];
+        r = (uint32_t)check_call8((void *)m0c_chacha20poly1305_encrypt, args, res);
+        abi_flags("C7 enc ret", r, M0C_OK, res[0], sid);
+        check(memeq(out, ct, len) && memeq(tag, tg, 16), "C7 enc ct and tag", sid, (uint32_t)len);
+        /* C8 */
+        memset(bufb, 0x5a, sizeof bufb);
+        memcpy(in, ct, len);
+        args[1] = (uint32_t)tg;
+        cc8_apsr_in = seeds[si];
+        r = (uint32_t)check_call8((void *)m0c_chacha20poly1305_decrypt, args, res);
+        abi_flags("C8 dec ret", r, M0C_OK, res[0], sid);
+        check(memeq(out, pt, len), "C8 dec pt", sid, (uint32_t)len);
+        /* C9 */
+        memcpy(bad, tg, 16);
+        bad[(id + si) & 15] ^= 0x10;
+        args[1] = (uint32_t)bad;
+        for (int inplace = 0; inplace < 2; inplace++) {
+            memset(bufa, 0xee, sizeof bufa);
+            memset(bufb, 0x5a, sizeof bufb);
+            memcpy(in, ct, len);
+            args[0] = inplace ? (uint32_t)in : (uint32_t)out;
+            cc8_apsr_in = seeds[si];
+            r = (uint32_t)check_call8((void *)m0c_chacha20poly1305_decrypt, args, res);
+            abi_flags("C9 reject ret", r, (uint32_t)M0C_ERR_AUTH, res[0], sid << 1 | (uint32_t)inplace);
+            check(inplace ? allbyte(bufa, 0xee, GUARD + 3) && memeq(in, ct, len) &&
+                            allbyte(in + len, 0xee, sizeof bufa - GUARD - 3 - len)
+                          : allbyte(bufb, 0x5a, sizeof bufb),
+                  "C9 reject out and guards unchanged", sid << 1 | (uint32_t)inplace, (uint32_t)len);
+        }
+    }
+    cc8_apsr_in = 0;
+}
+
+static void test_flags(void) {
+    const struct aead_vec *v = &aead_vecs[0];   /* RFC 8439 2.8.2 */
+    check(v->source == 0 && v->valid && v->len == 114 && v->aad_len == 12, "rfc 2.8.2 vector", 0, 0);
+    flags_vec(0, V(v->key), V(v->nonce), V(v->aad), v->aad_len, V(v->in), v->len, V(v->ct), V(v->tag));
+    uint8_t key[32], nonce[12], aad[13], pt[FV_MAXLEN];
+    for (int i = 0; i < 32; i++) key[i] = (uint8_t)(0x40 + i);
+    for (int i = 0; i < 12; i++) nonce[i] = (uint8_t)(0x70 + i);
+    for (int i = 0; i < 13; i++) aad[i] = (uint8_t)(0xa0 + i);
+    for (int i = 0; i < FV_MAXLEN; i++) pt[i] = (uint8_t)(7 * i + 1);
+    for (unsigned i = 0; i < sizeof flag_vecs / sizeof flag_vecs[0]; i++) {
+        const struct flag_vec *f = &flag_vecs[i];
+        flags_vec(i + 1, key, nonce, aad, f->aad_len, pt, f->len, f->ct, f->tag);
+    }
+}
+
+/* C10, C11: decryption of the RFC 8439 2.8.2 vector with `tag` in the code (base + 0x38, base
+ * = m0c_chacha20_xor) and on the four stacked argument words (the call-site SP, learnt from a
+ * first call at the same depth and checked after the second): rejected, out unchanged,
+ * r1-r3 and r12 zero, NZCV 0110. Prints the tag address and its 16 bytes. */
+static void put_bytes(const uint8_t *p, size_t n) {
+    char b[3] = "00";
+    for (size_t i = 0; i < n; i++) {
+        b[0] = "0123456789abcdef"[p[i] >> 4];
+        b[1] = "0123456789abcdef"[p[i] & 15];
+        semihost_write0(b);
+    }
+}
+
+static void tag_outside(const char *what, int on_args) {
+    const struct aead_vec *v = &aead_vecs[0];
+    uint8_t *in = bufa + GUARD, *out = bufb + GUARD;
+    const uint8_t *tagp = (const uint8_t *)(((uint32_t)(void *)m0c_chacha20_xor & ~1u) + 0x38);
+    uint32_t args[8] = {(uint32_t)out, 0, (uint32_t)in, v->len, (uint32_t)V(v->aad), v->aad_len,
+                        (uint32_t)V(v->key), (uint32_t)V(v->nonce)}, res[2], r = 0;
+    uint8_t seen[16];
+    for (int pass = 0; pass < 2; pass++) {
+        if (on_args) tagp = pass ? (const uint8_t *)cc8_sp : V(v->tag);
+        else if (!pass) continue;
+        memset(bufa, 0xee, sizeof bufa);
+        memset(bufb, 0x5a, sizeof bufb);
+        memcpy(in, V(v->ct), v->len);
+        args[1] = (uint32_t)tagp;
+        /* the bytes `tag` names during the call: code, or args[4..7] little-endian */
+        for (int i = 0; i < 16; i++)
+            seen[i] = on_args ? (uint8_t)(args[4 + i / 4] >> (8 * (i % 4))) : tagp[i];
+        r = (uint32_t)check_call8((void *)m0c_chacha20poly1305_decrypt, args, res);
+    }
+    if (on_args) check(cc8_sp == (uint32_t)tagp, "C11 tag is the call-site SP", cc8_sp, (uint32_t)tagp);
+    abi_flags(what, r, (uint32_t)M0C_ERR_AUTH, res[0], (uint32_t)tagp);
+    check(allbyte(bufb, 0x5a, sizeof bufb), "tag outside: out unchanged", (uint32_t)tagp, 0);
+    semihost_write0(what);
+    semihost_write0(": tag ");
+    put_hex((uint32_t)tagp);
+    semihost_write0(" bytes ");
+    put_bytes(seen, 16);
+    semihost_write0("\n");
+}
+
 int main(void) {
     test_poly();
+    test_flags();
+    tag_outside("C10 tag in code", 0);
+    tag_outside("C11 tag on stacked args", 1);
     test_poly_abi();
     test_aead();
     test_abi();

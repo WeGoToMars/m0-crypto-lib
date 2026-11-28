@@ -3353,7 +3353,7 @@ m0c_x25519:
 	stm r0!, {r1-r5}
 	stm r0!, {r1-r5}
 	add sp, #480
-	movs r0, #0
+	subs r0, r0, r0
 	mov r12, r0
 	pop {r4-r7}
 	mov r8, r4

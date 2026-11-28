@@ -677,7 +677,8 @@ def emit_x25519(g):
       'movs r5, #0', 'add r0, sp, #0')
     for _ in range(WIPE_WORDS // 5):
         g('stm r0!, {r1-r5}')
-    g(f'add sp, #{CALLEE_STACK + LFRAME}', 'movs r0, #0', 'mov r12, r0',
+    # subs, not movs: r0 = 0 and N0 Z1 C1 V0, so no flag of the output store survives.
+    g(f'add sp, #{CALLEE_STACK + LFRAME}', 'subs r0, r0, r0', 'mov r12, r0',
       'pop {r4-r7}', 'mov r8, r4', 'mov r9, r5', 'mov r10, r6', 'mov r11, r7',
       'pop {r4-r7, pc}')
     g.endfunc(name)

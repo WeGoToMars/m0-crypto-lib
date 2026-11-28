@@ -54,4 +54,7 @@ extern int irq_calls;
  * number of distinct PCs of the asset they landed at, and how often a period was lengthened
  * because QEMU took an exception before the interrupted code ran an instruction. */
 void irq_summary(void);
+
+/* Nonzero if an exception taken since irq_target landed at pc (it was the stacked return PC). */
+int irq_seen(const void *pc);
 #endif

@@ -6,7 +6,9 @@
  * - Every alignment of the pointers, guard bytes around each output, and inputs unchanged.
  * - The overlaps include/m0crypto/ed25519.h allows: pk over seed, sig over sk and the message,
  *   and sig, m and pk of verify sharing bytes.
- * - The AAPCS, register-clearing, stack-depth and stack-clearing statements of the header. */
+ * - The AAPCS, register-clearing, stack-depth and stack-clearing statements of the header, and
+ *   for pubkey and sign the return of the proofs' Call.Wiped at the assembly boundary: raw r0, r1-r3,
+ *   r12 and LR zero, N0 Z1 C1 V0, the saved entry LR above the cleared window and the return to it. */
 #include <stddef.h>
 #include <stdint.h>
 #include "m0crypto/ed25519.h"
@@ -208,24 +210,36 @@ static void test_overlap(void) {
 }
 
 /* AAPCS (r4-r11, sp) and the stack bound of each function, from the caller's view, and for
- * pubkey and sign the header's clearing: r1-r3 and r12 zero, the window below the 36 bytes of
- * saved registers zero, and the saved registers r8-r11, r4-r7, LR in that order above it. */
+ * pubkey and sign the clearing (Call.Wiped): raw r0, r1-r3, r12 and LR zero, N0 Z1 C1 V0, the
+ * window below the 36 bytes of saved registers zero, and the saved registers r8-r11, r4-r7 and
+ * the entry LR in that order above it. Verify returns 0 or -1 as the raw 32-bit pattern. */
 #define SAVED 36
 static const uint32_t sentinels[8] = {0x88888888u, 0x99999999u, 0xaaaaaaaau, 0xbbbbbbbbu,
                                       0x44444444u, 0x55555555u, 0x66666666u, 0x77777777u};
 static uint32_t peak[3];
+/* The LR check_call8 passes: the address after its `blx r12` (0x47e0), with the Thumb bit. The
+ * call returned, so its return PC was this LR with the Thumb bit cleared. */
+static uint32_t entry_lr(void) {
+    const uint16_t *p = (const uint16_t *)((uint32_t)check_call8 & ~1u);
+    while (*p != 0x47e0u) p++;
+    return (uint32_t)(p + 1) | 1u;
+}
 static void abi_call(int f, void *fn, const uint32_t args[8], uint32_t bound, int expect,
                      uint32_t tag) {
     uint32_t res[2];
-    int r = check_call8(fn, args, res);
-    if (f == 2) check(r == expect, "abi verify result", tag, (uint32_t)r);
+    uint32_t r = (uint32_t)check_call8(fn, args, res);   /* fn's raw r0 */
+    if (f == 2) check(r == (uint32_t)expect, "abi verify raw r0", tag, r);
     check(res[0] == 0, "abi callee-saved regs", tag, res[0]);
     check(res[1] <= bound, "stack bound", tag, res[1]);
     if (res[1] > peak[f]) peak[f] = res[1];
-    if (f < 2)
+    if (f < 2) {
+        check(r == 0, "abi raw r0 zero", tag, r);
         check(cc8_volatile[0] == 0 && cc8_volatile[1] == 0 && cc8_volatile[2] == 0 &&
               cc8_volatile[3] == 0, "abi r1-r3 r12 zero", tag, cc8_volatile[0] |
               cc8_volatile[1] | cc8_volatile[2] | cc8_volatile[3]);
+        check(cc8_volatile[4] == 0, "abi lr zero", tag, cc8_volatile[4]);
+        check(cc8_volatile[5] >> 28 == 0x6u, "abi NZCV 0110", tag, cc8_volatile[5]);
+    }
     for (unsigned i = 0; i < SNAP_WORDS; i++) {
         uint32_t below = (SNAP_WORDS - i) * 4;   /* bytes below the call-site SP */
         if (below > bound) check(stack_snapshot[i] == 0xa5a5a5a5u, "stack untouched", tag, below);
@@ -233,11 +247,12 @@ static void abi_call(int f, void *fn, const uint32_t args[8], uint32_t bound, in
         else if (below > SAVED) check(stack_snapshot[i] == 0, "stack cleared", tag, below);
         else if (below > 4) check(stack_snapshot[i] == sentinels[(SAVED - below) / 4],
                                   "saved registers", tag, below);
-        else check(stack_snapshot[i] & 1, "saved LR Thumb bit", tag, stack_snapshot[i]);
+        else check(stack_snapshot[i] == entry_lr(), "saved entry LR", tag, stack_snapshot[i]);
     }
 }
 static void test_abi(void) {
-    static const uint16_t sv[] = {0, 3, 9};      /* RFC 1 (n = 0), RFC 1024, generated n = 47 */
+    /* RFC 8032 tests 1 (n = 0), 2, 3, 1024 (n = 1023) and SHA(abc), and generated n = 47 */
+    static const uint16_t sv[] = {0, 1, 2, 3, 4, 9};
     static const uint16_t vv[] = {0, 3, 5, 40};  /* RFC 1, RFC 1024, two rejections */
     for (unsigned w = 0; w < sizeof sv / sizeof sv[0]; w++) {
         const struct ed25519_sign_vec *v = &ed25519_sign_vecs[sv[w]];
