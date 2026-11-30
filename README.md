@@ -14,7 +14,7 @@ Version 0.4.0 contains:
 
 The headers document the buffer, aliasing and alignment rules. In short:
 
-- **ChaCha20-Poly1305:** works in place. Decryption checks the tag before writing and leaves `out` unchanged on failure.
+- **ChaCha20-Poly1305:** works in place. Decryption writes output only on successful authentication and leaves `out` unchanged on failure.
 - **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which `final` zeroes.
 - **X25519:** `m0c_x25519(out, scalar, point)` per RFC 7748, with any alignment or overlap. It does not reject low-order points.
 - **Ed25519:** `pubkey`, `sign` and `verify` per RFC 8032, with any alignment or overlap. The 64-byte secret key is `seed || pk` from `m0c_ed25519_pubkey`, as in libsodium. Link the `compact` or the `fast` build, the `fast` version signs faster while using a bit more flash for precomputed tables.
@@ -48,6 +48,8 @@ The charts compare against portable C libraries and other optimized assembly imp
 ![Cortex-M0+ BLAKE2s-256 Performance](bench/charts/blake2s/cycles_summary.svg)
 
 ![Cortex-M0+ BLAKE2s-256 Memory Footprint](bench/charts/blake2s/size_summary.svg)
+
+The memory chart was measured on 0.4.0, whose BLAKE2s object had 4,748 bytes of `.text`.
 
 </details>
 
@@ -161,8 +163,8 @@ Lean 4 proofs in [`proofs/`](proofs/) cover the exact machine code of each relea
 
 - **Is correct:** returns the result specified by RFC 8439, RFC 7693, RFC 7748 or RFC 8032 (for Ed25519 verification, the check described above), for any length, alignment and allowed buffer overlap.
 - **Is memory-safe:** reads only its buffers, its code and its stack, writes only its buffers and its stack, stays within the stack size above, and restores the stack pointer and the callee-saved registers.
-- **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths. Ed25519 verification runs in variable time: its trace depends only on those inputs and the bytes of the signature, message and public key.
-- **Leaves no secrets:** before it returns, every function that handles secret inputs clears the secret values it computed from its registers and its stack.
+- **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths, and for decryption on whether the tag matched. Ed25519 verification runs in variable time: its trace depends only on those inputs and the bytes of the signature, message and public key.
+- **Leaves no secrets:** before it returns, every function that handles secret inputs clears the secret values it computed from its registers and its stack. This describes the return of an uninterrupted call: the copies the processor saves for an interrupt are not covered, and decryption's verdict is the one value it reports.
 - **Handles interrupts:** an interrupted call returns the same result when the handlers follow the rules in the header.
 
 Each header states the C caller contract and these guarantees (conventions in [`docs/HEADERS.md`](docs/HEADERS.md)). [`proofs/README.md`](proofs/README.md) gives the theorem names and the exact state each function returns.

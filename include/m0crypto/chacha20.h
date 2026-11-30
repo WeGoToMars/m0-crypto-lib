@@ -20,8 +20,9 @@
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what
  *   your handlers push on that stack. Handlers must restore every register
- *   and flag (a normal C handler does) and must not write the call's buffers
- *   or stack.
+ *   and flag (a normal C handler does) and must not write the library code
+ *   or the call's buffers or stack, including any arguments passed on the
+ *   stack.
  *
  * Exact conditions and proofs: https://github.com/WeGoToMars/m0-crypto-proofs
  */

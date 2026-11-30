@@ -7,8 +7,8 @@
  *   and allowed buffer overlap. Decryption writes out only if the tag matches.
  * - Constant time: the instructions executed and the memory addresses
  *   accessed depend only on addresses, the lengths and, for decryption,
- *   whether the tag matched. They never depend on the key, nonce, tag, AAD or
- *   data.
+ *   whether the tag matched. Apart from that verdict, they never depend on
+ *   the key, nonce, tag, AAD or data.
  * - Memory: reads only the buffers passed to it, its own code and its stack,
  *   and writes only out, tag (encryption) and its stack, within the stack
  *   size listed below.
@@ -23,8 +23,9 @@
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what
  *   your handlers push on that stack. Handlers must restore every register
- *   and flag (a normal C handler does) and must not write the call's buffers
- *   or stack.
+ *   and flag (a normal C handler does) and must not write the library code
+ *   or the call's buffers or stack, including any arguments passed on the
+ *   stack.
  *
  * Exact conditions and proofs: https://github.com/WeGoToMars/m0-crypto-proofs
  */

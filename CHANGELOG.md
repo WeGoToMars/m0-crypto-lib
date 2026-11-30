@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-- Every function that handles secret inputs returns flags, r0 and LR that depend only on public values. X25519 and both Ed25519 builds keep their code size.
+- Every function that handles secret inputs returns no secret it computed in its flags, r0 or LR. They are fixed or depend only on public values and decryption's verdict, and `m0c_blake2s_init` keeps the caller's C and V flags. X25519 and both Ed25519 builds keep their code size.
 - `m0c_blake2s_final` zeroes all 112 bytes of the context. The BLAKE2s object grows by 16 bytes to 4,764 bytes of `.text`.
 - The decryption proofs cover more tag placements, and every call they covered before.
 - Lean proves that every signature `m0c_ed25519_verify` accepts also passes RFC 8032's cofactored check.
-- CI tests every asset's proofs against deliberate errors in the code and the specifications, with counterexamples checked by Lean's kernel.
+- CI tests the proofs against deliberate errors. For each error in the BLAKE2s or ChaCha20 code, Lean's kernel checks a refutation of the named claim at the changed bytes. For each error in the specifications of the four assets, a test vector from an independent source must fail.
 
 ## 0.4.0
 

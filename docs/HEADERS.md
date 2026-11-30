@@ -15,10 +15,10 @@ Headers are written for C programmers: every statement uses C-level terms and is
    - `m0-crypto: <Primitive> (<RFC>).` and `SPDX-License-Identifier: MIT`.
    - `Verified in Lean 4 against the release machine code:` followed by five bullets in plain C terms (buffers, pointers, lengths, stack, interrupt handlers), with no proof or register vocabulary:
      - `Correct:` the result matches the RFC for every length, alignment and allowed overlap.
-     - `Constant time:` the instructions executed and the memory addresses accessed depend only on addresses and the listed public values, never on the listed secrets.
+     - `Constant time:` the instructions executed and the memory addresses accessed depend only on addresses and the listed public values, never on the listed secrets (apart from AEAD decryption's verdict).
      - `Memory:` what the function reads (its buffers, its own code, its stack) and writes (its outputs, its stack), within the listed stack size.
      - `Clean-up:` before it returns, the function erases every temporary value it computed from the secrets, so none is left in its registers or on the stack, with any primitive-specific exception (AEAD decryption's verdict, a `m0c_blake2s_ctx` abandoned before `final`). The bullet names the caller's buffers to wipe and says that interrupt frames are not covered. It names no register: the exact registers, flags and stack bytes are in [`proofs/README.md`](../proofs/README.md).
-     - `Interrupts:` allowed during a call, with the same result, if the caller reserves 36 bytes of stack beyond the listed size for each interrupt that can be active at once on the same stack, plus what handlers push on it, and handlers restore every register and flag and do not write the call's buffers or stack.
+     - `Interrupts:` allowed during a call, with the same result, if the caller reserves 36 bytes of stack beyond the listed size for each interrupt that can be active at once on the same stack, plus what handlers push on it, and handlers restore every register and flag and do not write the library code or the call's buffers or stack, including any arguments passed on the stack.
    - A last line linking the proofs repository (https://github.com/WeGoToMars/m0-crypto-proofs) for the exact conditions.
    - Omit platform and DMA assumptions (documented in [`README.md`](../README.md)), physical side channels ([`proofs/docs/REVIEW.md`](../proofs/docs/REVIEW.md)), `.text` byte sizes (pinned in `MANIFEST.txt` and [`proofs/README.md`](../proofs/README.md)), and Lean declaration names.
 

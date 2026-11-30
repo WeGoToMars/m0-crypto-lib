@@ -19,15 +19,16 @@
  *   they computed from the seed, the secret key or the message, so none is
  *   left in their registers or on the stack. Your own buffers are not touched
  *   beyond the output: wipe the seed and sk yourself when you no longer need
- *   them. Verify erases nothing. If an interrupt arrives during the call, the
- *   processor saves some working values on the stack, and this erasing does
- *   not cover those copies.
+ *   them. Verify gives no erasure guarantee. If an interrupt arrives during
+ *   the call, the processor saves some working values on the stack, and this
+ *   erasing does not cover those copies.
  * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what
  *   your handlers push on that stack. Handlers must restore every register
- *   and flag (a normal C handler does) and must not write the call's buffers
- *   or stack.
+ *   and flag (a normal C handler does) and must not write the library code
+ *   or the call's buffers or stack, including any arguments passed on the
+ *   stack.
  *
  * Exact conditions and proofs: https://github.com/WeGoToMars/m0-crypto-proofs
  */
@@ -68,8 +69,7 @@ void m0c_ed25519_pubkey(uint8_t pk[32], const uint8_t seed[32]);
  * under the secret key sk = seed || pk.
  *
  * Buffers: Any alignment. n must be below 2^32 - 64. sig may overlap sk and m
- *          in any way: it is written after the last read of both. When n is
- *          0, m is not accessed and may be NULL.
+ *          in any way. When n is 0, m is not accessed and may be NULL.
  * Stack:   1,260 bytes.
  * Caution: sk[32..64) must be m0c_ed25519_pubkey(sk[0..32)). Sign uses it as
  *          the public key without checking it. sk and m must not change
