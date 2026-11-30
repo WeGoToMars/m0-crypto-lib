@@ -17,11 +17,11 @@
  *   size listed below. Verify writes only its stack.
  * - Clean-up: before they return, pubkey and sign erase every temporary value
  *   they computed from the seed, the secret key or the message, so none is
- *   left on the stack. Your own buffers are not touched beyond the output:
- *   wipe the seed and sk yourself when you no longer need them. Verify erases
- *   nothing. If an interrupt arrives during the call, the processor saves
- *   some working values on the stack, and this erasing does not cover those
- *   copies.
+ *   left in their registers or on the stack. Your own buffers are not touched
+ *   beyond the output: wipe the seed and sk yourself when you no longer need
+ *   them. Verify erases nothing. If an interrupt arrives during the call, the
+ *   processor saves some working values on the stack, and this erasing does
+ *   not cover those copies.
  * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what
@@ -84,6 +84,8 @@ void m0c_ed25519_sign(uint8_t sig[64], const uint8_t *m, size_t n,
  * y >= p, no square root, and x = 0 with the sign bit set), S is below L,
  * and the cofactorless equation [S]B = R + [k]A holds with
  * k = SHA-512(R || pk || m) reduced modulo L as in RFC 8032 section 6.
+ * Every signature it accepts also passes the cofactored check of RFC 8032
+ * section 5.1.7.
  *
  * Returns: M0C_OK (0) if it accepts, -1 otherwise.
  * Buffers: Any alignment. n must be below 2^32 - 64. sig, m and pk may

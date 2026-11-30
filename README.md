@@ -15,7 +15,7 @@ Version 0.4.0 contains:
 The headers document the buffer, aliasing and alignment rules. In short:
 
 - **ChaCha20-Poly1305:** works in place. Decryption checks the tag before writing and leaves `out` unchanged on failure.
-- **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which the caller wipes afterwards.
+- **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which `final` zeroes.
 - **X25519:** `m0c_x25519(out, scalar, point)` per RFC 7748, with any alignment or overlap. It does not reject low-order points.
 - **Ed25519:** `pubkey`, `sign` and `verify` per RFC 8032, with any alignment or overlap. The 64-byte secret key is `seed || pk` from `m0c_ed25519_pubkey`, as in libsodium. Link the `compact` or the `fast` build, the `fast` version signs faster while using a bit more flash for precomputed tables.
 
@@ -86,7 +86,7 @@ Each primitive ships as its own release archive. Take the ones you need, the cur
 | Asset | Release archive | `.text` | Max stack |
 |---|---|---:|---:|
 | ChaCha20, ChaCha20-Poly1305 | `m0crypto-chacha20poly1305-*.tar.gz` | 3,030 B | 176 B (ChaCha20), 320 B (AEAD) |
-| BLAKE2s-256 | `m0crypto-blake2s-*.tar.gz` | 4,748 B | 160 B |
+| BLAKE2s-256 | `m0crypto-blake2s-*.tar.gz` | 4,764 B | 160 B |
 | X25519 | `m0crypto-x25519-*.tar.gz` | 9,722 B | 516 B |
 | Ed25519 (compact and fast builds) | `m0crypto-ed25519-*.tar.gz` | 18,920 B / 29,672 B | 1,060 B (pubkey), 1,260 B (sign), 1,764 B (verify) |
 
@@ -133,7 +133,7 @@ Each primitive ships as its own release archive. Take the ones you need, the cur
    }
    ```
 
-4. Follow the rules in each header. Leave the stack space listed above, do not let buffers partly overlap, never reuse a nonce with the same key, wipe the BLAKE2s context after use, and reject low-order X25519 points if your protocol requires it.
+4. Follow the rules in each header. Leave the stack space listed above, do not let buffers partly overlap, never reuse a nonce with the same key, wipe a BLAKE2s context you abandon before `final`, and reject low-order X25519 points if your protocol requires it.
 
 To assemble the code in your own build instead, use `src/m0crypto_ASSET_text.s` from the archive. Any ARM assembler (clang or GNU `as`) turns it into the same machine code. GNU `as` appends one Thumb NOP, which no call reaches, when the size is 2 mod 4.
 
@@ -145,7 +145,7 @@ tools/build_lib.sh            # all assets, or name them: tools/build_lib.sh x25
 
 The script requires clang/LLVM 23.1.4 on `PATH`, refuses any other version and writes `build/lib/ASSET/libm0crypto_ASSET.a` with its `MANIFEST.txt`. The proofs cover exactly this build: `text_sha256` in `MANIFEST.txt` must match the SHA-256 listed in [`proofs/README.md`](proofs/README.md#release-assets). The release archives contain the same build.
 
-`tools/release.py` builds the release archives and checks them against the proofs. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the assets, runs the QEMU tests, builds the archives, runs `proofs/tools/check.sh` and `proofs/tools/comparator.sh`, and runs the three mutation scripts of `proofs/tools`.
+`tools/release.py` builds the release archives and checks them against the proofs. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the assets, runs the QEMU tests, builds the archives, runs `proofs/tools/check.sh` and `proofs/tools/comparator.sh`, and runs the mutation rows of `proofs/tools/mutation.py` for every asset.
 
 ## Test
 
@@ -153,20 +153,21 @@ The script requires clang/LLVM 23.1.4 on `PATH`, refuses any other version and w
 tools/test_qemu.sh            # all assets, or name them
 ```
 
-Builds a test image for each asset from its release source and runs it on QEMU's Cortex-M0 (QEMU 11.1.3) against RFC, Wycheproof, pyca/cryptography and `hashlib` vectors, including unaligned and overlapping buffers. The images that `proofs/tools/check.sh` single-steps must contain the release `.text`. It also checks callee-saved registers and stack depth, and for ChaCha20-Poly1305 and X25519 the cleared registers and stack bytes.
+Builds a test image for each asset from its release source and runs it on QEMU's Cortex-M0 (QEMU 11.1.3) against RFC, Wycheproof, pyca/cryptography and `hashlib` vectors, including unaligned and overlapping buffers. The images that `proofs/tools/check.sh` single-steps must contain the release `.text`. It also checks callee-saved registers, stack depth, and the registers, flags and memory each function clears.
 
 ## Proofs and Scope
 
 Lean 4 proofs in [`proofs/`](proofs/) cover the exact machine code of each release build. For every exported function they prove that it:
 
 - **Is correct:** returns the result specified by RFC 8439, RFC 7693, RFC 7748 or RFC 8032 (for Ed25519 verification, the check described above), for any length, alignment and allowed buffer overlap.
-- **Is memory-safe:** reads only its buffers, its code and its stack, writes only its buffers and its stack, stays within the stack size above, and restores SP and r4-r11.
+- **Is memory-safe:** reads only its buffers, its code and its stack, writes only its buffers and its stack, stays within the stack size above, and restores the stack pointer and the callee-saved registers.
 - **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths. Ed25519 verification runs in variable time: its trace depends only on those inputs and the bytes of the signature, message and public key.
-- **Leaves no secrets:** after a call that runs without interruption, no key, message or other secret stays on the stack it used or in r0-r3 and r12. For Ed25519 this covers key generation and signing; verification takes only public inputs and clears nothing. [`proofs/README.md`](proofs/README.md) lists which bytes and registers are zero.
+- **Leaves no secrets:** before it returns, every function that handles secret inputs clears the secret values it computed from its registers and its stack.
+- **Handles interrupts:** an interrupted call returns the same result when the handlers follow the rules in the header.
 
-Each header states the C caller contract and guarantees (conventions in [`docs/HEADERS.md`](docs/HEADERS.md)); [`proofs/README.md`](proofs/README.md) gives the machine-level preconditions, interrupt model and exact postconditions.
+Each header states the C caller contract and these guarantees (conventions in [`docs/HEADERS.md`](docs/HEADERS.md)). [`proofs/README.md`](proofs/README.md) gives the theorem names and the exact state each function returns.
 
-The proofs assume that the buffers are ordinary RAM that nothing else (such as DMA) writes during the call, that distinct addresses are distinct bytes (on the MSPM0L2228, reach SRAM through one of its three aliases), and that execution time depends only on the instructions and addresses, which the board tests in [`bench/board/`](bench/board/README.md) check for BLAKE2s and X25519. Theorem names and exact statements are in [`proofs/README.md`](proofs/README.md).
+The proofs assume that the buffers are ordinary RAM that nothing else (such as DMA) writes during the call, that distinct addresses are distinct bytes (on the MSPM0L2228, reach SRAM through one of its three aliases), and that execution time depends only on the instructions and addresses, which the board tests in [`bench/board/`](bench/board/README.md) check for BLAKE2s and X25519.
 
 ```sh
 git clone --recurse-submodules https://github.com/WeGoToMars/m0-crypto-lib
@@ -175,9 +176,6 @@ proofs/tools/check.sh blake2s      # one asset
 ```
 
 `check.sh` rebuilds each object, checks its bytes against the proofs, builds the proofs, audits their axioms, checks the model's decoder against `llvm-objdump` and runs the QEMU tests. It compares the Lean model with QEMU after each instruction of whole ChaCha20-Poly1305 and BLAKE2s calls, of sampled windows of an X25519 call, and of test programs for the instruction forms Ed25519 adds.
-
-> [!IMPORTANT]
-> Physical side channels (power analysis, fault injection) are out of scope. Callers keep nonces unique per key, reject low-order X25519 points where their protocol requires it, and wipe the BLAKE2s context.
 
 ## Research references
 

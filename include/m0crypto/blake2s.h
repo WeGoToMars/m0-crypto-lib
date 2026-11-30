@@ -11,13 +11,13 @@
  * - Memory: reads only *c, its input, its own code and its stack, and writes
  *   only *c, out (final) and its stack, within the stack size listed below.
  * - Clean-up: before it returns, the function erases every temporary value it
- *   computed from the message or the hash state, so none is left on the stack.
- *   final also zeroes all 112 bytes of *c. Until final, *c holds the hash state
- *   and up to 64 message bytes. If you abandon a stream containing secret data,
- *   clear the context *before* reusing or discarding it. Init alone does not
- *   erase the old buffered bytes. If an interrupt
- *   arrives during the call, the processor saves some working values on the
- *   stack, and this erasing does not cover those copies.
+ *   computed from the message or the hash state, so none is left in its
+ *   registers or on the stack. final also zeroes all 112 bytes of *c. Until
+ *   final, *c holds the hash state and up to 64 message bytes. If you abandon
+ *   a stream containing secret data, clear the context *before* reusing or
+ *   discarding it. Init alone does not erase the old buffered bytes. If an
+ *   interrupt arrives during the call, the processor saves some working values
+ *   on the stack, and this erasing does not cover those copies.
  * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what

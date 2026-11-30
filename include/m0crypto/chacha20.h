@@ -11,11 +11,11 @@
  * - Memory: reads only its input buffers, its own code and its stack, and
  *   writes only out and its stack, within the stack size listed below.
  * - Clean-up: before it returns, the function erases every temporary value it
- *   computed from the key, nonce or data, so none is left on the stack. Your
- *   own buffers are not touched beyond out: wipe the key yourself when you no
- *   longer need it. If an interrupt arrives during the call, the processor
- *   saves some working values on the stack, and this erasing does not cover
- *   those copies.
+ *   computed from the key, nonce or data, so none is left in its registers or
+ *   on the stack. Your own buffers are not touched beyond out: wipe the key
+ *   yourself when you no longer need it. If an interrupt arrives during the
+ *   call, the processor saves some working values on the stack, and this
+ *   erasing does not cover those copies.
  * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what

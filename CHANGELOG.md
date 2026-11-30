@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Every function that handles secret inputs returns flags, r0 and LR that depend only on public values. X25519 and both Ed25519 builds keep their code size.
+- `m0c_blake2s_final` zeroes all 112 bytes of the context. The BLAKE2s object grows by 16 bytes to 4,764 bytes of `.text`.
+- The decryption proofs cover more tag placements, and every call they covered before.
+- Lean proves that every signature `m0c_ed25519_verify` accepts also passes RFC 8032's cofactored check.
+- CI tests every asset's proofs against deliberate errors in the code and the specifications, with counterexamples checked by Lean's kernel.
+
 ## 0.4.0
 
 - Adds Ed25519 (RFC 8032) public-key generation, signing and verification. The compact build uses 18,920 bytes of `.text` and the fast build uses 29,672 bytes. They share a header and one release archive. Maximum entry stack is 1,060 bytes for key generation, 1,260 for signing and 1,764 for verification.

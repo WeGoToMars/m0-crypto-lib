@@ -13,12 +13,12 @@
  *   and writes only out, tag (encryption) and its stack, within the stack
  *   size listed below.
  * - Clean-up: before it returns, the function erases every temporary value it
- *   computed from the key, nonce, tag, AAD or data, so none is left on the
- *   stack, apart from whether decryption succeeded, which the return value
- *   reports anyway. Your own buffers are not touched beyond out and tag: wipe
- *   the key yourself when you no longer need it. If an interrupt arrives during
- *   the call, the processor saves some working values on the stack, and this
- *   erasing does not cover those copies.
+ *   computed from the key, nonce, tag, AAD or data, so none is left in its
+ *   registers or on the stack, apart from whether decryption succeeded, which
+ *   the return value reports anyway. Your own buffers are not touched beyond
+ *   out and tag: wipe the key yourself when you no longer need it. If an
+ *   interrupt arrives during the call, the processor saves some working values
+ *   on the stack, and this erasing does not cover those copies.
  * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
  *   of stack beyond the listed size for each interrupt that can be active at
  *   once on the same stack (one interrupt can interrupt another), plus what
