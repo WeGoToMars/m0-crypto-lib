@@ -2,8 +2,6 @@
  * Internal CPU-only BLAKE2s-256 interface, not a stable public API.
  * All code is Thumb assembly (blake2s_compress.S, blake2s_copy.S, blake2s_stream.S),
  * assembled as one relocation-free unit. No power-analysis or fault countermeasures.
- * Proof status: the Lean proofs in proofs/ are about this version; which parts of the
- * clearing described below are proved is stated with each item (see CHANGELOG, 0.3.0).
  */
 #ifndef M0C_BLAKE2S_INTERNAL_H
 #define M0C_BLAKE2S_INTERNAL_H
@@ -33,17 +31,14 @@ _Static_assert(offsetof(m0c_blake2s_ctx, used) == 104, "CTX_USED");
  */
 void m0c_blake2s_compress(uint32_t h[8], const uint8_t block[64], uint32_t t0, uint32_t t1,
                           uint32_t f0);
-/* Unkeyed BLAKE2s-256 streaming: context/input/output disjoint; arbitrary
- * byte-aligned input/output; context word aligned (normal C alignment is 8).
- * Stack: init 4 bytes; update and final 160 (24 + compress 136; the copy path 44).
- * Caller keeps the cumulative length below 2^64 bytes; no dynamic overflow check. Final
- * consumes the context. No updates/final afterward without init. Empty updates permit
- * NULL input. Context alignment is normal C.
- * Clearing: update and final return with r0-r3 zero on every path (proved), and each
- * compression zeroes its block copy and working state before returning (by construction;
- * proved only for compress itself, not stated by any release claim). The context (h, buf,
- * count, used) is caller memory and is NOT cleared by update or final; the caller wipes
- * it. init handles only public constants.
+/* Unkeyed BLAKE2s-256 streaming. The context, input and output are disjoint; input and
+ * output have any alignment; the context has its C alignment (8 bytes with the release
+ * toolchain). Stack: init 4 bytes; update and final 160 (24 + compress 136; the copy path
+ * 44). The caller keeps the cumulative length below 2^64 bytes (no overflow check). Final
+ * consumes the context: no update or final follows without init. An empty update may pass
+ * NULL input. Clearing: update and final return with r0-r3 zero on every path, and each
+ * compression zeroes its block copy and working state. Final zeroes all 112 bytes of the
+ * context. Init handles only public constants and does not erase old buffered bytes.
  */
 /* Internal bounded copy (src/blake2s_copy.S): disjoint accessible n-byte buffers,
  * 1<=n<=64, arbitrary alignment. 20-byte stack frame (saved registers only). Preserves

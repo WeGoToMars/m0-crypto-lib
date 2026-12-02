@@ -7,8 +7,8 @@
  * - Every alignment of the three pointers and the overlaps include/m0crypto/x25519.h allows.
  * - Guard bytes around out.
  * - The AAPCS, register-clearing, stack-depth and stack-clearing statements of the header.
- * - The registers and flags at return of the proofs' X25519.Result: r0-r3 and r12 zero and
- *   APSR N0 Z1 C1 V0, for any inputs and entry flags (test_flags). */
+ * - The registers and flags at return: r0-r3 and r12 zero and APSR N0 Z1 C1 V0, for any
+ *   inputs and entry flags (test_flags). */
 #include <stddef.h>
 #include <stdint.h>
 #include "m0crypto/x25519.h"

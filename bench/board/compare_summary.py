@@ -3,7 +3,7 @@
 
     uv run --no-project bench/board/compare_summary.py DATA_DIR [--charts]
 
-DATA_DIR holds compare-PRIMITIVE.log (bench/board/run_board.sh on the
+DATA_DIR holds compare-PRIMITIVE.log (the board's UART output of the
 build_compare.sh images) and count-PRIMITIVE.csv (bench/count.py's cycles.csv for the
 same objects; for X25519 run with --random 2). Fails (exit 1) if a log lacks
 `RESULT: PASS`, `EXIT 0x00000000` or the MSPM0L2228 PLATFORM line, if its cases are not

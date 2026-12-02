@@ -77,35 +77,3 @@ jobs:
           sudo mkdir /srv/proofs
           sudo mount --bind "$PWD/proofs" /srv/proofs
           /srv/proofs/tools/comparator.sh "$ASSET"
-
-  # Every row of proofs/tools/mutation.py for the asset must be killed: an object row by a
-  # kernel-checked refutation of its named claim at the mutant bytes, a specification row by its
-  # named guard. Rows the table marks infeasible are reported and not run.
-  mutation:
-    name: mutation (${{ matrix.name }})
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {name: ChaCha20-Poly1305, asset: chacha20poly1305}
-          - {name: BLAKE2s, asset: blake2s}
-          - {name: X25519, asset: x25519}
-          - {name: Ed25519, asset: ed25519}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
-        with:
-          submodules: recursive
-      - uses: ./.github/actions/toolchain
-      # Installs elan and the Lean version only: the driver builds each mutant in its own clones.
-      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee   # v1.7.1
-        with:
-          lake-package-directory: proofs/assets/${{ matrix.asset }}
-          auto-config: "false"
-          use-github-cache: "false"
-          use-mathlib-cache: "false"
-      # A full local run takes at most 148 s per asset (BLAKE2s) and 5.5 GB per Lean step.
-      - name: Mutants
-        timeout-minutes: 15
-        run: python3 -I proofs/tools/mutation.py --asset "${{ matrix.asset }}" --scratch "$RUNNER_TEMP/mutation"

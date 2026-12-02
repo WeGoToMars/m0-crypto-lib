@@ -9,26 +9,23 @@
  *   length, any alignment and any overlap of the buffers.
  * - Constant time: for pubkey and sign, the instructions executed and the
  *   memory addresses accessed depend only on addresses and the message
- *   length, never on the seed, the secret key or the message. Verify is
- *   variable time: they also depend on the bytes of sig, m and pk, which
- *   must be public.
+ *   length, never on the seed, the secret key or the message. Verify runs in
+ *   variable time: its instructions and addresses also depend on the bytes
+ *   of sig, m and pk, which must be public.
  * - Memory: reads only the buffers passed to it, its own code and its stack,
  *   and writes only its output (pk or sig) and its stack, within the stack
  *   size listed below. Verify writes only its stack.
- * - Clean-up: before they return, pubkey and sign erase every temporary value
- *   they computed from the seed, the secret key or the message, so none is
- *   left in their registers or on the stack. Your own buffers are not touched
- *   beyond the output: wipe the seed and sk yourself when you no longer need
- *   them. Verify gives no erasure guarantee. If an interrupt arrives during
- *   the call, the processor saves some working values on the stack, and this
- *   erasing does not cover those copies.
- * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
- *   of stack beyond the listed size for each interrupt that can be active at
- *   once on the same stack (one interrupt can interrupt another), plus what
- *   your handlers push on that stack. Handlers must restore every register
- *   and flag (a normal C handler does) and must not write the library code
- *   or the call's buffers or stack, including any arguments passed on the
- *   stack.
+ * - Clean-up: before they return, pubkey and sign erase from their registers
+ *   and stack every temporary value they computed from the seed, the secret
+ *   key or the message. They write no caller buffer except their output, so
+ *   wipe the seed and sk yourself when you no longer need them. Verify gives
+ *   no erasure guarantee. Values the processor saves on the stack when an
+ *   interrupt arrives are not erased.
+ * - Interrupts: a call may be interrupted and returns the same result if
+ *   handlers restore every register and flag (a normal C handler does) and
+ *   do not write the library code or the call's buffers or stack. Reserve
+ *   36 bytes of stack beyond the listed size, plus what handlers push, for
+ *   each interrupt that can be active at once on the same stack.
  *
  * Exact conditions and proofs: https://github.com/WeGoToMars/m0-crypto-proofs
  */
@@ -47,9 +44,9 @@ extern "C" {
 #endif
 
 /*
- * Two builds export these three functions: m0crypto_ed25519_compact and
- * m0crypto_ed25519_fast, which trades a larger base-point table for speed.
- * Link one of them.
+ * Two libraries export these three functions: libm0crypto_ed25519_compact.a
+ * and libm0crypto_ed25519_fast.a, whose pubkey and sign are faster and use
+ * more flash. Link one of them.
  *
  * Keys follow libsodium's layout: seed is the 32-byte RFC 8032 private key,
  * pk the 32-byte public key, sk = seed || pk (64 bytes), and sig = R || S
@@ -80,12 +77,12 @@ void m0c_ed25519_sign(uint8_t sig[64], const uint8_t *m, size_t n,
 
 /*
  * Checks sig = R || S over the n bytes at m under the public key pk. It
- * accepts when R and pk decode as in RFC 8032 section 5.1.3 (rejecting
- * y >= p, no square root, and x = 0 with the sign bit set), S is below L,
+ * accepts when R and pk decode as in RFC 8032 section 5.1.3, S is below L,
  * and the cofactorless equation [S]B = R + [k]A holds with
  * k = SHA-512(R || pk || m) reduced modulo L as in RFC 8032 section 6.
- * Every signature it accepts also passes the cofactored check of RFC 8032
- * section 5.1.7.
+ * Decoding rejects y >= p, a y with no matching x, and x = 0 with the sign
+ * bit set. Every signature it accepts also passes the cofactored check of
+ * RFC 8032 section 5.1.7.
  *
  * Returns: M0C_OK (0) if it accepts, -1 otherwise.
  * Buffers: Any alignment. n must be below 2^32 - 64. sig, m and pk may

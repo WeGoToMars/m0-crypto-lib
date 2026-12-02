@@ -4,16 +4,16 @@
  * computed without interrupts and checked, then with SysTick exceptions at each of the first and
  * last instructions of each call and periodically, while the handler overwrites the stack below
  * the interrupted SP (tests/irq.c, tests/irq.S); every result must equal the uninterrupted one.
- * Also with pk over seed (pubkey) and sig over sk (sign). Pubkey and sign return void with the
- * return of the proofs' Call.Wiped: raw r0, r1-r3, r12 and LR zero and N0 Z1 C1 V0, checked on an
- * uninterrupted call and on the last interrupted one; every interrupted call's raw r0, r1-r3,
- * r12, LR and APSR equal the uninterrupted call's (irq_cover).
+ * Also with pk over seed (pubkey) and sig over sk (sign). Pubkey and sign return with raw r0,
+ * r1-r3, r12 and LR zero and N0 Z1 C1 V0, checked on an uninterrupted call and on the last
+ * interrupted one; every interrupted call's raw r0, r1-r3, r12, LR and APSR equal the
+ * uninterrupted call's (irq_cover).
  *
  * Recorded apart from those checks (schedule-specific): one exception inside each wipe loop and
  * one in each epilogue after SP is raised. The exception frame stays in the stack below the
  * interrupted SP, so check_call8's snapshot gives the injection PC and SP; the line also gives
- * the nonzero words of the lower window after the return. Proofs put the window wipe on the
- * uninterrupted comparison run only: an exception after SP is raised writes into the window. */
+ * the nonzero words of the lower window after the return. Only the uninterrupted call must
+ * leave the window zero: an exception after SP is raised writes into it. */
 #include "irq.h"
 #include "m0crypto/ed25519.h"
 #include "ed25519_vectors.h"
@@ -59,7 +59,7 @@ static void setup_verify(void) {
 static const uint32_t periods[] = {61, 251, 1021, 4093};
 #define NP (sizeof periods / sizeof periods[0])
 
-/* The modeled return registers and flags of pubkey and sign (Call.Wiped). */
+/* The return registers and flags of pubkey and sign. */
 static void wiped_vol(const char *what, uint32_t tag) {
     check(cc8_volatile[0] == 0 && cc8_volatile[1] == 0 && cc8_volatile[2] == 0 &&
           cc8_volatile[3] == 0 && cc8_volatile[4] == 0, what, tag,

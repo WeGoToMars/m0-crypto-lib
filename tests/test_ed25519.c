@@ -7,8 +7,8 @@
  * - The overlaps include/m0crypto/ed25519.h allows: pk over seed, sig over sk and the message,
  *   and sig, m and pk of verify sharing bytes.
  * - The AAPCS, register-clearing, stack-depth and stack-clearing statements of the header, and
- *   for pubkey and sign the return of the proofs' Call.Wiped at the assembly boundary: raw r0, r1-r3,
- *   r12 and LR zero, N0 Z1 C1 V0, the saved entry LR above the cleared window and the return to it. */
+ *   for pubkey and sign the return state at the assembly boundary: raw r0, r1-r3, r12 and LR
+ *   zero, N0 Z1 C1 V0, the saved entry LR above the cleared window and the return to it. */
 #include <stddef.h>
 #include <stdint.h>
 #include "m0crypto/ed25519.h"
@@ -210,7 +210,7 @@ static void test_overlap(void) {
 }
 
 /* AAPCS (r4-r11, sp) and the stack bound of each function, from the caller's view, and for
- * pubkey and sign the clearing (Call.Wiped): raw r0, r1-r3, r12 and LR zero, N0 Z1 C1 V0, the
+ * pubkey and sign the clearing: raw r0, r1-r3, r12 and LR zero, N0 Z1 C1 V0, the
  * window below the 36 bytes of saved registers zero, and the saved registers r8-r11, r4-r7 and
  * the entry LR in that order above it. Verify returns 0 or -1 as the raw 32-bit pattern. */
 #define SAVED 36

@@ -2,7 +2,7 @@
 
 Optimized ARMv6-M assembly implementations of cryptographic primitives for Cortex-M0+ with formal verification in Lean 4.
 
-Version 0.4.0 contains:
+The library provides:
 
 | Algorithm | Function | Header | Standard |
 |---|---|---|---|
@@ -17,17 +17,15 @@ The headers document the buffer, aliasing and alignment rules. In short:
 - **ChaCha20-Poly1305:** works in place. Decryption writes output only on successful authentication and leaves `out` unchanged on failure.
 - **BLAKE2s-256:** `init`, `update`, `final` on a caller-held 112-byte context, which `final` zeroes.
 - **X25519:** `m0c_x25519(out, scalar, point)` per RFC 7748, with any alignment or overlap. It does not reject low-order points.
-- **Ed25519:** `pubkey`, `sign` and `verify` per RFC 8032, with any alignment or overlap. The 64-byte secret key is `seed || pk` from `m0c_ed25519_pubkey`, as in libsodium. Link the `compact` or the `fast` build, the `fast` version signs faster while using a bit more flash for precomputed tables.
+- **Ed25519:** `pubkey`, `sign` and `verify` per RFC 8032, with any alignment or overlap. The 64-byte secret key is `seed || pk` from `m0c_ed25519_pubkey`, as in libsodium. Link the `compact` or the `fast` build. The `fast` build speeds up key generation and signing with precomputed tables that take more flash.
 
 ## Performance
 
-The board measurements use a [TI MSPM0L2228](https://www.ti.com/product/MSPM0L2228) (Cortex-M0+, single-cycle multiplier). The 0.4.0 curve benchmark uses a matched Cortex-M0+ cycle model.
-
-The charts compare against portable C libraries and other optimized assembly implementations using the board or model called out for each chart (see [`bench/`](bench/README.md), [`bench/board/`](bench/board/README.md)). The C libraries are compiled with `-Os`.
+The charts compare m0-crypto with portable C libraries and other assembly implementations. Board measurements use a [TI MSPM0L2228](https://www.ti.com/product/MSPM0L2228) (Cortex-M0+, single-cycle multiplier). The curve charts use a Cortex-M0+ cycle model. The C libraries are compiled with `-Os`. Details are in [`bench/`](bench/README.md) and [`bench/board/`](bench/board/README.md).
 
 ### ChaCha20-Poly1305
 
-**1.6-3.7x** fewer cycles than wolfSSL, the OpenSSL kernels, Monocypher and Mbed TLS for ChaCha20, and **2.0-2.7x** fewer for AEAD encryption.
+On the MSPM0L2228, wolfSSL, the OpenSSL kernels, Monocypher and Mbed TLS used **1.6–3.8×** as many cycles as m0-crypto for ChaCha20 and **2.0–2.7×** as many for AEAD encryption.
 
 <details>
 <summary>📊 ChaCha20-Poly1305 performance and memory usage comparison</summary>
@@ -40,7 +38,7 @@ The charts compare against portable C libraries and other optimized assembly imp
 
 ### BLAKE2s-256
 
-**1.5-2.7x** fewer cycles than wolfSSL, the OpenSSL kernels and the BLAKE2 reference implementation.
+On the MSPM0L2228, wolfSSL, the OpenSSL kernels and the BLAKE2 reference implementation used **1.5–2.6×** as many cycles as m0-crypto.
 
 <details>
 <summary>📊 BLAKE2s-256 performance and memory usage comparison</summary>
@@ -49,15 +47,11 @@ The charts compare against portable C libraries and other optimized assembly imp
 
 ![Cortex-M0+ BLAKE2s-256 Memory Footprint](bench/charts/blake2s/size_summary.svg)
 
-The memory chart was measured on 0.4.0, whose BLAKE2s object had 4,748 bytes of `.text`.
-
 </details>
 
 ### X25519
 
-X25519 and Ed25519 share a half-delta variant of Bernstein and Yang’s safegcd inversion.
-
-The X25519 chart uses a matched Cortex-M0+ cycle model, where 0.4.0 takes **4.01% fewer cycles** than Thomas Pornin’s assembly. The same shared-secret workload takes **4.76% fewer flash cycles** on one MSPM0L2228. [Model results](bench/curves.md#whole-call-cycle-model) · [Board results](bench/curves.md#mspm0l2228-measurements)
+In the Cortex-M0+ cycle model, the X25519 shared secret takes **4.01% fewer cycles** than Thomas Pornin’s assembly. Running from flash on an MSPM0L2228, it takes **4.76% fewer cycles**. [Model results](bench/curves.md#whole-call-cycle-model) · [Board results](bench/curves.md#mspm0l2228-measurements)
 
 <details>
 <summary>📊 X25519 performance and memory usage comparison</summary>
@@ -83,7 +77,7 @@ The cycle and memory charts compare the compact and fast release builds with wol
 
 ## Use
 
-Each primitive ships as its own release archive. Take the ones you need, the curve benchmark report, and `SHA256SUMS` from the [GitHub releases](https://github.com/WeGoToMars/m0-crypto-lib/releases):
+Each primitive ships as its own release archive. Take the ones you need and `SHA256SUMS` from the [GitHub releases](https://github.com/WeGoToMars/m0-crypto-lib/releases):
 
 | Asset | Release archive | `.text` | Max stack |
 |---|---|---:|---:|
@@ -105,7 +99,7 @@ Each primitive ships as its own release archive. Take the ones you need, the cur
    tar xzf m0crypto-chacha20poly1305-*.tar.gz --strip-components=1 -C third_party/m0crypto-chacha20poly1305
    ```
 
-   The folder holds `include/m0crypto/*.h`, `lib/libm0crypto_chacha20poly1305.a`, `src/`, `LICENSE` and `MANIFEST.txt`, which records the build hashes and the proofs commit whose theorems state the claims. The Ed25519 archive holds two libraries, `libm0crypto_ed25519_compact.a` and `libm0crypto_ed25519_fast.a`: link one.
+   The folder holds `include/m0crypto/*.h`, `lib/libm0crypto_chacha20poly1305.a`, `src/`, `LICENSE` and `MANIFEST.txt`, which records the build hashes and the proofs commit. The Ed25519 archive holds two libraries, `libm0crypto_ed25519_compact.a` and `libm0crypto_ed25519_fast.a`: link one.
 
 2. Link it. With CMake:
 
@@ -135,9 +129,13 @@ Each primitive ships as its own release archive. Take the ones you need, the cur
    }
    ```
 
-4. Follow the rules in each header. Leave the stack space listed above, do not let buffers partly overlap, never reuse a nonce with the same key, wipe a BLAKE2s context you abandon before `final`, and reject low-order X25519 points if your protocol requires it.
+4. Follow the rules in each header. In particular:
+   - Reserve the stack space listed above.
+   - For ChaCha20 and AEAD, use identical or disjoint input and output ranges, and never reuse a nonce with the same key.
+   - Wipe a BLAKE2s context you abandon before `final`.
+   - Reject low-order X25519 points if your protocol requires it.
 
-To assemble the code in your own build instead, use `src/m0crypto_ASSET_text.s` from the archive. Any ARM assembler (clang or GNU `as`) turns it into the same machine code. GNU `as` appends one Thumb NOP, which no call reaches, when the size is 2 mod 4.
+To assemble the code in your own build instead, use the archive's `src/*_text.s` file. Clang and GNU `as` turn it into the same machine code, except that GNU `as` appends one unreachable 2-byte NOP when the size is 2 mod 4.
 
 ## Build from source
 
@@ -145,9 +143,9 @@ To assemble the code in your own build instead, use `src/m0crypto_ASSET_text.s` 
 tools/build_lib.sh            # all assets, or name them: tools/build_lib.sh x25519
 ```
 
-The script requires clang/LLVM 23.1.4 on `PATH`, refuses any other version and writes `build/lib/ASSET/libm0crypto_ASSET.a` with its `MANIFEST.txt`. The proofs cover exactly this build: `text_sha256` in `MANIFEST.txt` must match the SHA-256 listed in [`proofs/README.md`](proofs/README.md#release-assets). The release archives contain the same build.
+The script requires clang/LLVM 23.1.4 on `PATH`. It writes each library and its `MANIFEST.txt` to `build/lib/ASSET/`, and the two Ed25519 builds to `build/lib/ed25519/compact/` and `build/lib/ed25519/fast/`. The proofs cover exactly this build: `text_sha256` in `MANIFEST.txt` must match the SHA-256 listed in [`proofs/README.md`](proofs/README.md#release-assets). The release archives contain the same build.
 
-`tools/release.py` builds the release archives and checks them against the proofs. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the assets, runs the QEMU tests, builds the archives, runs `proofs/tools/check.sh` and `proofs/tools/comparator.sh`, and runs the mutation rows of `proofs/tools/mutation.py` for every asset.
+`tools/release.py` builds the release archives and checks them against the proofs. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the assets and archives, runs the QEMU tests and checks the proofs of every asset.
 
 ## Test
 
@@ -155,21 +153,21 @@ The script requires clang/LLVM 23.1.4 on `PATH`, refuses any other version and w
 tools/test_qemu.sh            # all assets, or name them
 ```
 
-Builds a test image for each asset from its release source and runs it on QEMU's Cortex-M0 (QEMU 11.1.3) against RFC, Wycheproof, pyca/cryptography and `hashlib` vectors, including unaligned and overlapping buffers. The images that `proofs/tools/check.sh` single-steps must contain the release `.text`. It also checks callee-saved registers, stack depth, and the registers, flags and memory each function clears.
+Builds a test image for each asset from its release source and runs it on QEMU's Cortex-M0 (QEMU 11.1.3) against RFC, Wycheproof, pyca/cryptography and `hashlib` vectors, with unaligned and overlapping buffers and with interrupts during the calls. The tests also check the callee-saved registers, the stack depth, and the registers, flags and memory each function clears.
 
 ## Proofs and Scope
 
 Lean 4 proofs in [`proofs/`](proofs/) cover the exact machine code of each release build. For every exported function they prove that it:
 
-- **Is correct:** returns the result specified by RFC 8439, RFC 7693, RFC 7748 or RFC 8032 (for Ed25519 verification, the check described above), for any length, alignment and allowed buffer overlap.
+- **Is correct:** returns the result specified by RFC 8439, RFC 7693, RFC 7748 or RFC 8032 (for Ed25519 verification, the check described in [`ed25519.h`](include/m0crypto/ed25519.h)), for any length, alignment and allowed buffer overlap.
 - **Is memory-safe:** reads only its buffers, its code and its stack, writes only its buffers and its stack, stays within the stack size above, and restores the stack pointer and the callee-saved registers.
-- **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths, and for decryption on whether the tag matched. Ed25519 verification runs in variable time: its trace depends only on those inputs and the bytes of the signature, message and public key.
-- **Leaves no secrets:** before it returns, every function that handles secret inputs clears the secret values it computed from its registers and its stack. This describes the return of an uninterrupted call: the copies the processor saves for an interrupt are not covered, and decryption's verdict is the one value it reports.
+- **Runs in constant time:** its instructions and memory addresses depend only on public inputs such as pointers and lengths, and for decryption on whether the tag matched. Ed25519 verification runs in variable time, so its signature, message and public key must be public.
+- **Leaves no secrets:** before it returns, every function that handles secret inputs clears the secret values it computed from its registers and its stack. Decryption still reports whether the tag matched. Copies that the processor saves when an interrupt arrives are not cleared.
 - **Handles interrupts:** an interrupted call returns the same result when the handlers follow the rules in the header.
 
-Each header states the C caller contract and these guarantees (conventions in [`docs/HEADERS.md`](docs/HEADERS.md)). [`proofs/README.md`](proofs/README.md) gives the theorem names and the exact state each function returns.
+Each header states the C caller contract and these guarantees. [`proofs/README.md`](proofs/README.md) gives the theorem names and the exact state each function returns.
 
-The proofs assume that the buffers are ordinary RAM that nothing else (such as DMA) writes during the call, that distinct addresses are distinct bytes (on the MSPM0L2228, reach SRAM through one of its three aliases), and that execution time depends only on the instructions and addresses, which the board tests in [`bench/board/`](bench/board/README.md) check for BLAKE2s and X25519.
+The proofs assume that the buffers are ordinary RAM that nothing else, such as DMA, writes during the call, and that each byte has one address. On the MSPM0L2228, reach SRAM through one of its three aliases. They also assume that execution time depends only on the instructions and addresses, which the board tests in [`bench/board/`](bench/board/README.md) check for BLAKE2s and X25519.
 
 ```sh
 git clone --recurse-submodules https://github.com/WeGoToMars/m0-crypto-lib
@@ -177,7 +175,7 @@ proofs/tools/check.sh              # every asset; requires Lean v4.35.0 (elan), 
 proofs/tools/check.sh blake2s      # one asset
 ```
 
-`check.sh` rebuilds each object, checks its bytes against the proofs, builds the proofs, audits their axioms, checks the model's decoder against `llvm-objdump` and runs the QEMU tests. It compares the Lean model with QEMU after each instruction of whole ChaCha20-Poly1305 and BLAKE2s calls, of sampled windows of an X25519 call, and of test programs for the instruction forms Ed25519 adds.
+`check.sh` rebuilds each object, checks its bytes against the proofs, builds the proofs and runs the QEMU tests. [`proofs/README.md`](proofs/README.md) describes each step.
 
 ## Research references
 
@@ -185,7 +183,7 @@ proofs/tools/check.sh blake2s      # one asset
 
 - **Edwards group arithmetic.** The implementation uses the extended-coordinate formulas of Hisil et al. The proof of completeness follows the argument of Bernstein and Lange. [Bernstein and Lange, *Faster addition and doubling on elliptic curves* (2007), Theorem 3.3](https://cr.yp.to/newelliptic/newelliptic-20070906.pdf) · [Hisil et al., *Twisted Edwards Curves Revisited* (2008)](https://eprint.iacr.org/2008/522)
 - **Scalar and field arithmetic.** Ed25519 verification uses width-w nonadjacent form for scalar recoding. Reduction modulo the subgroup order uses Barrett’s method as stated in Algorithm 14.42 of the Handbook of Applied Cryptography. Multiplication in the Curve25519 field uses the Karatsuba–Ofman decomposition. [Muir and Stinson, *Minimality and Other Properties of the Width-w Nonadjacent Form* (2006)](https://doi.org/10.1090/S0025-5718-05-01769-2) · [Barrett (CRYPTO ’86)](https://doi.org/10.1007/3-540-47721-7_24) · [Menezes et al., *Handbook of Applied Cryptography*, ch. 14](https://cacr.uwaterloo.ca/hac/about/chap14.pdf) · [Karatsuba and Ofman (1962)](https://www.mathnet.ru/eng/dan26729)
-- **Shared field inversion.** Both curve implementations use half-delta divsteps. Bernstein and Yang introduced divsteps for constant-time modular inversion. Wuille developed the half-delta recurrence and convex-hull bounds. The pinned `uncompute` development provides a Lean reference for the recurrence and certificate construction. [Bernstein and Yang, *Fast constant-time gcd computation and modular inversion* (2019), §§8–12](https://gcd.cr.yp.to/safegcd-20190413.pdf) · [Wuille, *Bounds on divsteps iterations in safegcd*](https://github.com/sipa/safegcd-bounds) · [`uncompute` half-delta proof notes](https://github.com/andigu/uncompute/blob/64b5a13aa249f1360846657392e6c66817b26d0f/lean/divsteps/README.md)
+- **Shared field inversion.** Both curve implementations use half-delta divsteps. Bernstein and Yang introduced divsteps for constant-time modular inversion. Wuille developed the half-delta recurrence and convex-hull bounds. [Bernstein and Yang, *Fast constant-time gcd computation and modular inversion* (2019), §§8–12](https://gcd.cr.yp.to/safegcd-20190413.pdf) · [Wuille, *Bounds on divsteps iterations in safegcd*](https://github.com/sipa/safegcd-bounds)
 
 ## License
 

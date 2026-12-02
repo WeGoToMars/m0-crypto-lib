@@ -195,7 +195,7 @@ static void test_aead(void) {
 /* Words of stack_snapshot (index i = SP - 512 + 4 i) that must be zero after an
  * AEAD call: AEAD frame CTX/BLK [SP-136, SP-40) = 94..118; the nested ChaCha20 frame
  * [SP-320, SP-180) = 48..83; Poly1305 temporaries [SP-208, SP-180) = 76..83.
- * Both functions now have 36 bytes of saved registers above their cleared frame. */
+ * Both functions have 36 bytes of saved registers above their cleared frame. */
 static uint32_t residue(void) {
     uint32_t n = 0;
     for (int i = 48; i < 83; i++) n += stack_snapshot[i] != 0;
@@ -273,7 +273,7 @@ static void test_abi(void) {
     }
 }
 
-/* Registers and flags at return (Aead.RetPost), through check_call8 with r12 = the function
+/* Registers and flags at return, through check_call8 with r12 = the function
  * pointer and each seed in turn as the flags at entry: r1-r3 and r12 zero and NZCV 0110 on
  * every path. C7 encrypt and C8 decrypt on the RFC 8439 2.8.2 vector and the boundary vectors
  * (lengths 0, 1, 64, 65, AAD 0 and 13); C9 decrypt with a flipped tag bit, in place and with

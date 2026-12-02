@@ -1,6 +1,6 @@
 # Cortex-M0+ cycle comparison
 
-The curve charts use the 0.4.0 release builds and a matched Cortex-M0+ cycle model. The ChaCha20-Poly1305 and BLAKE2s cycle charts use MSPM0L2228 measurements. [Curve benchmark results](curves.md#whole-call-cycle-model)
+The curve charts use a matched Cortex-M0+ cycle model. The ChaCha20-Poly1305 and BLAKE2s cycle charts use flash measurements on one MSPM0L2228 at its reset-default clock. [Curve benchmark results](curves.md#whole-call-cycle-model)
 
 ![Cortex-M0+ ChaCha20-Poly1305 Performance](charts/chacha20poly1305/cycles_summary.svg)
 ![Cortex-M0+ ChaCha20-Poly1305 Memory Footprint](charts/chacha20poly1305/size_summary.svg)
@@ -35,20 +35,14 @@ This needs:
 
 `BENCH_OPT=-O2` or `-O3` sets the C optimization level; the default is `-Os` for every C comparator. `tools/build_lib.sh` builds the m0-crypto object of the asset (for Ed25519, both builds).
 
-Each build records wolfSSL's effective backend macros in `wolfssl-backend.txt` and `manifest.json`. No blanket assembly-disable macro is set.
+Each build records wolfSSL's effective backend macros in `wolfssl-backend.txt` and `manifest.json`. The standard images select neither wolfSSL's ARM assembly nor a small-code option: wolfSSL runs its default portable C, which for X25519 and Ed25519 is its 32-bit field code and for Ed25519 includes the precomputed base-point table.
 
-- **ChaCha20-Poly1305:** on this target wolfSSL selects `POLY130532` and `WORD64_AVAILABLE`, without `WOLFSSL_W64_WRAPPER` or `WOLFSSL_ARMASM`. SP Math and Fast Math select public-key arithmetic and do not alter these ChaCha20/Poly1305 kernels.
-- **BLAKE2s:** the image defines `HAVE_BLAKE2S`.
-- **X25519:** the image defines `HAVE_CURVE25519`, plus `WC_NO_HASHDRBG` because the image has no random number generator. wolfSSL then uses its default 32-bit field code, `fe_operations.c`.
-- **Ed25519:** the image defines `HAVE_ED25519`, `WOLFSSL_SHA512` and `WC_NO_HASHDRBG`. The effective backend shows none of `ED25519_SMALL`, `CURVED25519_SMALL`, `CURVED25519_128BIT` or `WOLFSSL_ARMASM`: wolfSSL uses its default 32-bit code, `fe_operations.c` and `ge_operations.c`, with the precomputed base-point table.
+Mbed TLS 4.3.0 is built from its release archive with a minimal bare-metal configuration per image (`mbedtls/crypto_config_PRIMITIVE.h` and `mbedtls/crypto_config_common.h`):
 
-Mbed TLS 4.3.0 is built from its release archive, whose `tf-psa-crypto/` holds the cryptography and the generated PSA driver wrappers. Each image has a minimal configuration (`mbedtls/crypto_config_PRIMITIVE.h`): the `PSA_WANT_*` features of its operations, upstream's default `MBEDTLS_HAVE_ASM`, and these options for a bare-metal target (`mbedtls/crypto_config_common.h`):
-
-- `MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG`: the image has no entropy source. The harness callback (`harness/mbedtls_platform.c`) returns fixed bytes; only X25519 draws from it, to randomize the ladder's coordinates.
-- `MBEDTLS_PSA_STATIC_KEY_SLOTS` with one key slot: key material in static RAM, not on the heap.
-- `MBEDTLS_PSA_ASSUME_EXCLUSIVE_BUFFERS`: caller buffers are not shared with another party, so the PSA core does not copy them. Overlapping buffers are then unsupported, and `count.py` does not run Mbed TLS with in-place buffers.
-- `MBEDTLS_PLATFORM_MEMORY` and `MBEDTLS_MEMORY_BUFFER_ALLOC_C`: Mbed TLS's own allocator over a 4,096-byte static buffer. The PSA ChaCha20 cipher context and the elliptic-curve big numbers live on this heap.
-- `MBEDTLS_PLATFORM_NO_STD_FUNCTIONS`, and `MBEDTLS_NO_UDBL_DIVISION`, upstream's option for targets whose 64-bit division would be a linked software routine.
+- Key material sits in one static key slot.
+- Mbed TLS's own allocator runs over a 4,096-byte static buffer, which holds the ChaCha20 cipher context and the elliptic-curve big numbers.
+- `MBEDTLS_PSA_ASSUME_EXCLUSIVE_BUFFERS` stops the PSA core from copying caller buffers, so `count.py` does not run Mbed TLS in place.
+- The random-number callback (`harness/mbedtls_platform.c`) returns fixed bytes. Only X25519 uses it, to randomize the ladder's coordinates.
 
 The build fetches source files pinned by revision and SHA-256 in `sources.lock.json`, the Mbed TLS release archive pinned by SHA-256 in `build.py` (extracted afresh on every build that uses it), plus a clean wolfSSL checkout pinned by commit in `build.py`. Sources and upstream licenses reside in the ignored `bench/third_party/`. Comparison images are separate from the release library.
 
@@ -141,7 +135,7 @@ uv run --no-project bench/count.py x25519 --random 2 --alignments a u
 Implementations:
 
 - **m0c:** the released assembly object (`m0c_x25519`).
-- **pornin:** [x25519-cm0](https://github.com/pornin/x25519-cm0) by Thomas Pornin (MIT), hand-written ARMv6-M assembly, `x25519()`. Its assembly file is one section, so it is linked whole. Its README reports 3,229,950 cycles measured on an Atmel SAM D20 at 8 MHz; the model gives 3,229,917 for the shared-secret call.
+- **pornin:** [x25519-cm0](https://github.com/pornin/x25519-cm0) by Thomas Pornin (MIT), hand-written ARMv6-M assembly, `x25519()`. Its assembly file is one section, so it is linked whole. Its README reports 3,229,950 cycles measured on an Atmel SAM D20 at 8 MHz, and `zero_wait_cycles` gives 3,229,917 for the shared-secret call.
 - **wolf:** wolfSSL v5.9.4-stable public API:
   - shared secret: `wc_curve25519_import_private_ex`, `wc_curve25519_import_public_ex` and `wc_curve25519_shared_secret_ex` on two key objects (caller-held state)
   - public key: `wc_curve25519_make_pub`.
@@ -150,7 +144,7 @@ Implementations:
   - shared secret: `psa_raw_key_agreement` with `PSA_ALG_ECDH`
   - public key: `psa_export_public_key`.
 - **ossl:** OpenSSL 3.5.0 `ossl_x25519` from `crypto/ec/curve25519.c`, without EVP dispatch, for both operations (the public key is `ossl_x25519` on the base point). On this 32-bit target it uses the base 2^25.5 field code.
-  - Its `ossl_x25519_public_from_private` is not used. That function multiplies on the Edwards curve with a 30,720-byte precomputed table, and no build option removes the table; with the function, OpenSSL's public key took 3.8M modeled cycles and 40 KB of flash.
+  - Its `ossl_x25519_public_from_private` is not used, because it needs a 30,720-byte precomputed table that no build option removes.
   - The Ed25519 functions in the same file are dropped by `--gc-sections`; their EVP declarations come from `compat/`.
 
 ## Ed25519 workloads
@@ -188,11 +182,7 @@ The fixed-base multiplication (public key and sign) of each implementation reads
 | wolfSSL | 36,864 |
 | Monocypher | 1,920 |
 
-wolfSSL's `ED25519_SMALL` configuration removes the table and uses byte-wise field arithmetic. With `-Os`, aligned buffers and the same cycle model and wrappers, the small build takes 74,768,100 cycles to generate a public key (17.6× the default wolfSSL build), 75,840,301 to sign 64 bytes (17.5×), and 171,808,708 to verify 64 bytes (10.9×). This run defines `ED25519_SMALL` and compiles `ge_low_mem.c` and `fe_low_mem.c`. Verification executes 123,574,799 instructions, so reproducing the count requires raising the emulator's Ed25519 instruction limit above 100 million. For the 1,024-byte message, the small build takes 76,128,375 cycles to sign and 171,942,835 to verify. The chart labels these totals above the clipped bars.
-
-For the [S]B term of verification, m0-crypto reads a 768-byte table of odd multiples of the base point, default wolfSSL its 1,152-byte `Bi` table, and Monocypher its 960-byte `b_window` table.
-
-The cycle chart shows modeled public-key generation, signing, and valid verification. The axes skip intervals above the regular builds. The bars that cross those breaks show the full modeled totals in their labels. The table below gives the exact `sram_store_model_cycles` counts for the standard builds.
+wolfSSL's `ED25519_SMALL` configuration (`ge_low_mem.c`, `fe_low_mem.c`) removes the table and uses byte-wise field arithmetic. Its verification executes 123,574,799 instructions, so reproducing it requires raising `ED25519_INSTRUCTION_LIMIT` in `count.py` above 100 million. The cycle chart breaks its axes above the regular builds and labels the bars that cross the breaks with their full totals.
 
 Results (`-Os`, aligned buffers, `sram_store_model_cycles`):
 
@@ -205,8 +195,6 @@ Results (`-Os`, aligned buffers, `sram_store_model_cycles`):
 | wolfSSL ED25519_SMALL | 74,768,100 | 75,840,301 | 76,128,375 | 171,808,708 | 171,942,835 |
 
 With unaligned buffers (`--alignments u`), m0-crypto's counts are unchanged, Monocypher's rise by at most 248 cycles, and wolfSSL's by up to 16,120 (sign of 1,024 bytes).
-
-Both m0-crypto builds take the same count for verification. Code size (linked `.text` and `.rodata`, tables included) is 18,920 bytes for the compact build and 29,672 for the fast one; at `-Os` wolfSSL's is 71,571 and Monocypher's 16,296. Peak stack is 1,060 / 1,260 / 1,764 bytes for m0-crypto public key / sign / verify in both builds, 1,480 / 1,880 / 4,104 for wolfSSL (plus a 112-byte key object), and 1,152 / 1,304 / 1,912 for Monocypher (plus 96 bytes of caller state for the public key). No implementation has static RAM. The wolfSSL small build uses 13,499 / 33,153 / 23,995 bytes of code and constants at `-Os` / `-O2` / `-O3`, respectively. Its observed `-Os` stack peaks are 1,000 / 1,632 / 1,676 bytes for key generation, signing and valid verification, plus 112 bytes of caller-held state.
 
 These figures compare five builds on one modeled core at two message lengths; they do not establish that any implementation is the fastest or smallest possible.
 
@@ -233,9 +221,9 @@ The manifests record:
 
 The CSV reports executed instructions and these measures:
 
-- `zero_wait_cycles`: Cortex-M0+ instruction costs from [ARM DDI 0484B, table 3-1](https://documentation-service.arm.com/static/60411742ee937942ba3016f2). The model selects the single-cycle multiplier and ordinary AHB memory accesses.
-- `sram_store_model_cycles`: the same total plus one cycle per store transfer, including PUSH and STM elements. With the BLAKE2s and X25519 release objects placed in SRAM (`board/build.sh ASSET sram`), the MSPM0L2228 board counts of [`board/`](board/README.md) equal this figure exactly.
-- `peak_stack_bytes`: the deepest stack below the entry SP of any function the wrapper calls; the wrapper's own frame is excluded. The run fails if m0-crypto exceeds its Lean-proved bound: 320 bytes for ChaCha20-Poly1305, 160 for BLAKE2s, 516 for X25519. For Ed25519 the bound is per function: 1,060 bytes for the public key, 1,260 for signing, 1,764 for verification.
+- `zero_wait_cycles`: Cortex-M0+ instruction costs from [ARM DDI 0484B, table 3-1](https://documentation-service.arm.com/static/60411742ee937942ba3016f2). The model selects the single-cycle multiplier and ordinary AHB memory accesses, with no flash wait states.
+- `sram_store_model_cycles`: the same total plus one cycle per store transfer, including PUSH and STM elements. With the BLAKE2s and X25519 release objects placed in SRAM (`board/build.sh ASSET sram`), each library call's MSPM0L2228 board count in [`board/`](board/README.md) is within 3 cycles of the store-model count that `board/model.py` prints.
+- `peak_stack_bytes`: the deepest stack below the entry SP of any function the wrapper calls; the wrapper's own frame is excluded. The run fails if m0-crypto uses more stack than the largest size its headers list.
 - `caller_state_bytes`: state the public API requires the caller to hold on its stack, declared as `caller_state_*` in the harness. The RAM chart stacks it on `peak_stack_bytes`. It covers:
   - `sizeof(ChaCha)` for wolfSSL ChaCha20
   - `sizeof(crypto_aead_ctx)` for Monocypher AEAD
@@ -250,10 +238,6 @@ The CSV reports executed instructions and these measures:
 A comparator may define `setup_IMPL`, one-time initialization (Mbed TLS: the allocator and `psa_crypto_init`). `armv6m.py` runs it, uncounted, before each call; the board image runs it once at start. Static data is linked into its own RAM region (`link.ld`), between the call's buffers and the stack, and a run fails if the stack reaches it.
 
 `code_bytes` sums the linked `.text` and `.rodata` input sections of each comparator's own objects after `--gc-sections`, excluding the harness and the shared runtime: compiler runtime routines and initialized-data load images are not counted.
-
-Unicorn executes the instructions and the Python hook assigns modeled costs. These metrics are instruction-cost model estimates without flash wait-states, cache or bus contention.
-
-The ChaCha20-Poly1305 and BLAKE2s cycle charts use flash measurements on one MSPM0L2228 at its reset-default clock. The curve report includes separate flash and SRAM measurements. [Board results](curves.md#mspm0l2228-measurements)
 
 ## Licenses
 

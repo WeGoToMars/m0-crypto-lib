@@ -24,8 +24,8 @@
  *   carry d0 -> d1 -> d2 -> d3 -> h4 = hi(d3) + h4 r0, then fold bits >= 2^130 by 5.
  * MULS gives only the low 32 bits, so each 32x29-bit product is built from four
  * 16x16 products (MAC macro). Bounds: r_j < 2^28, s_j < 2^29, h4 <= 6 at the
- * multiply. More precise bounds, discharged for the release bytes by the Lean proofs
- * (Poly1305Blocks.blocks_correct keeps h < 5*2^128, i.e. h4 <= 4):
+ * multiply. More precise bounds, which the proofs establish for the release bytes
+ * (h < 5*2^128, i.e. h4 <= 4):
  * - r_j <= 2^28-1; s_j <= 5*(2^26-1). h0..h3 <= 2^32-1.
  * - Before message addition h4 <= 4; carry and padbit <= 1 each give h4 <= 6.
  * - aL,aH,bL < 2^16 and bH < 2^13: all four MULS products < 2^32.

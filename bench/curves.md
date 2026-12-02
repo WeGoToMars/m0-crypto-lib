@@ -1,4 +1,4 @@
-# Curve benchmarks for m0-crypto 0.4.0
+# Curve benchmarks
 
 ## Whole-call cycle model
 
@@ -19,9 +19,11 @@ SP descent. The benchmark source lock pins Pornin’s X25519 assembly.
 | Ed25519 fast sign | 1,055,719 | 1,260 | 29,672 |
 | Ed25519 verify, both builds | 4,061,238 | 1,764 | 18,920 / 29,672 |
 
-Pornin’s code size excludes the shared runtime. With a valid public key,
-the compact Ed25519 build rejected a noncanonical R encoding in 294,371
-modeled cycles and a canonical off-curve R encoding in 4,037,409 cycles.
+Pornin’s code size excludes the shared runtime.
+
+With a valid public key, the compact Ed25519 build rejected a noncanonical
+R encoding in 294,371 modeled cycles and a canonical off-curve R encoding
+in 4,037,409 cycles.
 
 ## MSPM0L2228 measurements
 
@@ -32,7 +34,7 @@ Ed25519 signing and valid verification use a 64-byte message.
 
 | Build and call | Flash cycles | SRAM cycles |
 | --- | ---: | ---: |
-| X25519 0.4.0 shared secret | 3,293,036 | 3,268,315 |
+| X25519 shared secret | 3,293,036 | 3,268,315 |
 | Pornin X25519 shared secret | 3,457,482 | 3,404,795 |
 | Ed25519 compact pubkey | 1,257,367 | 1,228,283 |
 | Ed25519 compact sign | 1,343,624 | 1,311,944 |

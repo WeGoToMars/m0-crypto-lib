@@ -12,20 +12,18 @@
  * - Memory: reads only the buffers passed to it, its own code and its stack,
  *   and writes only out, tag (encryption) and its stack, within the stack
  *   size listed below.
- * - Clean-up: before it returns, the function erases every temporary value it
- *   computed from the key, nonce, tag, AAD or data, so none is left in its
- *   registers or on the stack, apart from whether decryption succeeded, which
- *   the return value reports anyway. Your own buffers are not touched beyond
- *   out and tag: wipe the key yourself when you no longer need it. If an
- *   interrupt arrives during the call, the processor saves some working values
- *   on the stack, and this erasing does not cover those copies.
- * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
- *   of stack beyond the listed size for each interrupt that can be active at
- *   once on the same stack (one interrupt can interrupt another), plus what
- *   your handlers push on that stack. Handlers must restore every register
- *   and flag (a normal C handler does) and must not write the library code
- *   or the call's buffers or stack, including any arguments passed on the
- *   stack.
+ * - Clean-up: before it returns, the function erases from its registers and
+ *   stack every temporary value it computed from the key, nonce, tag, AAD or
+ *   data, except whether decryption succeeded, which it returns. It writes no
+ *   caller buffer except out and tag, so wipe the key yourself when you no
+ *   longer need it. Values the processor saves on the stack when an interrupt
+ *   arrives are not erased.
+ * - Interrupts: a call may be interrupted and returns the same result if
+ *   handlers restore every register and flag (a normal C handler does) and
+ *   do not write the library code or the call's buffers or stack, including
+ *   its arguments passed on the stack. Reserve 36 bytes of stack beyond the
+ *   listed size, plus what handlers push, for each interrupt that can be
+ *   active at once on the same stack.
  *
  * Exact conditions and proofs: https://github.com/WeGoToMars/m0-crypto-proofs
  */
@@ -44,8 +42,7 @@ extern "C" {
 
 /*
  * Encrypts len bytes from in to out and writes the 16-byte authentication tag
- * over aad and the ciphertext to tag (RFC 8439 section 2.8: block 0 generates
- * the Poly1305 key, payload starts at counter 1).
+ * over aad and the ciphertext to tag (RFC 8439 section 2.8).
  *
  * Returns: M0C_OK (0) unconditionally.
  * Buffers: Any alignment. out must equal in or not overlap it, and must not

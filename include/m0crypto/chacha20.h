@@ -10,19 +10,17 @@
  *   nonce or data.
  * - Memory: reads only its input buffers, its own code and its stack, and
  *   writes only out and its stack, within the stack size listed below.
- * - Clean-up: before it returns, the function erases every temporary value it
- *   computed from the key, nonce or data, so none is left in its registers or
- *   on the stack. Your own buffers are not touched beyond out: wipe the key
- *   yourself when you no longer need it. If an interrupt arrives during the
- *   call, the processor saves some working values on the stack, and this
- *   erasing does not cover those copies.
- * - Interrupts: allowed during a call, with the same result. Reserve 36 bytes
- *   of stack beyond the listed size for each interrupt that can be active at
- *   once on the same stack (one interrupt can interrupt another), plus what
- *   your handlers push on that stack. Handlers must restore every register
- *   and flag (a normal C handler does) and must not write the library code
- *   or the call's buffers or stack, including any arguments passed on the
- *   stack.
+ * - Clean-up: before it returns, the function erases from its registers and
+ *   stack every temporary value it computed from the key, nonce or data. It
+ *   writes no caller buffer except out, so wipe the key yourself when you no
+ *   longer need it. Values the processor saves on the stack when an interrupt
+ *   arrives are not erased.
+ * - Interrupts: a call may be interrupted and returns the same result if
+ *   handlers restore every register and flag (a normal C handler does) and
+ *   do not write the library code or the call's buffers or stack, including
+ *   its arguments passed on the stack. Reserve 36 bytes of stack beyond the
+ *   listed size, plus what handlers push, for each interrupt that can be
+ *   active at once on the same stack.
  *
  * Exact conditions and proofs: https://github.com/WeGoToMars/m0-crypto-proofs
  */

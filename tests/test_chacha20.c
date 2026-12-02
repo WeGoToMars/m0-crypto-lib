@@ -214,7 +214,7 @@ static void test_pyca_counters(void) {
     }
 }
 
-/* Registers, flags and stack window at return (ChaCha20Xor.Result), through check_call8:
+/* Registers, flags and stack window at return, through check_call8:
  * r12 = the function pointer at entry, r4-r11 = sentinels, 512 bytes painted 0xa5 below the
  * call-site SP (stack_snapshot word i at SP - 512 + 4 i). The flags at entry are each seed in
  * turn, none of them the expected pattern. Accepted: r0 = 0, NZCV N0 Z1 V0 with C set exactly

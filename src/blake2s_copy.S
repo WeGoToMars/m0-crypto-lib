@@ -14,7 +14,7 @@
  * (address 2 mod 4, .Lb2c_pack_half), packed into one aligned word store. No address is rounded down.
  * No calls. Clearing: the helper may return copied message data in r0-r3 (r3 holds the
  * last copied word or byte); it clears nothing, its caller (m0c_blake2s_update) zeroes
- * r0-r3 at exit. Its 20-byte frame holds only saved registers. Lean: Blake2sCopy*.
+ * r0-r3 at exit. Its 20-byte frame holds only saved registers.
  */
 .syntax unified
 .thumb
